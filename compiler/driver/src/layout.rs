@@ -221,10 +221,20 @@ impl Layout {
 
     fn walk(&self, folder: &Path, out: &mut Vec<PathBuf>) {
         let entries = std::fs::read_dir(folder).into_iter().flatten().flatten();
-        let mut entries: Vec<PathBuf> = entries.map(|e| e.path()).collect();
+        // The folder's list says what each is; only a link must be asked.
+        let mut entries: Vec<(PathBuf, bool)> = entries
+            .map(|e| {
+                let path = e.path();
+                let is_dir = match e.file_type() {
+                    Ok(t) if !t.is_symlink() => t.is_dir(),
+                    _ => path.is_dir(),
+                };
+                (path, is_dir)
+            })
+            .collect();
         entries.sort();
-        for p in entries {
-            if p.is_dir() {
+        for (p, is_dir) in entries {
+            if is_dir {
                 if !self.skips(&p) {
                     self.walk(&p, out);
                 }

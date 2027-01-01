@@ -5,7 +5,11 @@
 //! The files places are looked for in (spec 13.13).
 
 use kavach_driver::Layout;
+use kavach_lsp::each;
 use std::path::{Path, PathBuf};
+
+/// How many files are read at once.
+pub(crate) const FILES: usize = 16;
 
 /// A file places are looked for in.
 #[derive(Clone, Debug)]
@@ -74,16 +78,18 @@ pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
     }
     let mut out: Vec<SourceFile> = Vec::new();
     let mine = here.ancestors().find(|d| d.join("kavach.toml").is_file());
-    for root in roots {
+    let of_root = |root: &PathBuf| -> Result<Vec<SourceFile>, String> {
         let is_mine = mine.is_some_and(|m| m == root);
-        let layout = Layout::of(&root)?;
+        let layout = Layout::of(root)?;
+        let name = kavach_driver::deps::own_name(root);
+        let mut out = Vec::new();
         for f in layout.files() {
             let test = match f.to_string_lossy().ends_with(".test.kav") {
                 true => ".test",
                 false => "",
             };
-            let module = match (f == layout.lib, kavach_driver::deps::own_name(&root)) {
-                (true, Some(name)) => name,
+            let module = match &name {
+                Some(name) if f == layout.lib => name.clone(),
                 _ => layout.module_of(&f),
             };
             out.push(SourceFile {
@@ -92,6 +98,10 @@ pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
                 here: is_mine,
             });
         }
+        Ok(out)
+    };
+    for found in each(&roots, FILES, of_root) {
+        out.extend(found?);
     }
     // A file beside the project's source folder is a program of its own.
     if let Some(f) = file.filter(|_| !full.is_dir()) {

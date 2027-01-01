@@ -27,6 +27,7 @@ mod written;
 pub(crate) use edits::{field_at, renames};
 pub(crate) use related::captured;
 
+use crate::at_once::each;
 use crate::navigate::same_file;
 pub use declared::{Declared, declared_in};
 pub use deletes::delete_files;
@@ -155,7 +156,9 @@ pub fn rename(file: Option<&str>, name: &str, new: &str, write: bool) -> Result<
         let changed: Vec<(usize, usize, usize)> = (found.iter())
             .map(|(at, gone, text)| (*at as usize, *gone, text.len()))
             .collect();
-        if !crate::kept::same_everywhere(&p.compiled, &changed, now) {
+        if let Some(now) = now
+            && !crate::kept::same_everywhere(&p.compiled, &changed, now)
+        {
             return Err(taken());
         }
     }
@@ -311,25 +314,30 @@ fn here(c: &Compiled, path: &str, at: usize) -> Option<u32> {
     Some(file.start + at as u32)
 }
 
-/// The programs with `edits` made, compiled; refused when one then has an
-/// error it had not. The edits are put in order, each once.
-fn checked(programs: &[Program], edits: &mut Edits) -> Result<Vec<Compiled>, Refused> {
+/// The programs with `edits` made, compiled, `None` for one without an
+/// edit; refused when one then has an error it had not. The edits are put
+/// in order, each once.
+fn checked(programs: &[Program], edits: &mut Edits) -> Result<Vec<Option<Compiled>>, Refused> {
     for list in edits.values_mut() {
         list.sort();
         list.dedup();
     }
-    let mut out = Vec::new();
-    for p in programs {
+    let after = each(programs, programs::PROGRAMS, |p| {
         let mut sources = p.sources.clone();
+        let mut changed = false;
         for s in &mut sources {
             if let Some((_, list)) = edits.iter().find(|(path, _)| same_file(path, &s.path)) {
                 s.text = apply(&s.text, list);
+                changed = true;
             }
         }
+        if !changed {
+            return Ok(None);
+        }
         let after = programs::compile(sources, &p.options);
-        out.push(compared(&p.compiled, after, &[])?);
-    }
-    Ok(out)
+        compared(&p.compiled, after, &[]).map(Some)
+    });
+    after.into_iter().collect()
 }
 
 fn apply(text: &str, edits: &[Edit]) -> String {

@@ -5,11 +5,12 @@
 //! Places (spec 13.13): the parts of a program a command names, found from
 //! the files' syntax alone, so a file with errors has them too.
 
-use crate::files::{SourceFile, prefer_here, shown, walk};
+use crate::files::{FILES, SourceFile, prefer_here, shown, walk};
 use crate::parts::part_of;
+use kavach_lsp::each;
 use kavach_lsp::{Declared, declared_in};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
+use std::sync::Arc;
 
 /// A part of one file.
 #[derive(Clone, Debug)]
@@ -18,7 +19,7 @@ pub struct Place {
     /// several files have that module.
     pub file: String,
     /// The file's text, its lines ending in `\n`.
-    pub text: Rc<str>,
+    pub text: Arc<str>,
     /// Its bytes in `text`.
     pub from: usize,
     pub to: usize,
@@ -202,8 +203,9 @@ pub(crate) fn places_or_gaps(files: &[SourceFile], asked: &str) -> Result<Vec<Pl
         _ => (name, Part::Whole),
     };
     let mut found = Vec::new();
-    for f in files {
-        for (d, place) in declarations(files, f, declared)? {
+    let all = each(files, FILES, |f| declarations(files, f, declared));
+    for (f, all) in files.iter().zip(all) {
+        for (d, place) in all? {
             let of = match clause {
                 Some(_) => place,
                 None => part_of(&d, place, part),
@@ -339,7 +341,7 @@ pub(crate) fn name_of(files: &[SourceFile], f: &SourceFile) -> String {
     }
 }
 
-pub(crate) fn text_of(f: &SourceFile) -> Result<Rc<str>, String> {
+pub(crate) fn text_of(f: &SourceFile) -> Result<Arc<str>, String> {
     let text =
         std::fs::read_to_string(&f.path).map_err(|e| format!("can't read {}: {e}", f.path))?;
     Ok(text.replace("\r\n", "\n").into())
@@ -412,9 +414,9 @@ pub(crate) fn close(files: &[SourceFile], name: &str) -> String {
         .unwrap_or(name)
         .to_lowercase();
     let long = simple.len() > 3;
-    let mut found: Vec<(u8, String)> = Vec::new();
-    for f in files {
-        let Ok(text) = text_of(f) else { continue };
+    let in_file = |f: &SourceFile| {
+        let mut found: Vec<(u8, String)> = Vec::new();
+        let Ok(text) = text_of(f) else { return found };
         for d in declared_in(&kavach_parser::parse(&text).file.items, &f.module) {
             let own = d.simple().to_lowercase();
             let far = match () {
@@ -425,7 +427,9 @@ pub(crate) fn close(files: &[SourceFile], name: &str) -> String {
             };
             found.push((far, d.full.clone()));
         }
-    }
+        found
+    };
+    let mut found = each(files, FILES, in_file).concat();
     found.sort_by_key(|(far, _)| *far);
     let found: Vec<&str> = found.iter().map(|(_, full)| full.as_str()).collect();
     did_you_mean(&found)

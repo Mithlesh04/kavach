@@ -450,7 +450,7 @@ fn saved(f: &File, save: bool) -> Vec<(usize, String)> {
         last = e.to;
     }
     text += &f.text[last..];
-    let text: std::rc::Rc<str> = text.into();
+    let text: std::sync::Arc<str> = text.into();
     let line = |(e, (from, to)): (&Edit, (usize, usize))| {
         let start = text[..from].rfind('\n').map_or(0, |i| i + 1);
         let from = match text[start..from].trim().is_empty() {
@@ -459,7 +459,7 @@ fn saved(f: &File, save: bool) -> Vec<(usize, String)> {
         };
         let place = Place {
             file: f.name.clone(),
-            text: std::rc::Rc::clone(&text),
+            text: std::sync::Arc::clone(&text),
             from,
             to,
             broken: false,

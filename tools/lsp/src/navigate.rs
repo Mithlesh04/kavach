@@ -25,10 +25,19 @@ pub(crate) fn global(c: &Compiled, path: &str, text: &str, at: &Value) -> Option
 
 pub(crate) fn same_file(a: &str, b: &str) -> bool {
     a == b
-        || match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
-            (Ok(x), Ok(y)) => x == y,
-            _ => false,
-        }
+        || may_be_same(a, b)
+            && match (std::fs::canonicalize(a), std::fs::canonicalize(b)) {
+                (Ok(x), Ok(y)) => x == y,
+                _ => false,
+            }
+}
+
+/// Whether two paths end in the same name, so that the disk must say if
+/// they are one file: asking it for each file of a big workspace is slow.
+/// Windows has short names too, `LONGNA~1.KAV`.
+fn may_be_same(a: &str, b: &str) -> bool {
+    let name = |path: &str| path.rsplit(['/', '\\']).next().map(str::to_lowercase);
+    name(a) == name(b) || a.contains('~') || b.contains('~')
 }
 
 /// The file holding byte `at` of the combined source, and `at` within it.

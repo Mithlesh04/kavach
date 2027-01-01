@@ -7,11 +7,11 @@
 
 use crate::places::{Part, Place, What};
 use kavach_lsp::Declared;
-use std::rc::Rc;
+use std::sync::Arc;
 
 /// `place`, its file, cut to `part` of the declaration `d` in it.
 pub(crate) fn part_of(d: &Declared, mut place: Place, part: Part) -> Place {
-    let text = Rc::clone(&place.text);
+    let text = Arc::clone(&place.text);
     let (from, to) = match d.item {
         // A handler starts at its `on`.
         Some(item) if d.kind == "on" => {

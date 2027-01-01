@@ -9,6 +9,7 @@
 //! messages are the same everywhere.
 
 mod answers;
+mod at_once;
 mod builtins;
 mod calls;
 mod checking;
@@ -91,6 +92,7 @@ type Checked = Arc<(Compiled, Option<String>)>;
 
 /// Serves one editor until it sends `exit` or the input ends. Returns
 /// whether the editor asked to shut down first, as the protocol wants.
+pub use at_once::each;
 pub use fixes::{fix_file, fix_of};
 pub use refactor::{
     Changed, Declared, Moved, NewText, Refused, Use, add_field, change, declared_in, declares,

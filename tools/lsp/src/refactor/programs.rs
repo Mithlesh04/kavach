@@ -6,6 +6,7 @@
 //! after it.
 
 use super::{NewText, Refused, place};
+use crate::at_once::each;
 use crate::diagnostics::with_method_calls;
 use kavach_driver::{Compiled, Layout, Options, Part, Severity, Source, plain_path};
 use std::path::{Path, PathBuf};
@@ -146,31 +147,12 @@ pub(super) fn programs_of(
     Ok(out)
 }
 
-/// Each of `all` compiled, a few at a time: a workspace can have dozens.
+/// How many programs are compiled at once.
+pub(super) const PROGRAMS: usize = 8;
+
+/// Each of `all` compiled: a workspace can have dozens.
 pub(super) fn compiled(all: Vec<Found>) -> Vec<Program> {
-    const AT_ONCE: usize = 4;
-    // As much as the command line gives the compiler.
-    const STACK: usize = 256 * 1024 * 1024;
-    if all.len() < 2 {
-        return all.into_iter().map(Found::compile).collect();
-    }
-    let mut out = Vec::new();
-    for some in all.chunks(AT_ONCE) {
-        std::thread::scope(|scope| {
-            let start = |f: &Found| {
-                let f = f.clone();
-                let thread = std::thread::Builder::new().stack_size(STACK);
-                thread.spawn_scoped(scope, || f.compile())
-            };
-            let started: Vec<_> = some.iter().map(start).collect();
-            for (thread, f) in started.into_iter().zip(some) {
-                // Compiled here when a thread can't start, or panicked.
-                let done = thread.ok().and_then(|t| t.join().ok());
-                out.push(done.unwrap_or_else(|| f.clone().compile()));
-            }
-        });
-    }
-    out
+    each(&all, PROGRAMS, |f| f.clone().compile())
 }
 
 /// `path` from the current folder, when it is below it.

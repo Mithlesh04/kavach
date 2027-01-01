@@ -5,12 +5,13 @@
 //! `kavach query find` and `callers` (spec 13.2, 13.13): one short line a
 //! hit, its place first.
 
-use crate::files::{SourceFile, files};
+use crate::files::{FILES, SourceFile, files};
 use crate::pattern::Wanted;
 use crate::places::{bare, close, is_end, name_of, text_of};
 use kavach_ast::visit::{self, VisitMut};
 use kavach_ast::{Ident, Item, ItemKind, Pattern, PatternKind, Stmt, StmtKind};
 use kavach_lexer::TokenKind;
+use kavach_lsp::each;
 use kavach_lsp::{Declared, declared_in};
 use std::path::Path;
 
@@ -64,6 +65,17 @@ impl Lines {
     }
 }
 
+/// What `work` finds in each of the files `known` that is in `given`.
+fn in_each<T: Send>(
+    known: &[SourceFile],
+    given: Option<&str>,
+    work: impl Fn(&SourceFile) -> Result<Vec<T>, String> + Sync,
+) -> Result<Vec<T>, String> {
+    let asked: Vec<&SourceFile> = known.iter().filter(|f| is_in(&f.path, given)).collect();
+    let found: Result<Vec<Vec<T>>, String> = each(&asked, FILES, |f| work(f)).into_iter().collect();
+    Ok(found?.into_iter().flatten().collect())
+}
+
 /// What declares a name that contains `text`, whatever its case, in the
 /// file or folder `given`, or the whole project: declarations first, then
 /// tests, parameters and variables. From the syntax alone.
@@ -75,8 +87,9 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
     let pattern = Wanted::new(text);
     let has = |name: &str| pattern.is_in(name);
     // The whole name first, then the program before its tests.
-    let mut hits: Vec<((bool, bool, Rank), String)> = Vec::new();
-    for f in known.iter().filter(|f| is_in(&f.path, given)) {
+    type Hits = Vec<((bool, bool, Rank), String)>;
+    let in_file = |f: &SourceFile| -> Result<Hits, String> {
+        let mut hits: Hits = Vec::new();
         let code = text_of(f)?;
         if f.module
             .rsplit('.')
@@ -91,7 +104,7 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
         }
         let last = wanted.rsplit('.').next().unwrap_or(&wanted);
         if !pattern.is_pattern() && !code.to_lowercase().contains(last) {
-            continue;
+            return Ok(hits);
         }
         let lines = Lines::of(&code);
         let in_tests = f.module.starts_with("tests/") || f.module.ends_with(".test");
@@ -149,7 +162,9 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
                 );
             }
         }
-    }
+        Ok(hits)
+    };
+    let mut hits: Hits = in_each(&known, given, in_file)?;
     // `fn total` and `total()`, as a text search would ask for it.
     if hits.is_empty() && bare(text) != text {
         return find(given, bare(text), all);
@@ -163,8 +178,8 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
 pub fn find_comments(given: Option<&str>, text: &str, all: bool) -> Result<String, String> {
     let known = files(given)?;
     let wanted = Wanted::new(text);
-    let mut hits = Vec::new();
-    for f in known.iter().filter(|f| is_in(&f.path, given)) {
+    let in_file = |f: &SourceFile| {
+        let mut hits = Vec::new();
         let code = text_of(f)?;
         let lines = Lines::of(&code);
         for (from, comment) in comments(&code) {
@@ -177,7 +192,9 @@ pub fn find_comments(given: Option<&str>, text: &str, all: bool) -> Result<Strin
                 ));
             }
         }
-    }
+        Ok(hits)
+    };
+    let hits = in_each(&known, given, in_file)?;
     Ok(limited(
         hits,
         all,
@@ -198,7 +215,7 @@ pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, Str
             && (declared_in(&kavach_parser::parse(&code).file.items, &f.module).iter())
                 .any(|d| is_end(&d.full, name))
     };
-    if !known.iter().any(declares) {
+    if !each(&known, FILES, declares).contains(&true) {
         if let Some(uses) = uses_of_module(&known, given, name)? {
             return Ok(limited(uses, all, format!("nothing uses `{name}`\n")));
         }
