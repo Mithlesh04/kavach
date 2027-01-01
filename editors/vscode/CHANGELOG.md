@@ -2,6 +2,12 @@
 
 What changed in each published version of the Kavach extension.
 
+## 1.3.0
+
+For Kavach 1.3.
+
+- Renaming a variable that a pattern takes, as in `const { amount } = order`, keeps the field: `{ amount: price }`.
+
 ## 1.2.0
 
 For Kavach 1.2.
