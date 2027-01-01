@@ -41,6 +41,8 @@ type Names = {String: Int}
 /// `text` as the module `name`, in a folder of the test's own.
 fn file(name: &str, text: &str) -> SourceFile {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("places");
+    // Tests run at once, and two may have a file of one name.
+    let dir = dir.join(std::thread::current().name().unwrap_or("one"));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("{name}.kav"));
     std::fs::write(&path, text).unwrap();

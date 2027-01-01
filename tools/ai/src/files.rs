@@ -76,8 +76,7 @@ pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
     let mine = here.ancestors().find(|d| d.join("kavach.toml").is_file());
     for root in roots {
         let is_mine = mine.is_some_and(|m| m == root);
-        // `kavach check` says what is wrong with a `[layout]`.
-        let layout = Layout::of(&root).unwrap_or_else(|_| Layout::usual(&root));
+        let layout = Layout::of(&root)?;
         for f in layout.files() {
             let test = match f.to_string_lossy().ends_with(".test.kav") {
                 true => ".test",

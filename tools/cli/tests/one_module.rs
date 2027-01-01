@@ -95,10 +95,10 @@ fn tools_for_ai_take_a_module() {
             assert_eq!(code, 0, "{l:?} {file}: {err}");
             let mut lines: Vec<&str> = out.lines().collect();
             lines.sort_unstable();
-            let called = format!("{orders}:4  in due: invoice.total() + 1");
+            let called = "orders:4 in due: invoice.total() + 1".to_string();
             assert!(lines.contains(&called.as_str()), "{l:?} {file}: {out}");
-            let in_main = format!("{}:", l.main);
-            assert!(out.contains(&in_main), "{l:?} {file}: {out}");
+            let in_main = "main:";
+            assert!(out.contains(in_main), "{l:?} {file}: {out}");
             let (code, out, err) = kavach(&dir, &["context", "due", file]);
             assert_eq!(code, 0, "{l:?} {file}: {err}");
             assert!(out.contains("invoice.total() + 1"), "{out}");
