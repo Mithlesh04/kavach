@@ -12,22 +12,12 @@ Kavach 1.2.0 is out (2027-01-01). What a version may hold is in [version-1.md](v
 
 ### First after 1.2.0: finding, reading and writing code with few tokens
 
-**The next version's priority** (a maintainer, 2027-01-01): save as many tokens as possible, small operations included, with answers and changes that are right at least 99.99% of the time. How that is shown: every operation runs on generated cases over the standard library, the tests, the examples and the package repositories, and is compared with what the compiler knows; at least 30,000 cases for each kind of operation with none wrong, as fewer can't show 99.99%. When an answer can't be sure, it says so and changes nothing. Tokens are counted for the same tasks done with a text search and whole-file reads, and with these commands; an operation that doesn't save any is left out.
+**Built 2027-01-01, for the next release** (spec [13.13](../spec/13-ai-tooling/13-places.md), [13.14](../spec/13-ai-tooling/14-run-a-part.md) and [13.8](../spec/13-ai-tooling/08-guide-and-server.md)): `read`, `count`, `find`, `callers`, `edit` by place, `move`, `delete`, tests and expressions by place, `--short` and `output`, several changes in one call, files put back after a command that was stopped, and one MCP tool. Tokens and generated checks: [benchmarks/tokens](../../benchmarks/tokens/README.md). What is left:
 
-Asked for by a maintainer (2027-01-01), for AI tools first; spec 13.2 to 13.5 and 13.8 come first, then the code. Today `query`, `outline`, `context`, `edit replace`, `edit add-field` and `rename` work on whole declarations. Missing:
-
-- **Read** any part by name or place: one declaration's code, one line, a range of lines, or only a declaration's doc comment, signature or body, with line numbers.
-- **Write** any part: replace, insert before or after, and delete, for a declaration, a comment, a line or a range. Checked before it is saved, as `edit` is, and refused when the lines changed since they were read.
-- **Find** where things are: functions, types, variables, comments (also by their text), tests and `TODO`s, each with its file and its first and last line; uses of a field and of a named argument.
-- **Files and folders** (added 2027-01-01): create, rename, move, copy and delete. A module's name is its file's, so a rename or move changes every `use` and every name written through it, `[architecture]` rules and the files `kavach.toml` names. A delete is refused while something uses the module, and lists the uses. Also moving a declaration to another module. Only inside the project, never through a link that leads out of it; several changes are saved together or not at all; `--dry-run` shows them first.
-- **Count:** lines of code, comments and blank lines, for a file, a folder, the package and each declaration.
-- **Files with errors or outside a project** are answered too, from the syntax alone, with a note. A folder is taken wherever a file is.
-- **Shorter answers:** a compact `outline`, a limit on the number of hits, and `--format json`.
-- **A short form for each operation** (added 2027-01-01), beside the full one and with the same meaning: short commands and options, a place as `orders:40-80` or `orders.total_paid`, and several operations in one call. Each short form is chosen by counting tokens, as a common word is often one token already.
-- **Run one part and read what it gives** (added 2027-01-01): call one function with arguments, run one test or one function's tests by place, and read only the part of the output that is needed, later too, without running again. Today `run --fn` takes no arguments, `eval` doesn't see the project's modules, and `test` prints a line for each function it can't generate cases for.
-- **Interrupted or damaged work** (added 2027-01-01): a command killed while it saves, input cut off half way, two tools changing one file at once, a damaged index. No file is ever half written, several files are never half changed, and the next command says what it put back.
+- **The release itself**, once every check passes on Linux and Windows and a maintainer says yes.
 - **Rules for AI tools in every project** (added 2027-01-01; **only after the commands above are working, tested and released**, a maintainer's order): `kavach new` writes an `AGENTS.md` with the short rules an AI needs (these commands before reading whole files, checking and testing by place), and a `CLAUDE.md` that imports it; a way to add them to a project that is already there, never over a developer's own file. This repository's own `AGENTS.md` names the commands too.
-- The same in `kavach mcp`, and the tokens measured before and after (13.10).
+- **Fewer tokens for reading a function and changing a line**, the two steps that save less than 90%.
+- **`find` for named arguments**, and `--format json` for the answers of `read`, `find` and `callers`: one line each today, which costs fewer tokens than JSON.
 
 ### Faults still to look at
 
