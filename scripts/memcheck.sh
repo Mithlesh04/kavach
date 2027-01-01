@@ -221,6 +221,9 @@ for check in $checks; do
             09-concurrency/timeouts-end-a-wait.kav
             09-concurrency/a-sleep-over-before-its-first-turn-keeps-time-order.kav
             09-concurrency/a-waiting-put-ends-when-the-receivers-go.kav
+            09-concurrency/a-select-after-arm-runs-when-its-time-passes.kav
+            09-concurrency/a-tasks-task-outlives-the-function-that-started-it.kav
+            09-concurrency/spawn-thread-and-cores-take-what-spawn-takes.kav
             14-standard-library/http-idle-connections-are-closed.kav
             14-standard-library/http2-answers-come-as-they-are-ready.kav
             14-standard-library/http2-clients-past-the-streams-allowed-are-cut-off.kav
