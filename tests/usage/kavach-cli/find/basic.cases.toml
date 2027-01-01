@@ -20,6 +20,7 @@ columns = ["name", "line", "output"]
 rows = [
   ["name", "find paid", "orders:6 field Order.paid\norders:16 let paid in total_paid\norders:12-18 fn total_paid"],
   ["short-form", "f total", "orders:12-18 fn total_paid"],
+  ["pattern", "find ^total", "orders:12-18 fn total_paid"],
   ["comment", "find cents --comments", "orders:9 // Cents, as all amounts."],
 ]
 

@@ -129,13 +129,13 @@ fn on_disk(c: &Compiled, file: &str) -> Option<String> {
 fn std_file(c: &Compiled, file: &str) -> Option<String> {
     let start = c.files.iter().find(|f| f.path == file)?.start;
     let (text, _) = file_text(c, start);
-    let rel = file.strip_prefix("std/")?;
-    let (folder, name) = match rel.split_once('/') {
-        Some((folder, _)) => (folder, &rel[folder.len() + 1..]),
-        None => (rel.trim_end_matches(".kav"), rel),
-    };
     #[cfg(debug_assertions)]
     {
+        let rel = file.strip_prefix("std/")?;
+        let (folder, name) = match rel.split_once('/') {
+            Some((folder, _)) => (folder, &rel[folder.len() + 1..]),
+            None => (rel.trim_end_matches(".kav"), rel),
+        };
         let plain = |t: &str| t.replace("\r\n", "\n").trim_end().to_string();
         let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .ancestors()

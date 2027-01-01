@@ -7,6 +7,7 @@
 //! compiled before it is saved, and one that adds an error is not saved.
 
 mod adders;
+mod arguments;
 mod arrive;
 mod brought;
 mod declared;
@@ -105,6 +106,15 @@ struct Edit {
 /// The edits of each file, by its path as the messages name it.
 type Edits = BTreeMap<String, Vec<Edit>>;
 
+/// The edits of the file at `path`: two programs may write one file's path
+/// in two ways.
+fn list_of<'e, E>(edits: &'e mut BTreeMap<String, Vec<E>>, path: &str) -> &'e mut Vec<E> {
+    let known = edits.keys().find(|known| same_file(known, path)).cloned();
+    edits
+        .entry(known.unwrap_or_else(|| path.to_string()))
+        .or_default()
+}
+
 /// `kavach rename <name> <new>`: the declaration `name` and every use of
 /// it, in the project's workspace or in the program at `file`.
 pub fn rename(file: Option<&str>, name: &str, new: &str, write: bool) -> Result<Changed, Refused> {
@@ -145,7 +155,7 @@ pub fn rename(file: Option<&str>, name: &str, new: &str, write: bool) -> Result<
                 to: from + gone,
                 text: text.clone(),
             };
-            edits.entry(path).or_default().push(edit);
+            list_of(&mut edits, &path).push(edit);
         }
         uses.push(found);
     }
@@ -275,7 +285,10 @@ fn find(programs: &[Program], name: &str) -> Result<(usize, Declared), Refused> 
     let mut found: Vec<(usize, Declared)> = Vec::new();
     for (i, p) in programs.iter().enumerate() {
         let all = declared::all(&p.compiled).into_iter();
-        found.extend(all.filter(|d| d.is_named(name)).map(|d| (i, d)));
+        found.extend(
+            all.filter(|d| is_called(&p.compiled, d, name))
+                .map(|d| (i, d)),
+        );
     }
     // A whole name means that one, also when it ends another (spec 13.13).
     if found.iter().any(|(_, d)| d.full == name) {
@@ -297,6 +310,15 @@ fn find(programs: &[Program], name: &str) -> Result<(usize, Declared), Refused> 
             many.join(" or ")
         ))),
     }
+}
+
+/// Whether `name` is the name of `d`; `orders.test.total` is the one in the
+/// test file of `orders`, as `find` writes it.
+fn is_called(c: &Compiled, d: &Declared, name: &str) -> bool {
+    d.is_named(name)
+        || name.contains(".test.")
+            && d.is_named(&name.replacen(".test.", ".", 1))
+            && place(c, d.name).0.ends_with(".test.kav")
 }
 
 /// Says that `name` names nothing, and which names end as it does.
@@ -360,6 +382,11 @@ fn apply(text: &str, edits: &[Edit]) -> String {
     out
 }
 
+/// `path` as the answers write it, the same on every system.
+fn shown(path: &str) -> String {
+    kavach_driver::display_path(path).replace('\\', "/")
+}
+
 /// Writes the changed files, all or none, when `write` says so.
 fn save(programs: &[Program], edits: Edits, write: bool) -> Result<Changed, Refused> {
     let mut files = Vec::new();
@@ -372,11 +399,9 @@ fn save(programs: &[Program], edits: Edits, write: bool) -> Result<Changed, Refu
             before: Some(source.text.clone()),
             after: Some(apply(&source.text, &list)),
         });
-        files.push((
-            kavach_driver::display_path(&path).replace('\\', "/"),
-            list.len(),
-        ));
+        files.push((shown(&path), list.len()));
     }
+    files.sort();
     if let Some(first) = swaps.first().filter(|_| write) {
         let top = top_folder(first.path.to_str())?;
         let change = saved::Change {

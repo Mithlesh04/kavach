@@ -22,6 +22,7 @@ rows = [
   ["short-form", "n orders", "code comments blank\n12 4 2 orders"],
   ["folder", "count src", "code comments blank\n5 0 1 main\n12 4 2 orders\n17 4 3 total"],
   ["declaration", "count orders.total_paid", "code comments blank\n6 1 0 orders:12-18"],
+  ["kinds", "count orders --kinds", "orders: 1 fn, 1 type, 3 fields, 1 const, 1 example, 3 pub"],
 ]
 
 [files]

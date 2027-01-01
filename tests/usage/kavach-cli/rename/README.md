@@ -5,6 +5,7 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-field](basic-field.kav) | basic | positive | kavach rename Order.amount total renames the field where it is declared and at every use: where an Order is made and where the field is read. |
+| [basic-variable](basic-variable.kav) | basic | positive | A variable is named by its function: kavach rename total_paid.paid settled changes it at its declaration and its use, and no field of that name. |
 | [inputs-other-module](inputs-other-module.kav) | inputs | positive | kavach rename finds a field's uses in every module, so the module that reads Order.amount is changed with the one that declares it. |
 | [edges-same-name-kept](edges-same-name-kept.kav) | edges | positive | kavach rename uses the resolver, not text replacement, so a parameter that is also called amount keeps its name. |
 | [misuse-unknown-option](misuse-unknown-option.kav) | misuse | failure | kavach rename takes a name and its new name; an option it doesn't take, --everywhere, prints its usage with exit code 2. |

@@ -7,7 +7,7 @@
 
 use super::declared::Declared;
 use super::programs::{Program, compiled, found_programs, without_errors};
-use super::{Refused, declared, edits, here, locals, place, related};
+use super::{Refused, declared, edits, here, is_called, locals, place, related};
 use kavach_driver::Source;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -29,7 +29,10 @@ pub fn uses(file: Option<&str>, name: &str) -> Result<(Vec<String>, Vec<Use>), R
     let mut targets: Vec<(&Program, Declared)> = Vec::new();
     for home in &programs {
         let all = declared::all(&home.compiled).into_iter();
-        targets.extend(all.filter(|d| d.is_named(name)).map(|d| (home, d)));
+        targets.extend(
+            all.filter(|d| is_called(&home.compiled, d, name))
+                .map(|d| (home, d)),
+        );
     }
     if targets.is_empty() {
         for home in &programs {

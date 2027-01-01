@@ -10,7 +10,7 @@ use super::own_files::{moved_found, read, refuse, shown};
 use super::programs::{Found, Program, compared, compiled, programs_of, without_errors, writes};
 use super::saved::{self, Change, Swap};
 use super::shifted::{Edit, Edits, Relocated, edited, same_meaning, with_ends};
-use super::{Moved, Refused, declared_in, place, same_file, top_folder};
+use super::{Moved, Refused, declared_in, list_of, place, same_file, top_folder};
 use kavach_driver::{Compiled, Layout, Moves, Source, SourceFile, real_path, root_of};
 use std::collections::BTreeMap;
 use std::ops::Range;
@@ -46,7 +46,9 @@ pub fn move_declaration(
         .into_iter()
         .flatten()
         .collect();
-    let has = |s: &Source| writes(s, &names);
+    // `to` gets new `use` lines, which its tests have too.
+    let tests = to.replace(".kav", ".test.kav");
+    let has = |s: &Source| writes(s, &names) || same_file(&s.path, &tests);
     let of_it = |all: &[Source], _: &Path| all.iter().any(|s| same_file(&s.path, from));
     let programs = without_errors(compiled(programs_of(&root, has, of_it)?))?;
     let is_home = |p: &Program| {
@@ -209,13 +211,7 @@ impl Relocation {
     /// the `use` lines.
     fn all_edits(&self) -> Result<(Edits, Relocated), Refused> {
         let mut edits = self.edits.clone();
-        let mut put = |path: &str, edit: Edit| {
-            let known = edits.keys().find(|k| same_file(k, path)).cloned();
-            let list = edits
-                .entry(known.unwrap_or_else(|| path.to_string()))
-                .or_default();
-            list.push(edit);
-        };
+        let mut put = |path: &str, edit: Edit| list_of(&mut edits, path).push(edit);
         let plain = |from: usize, to: usize, text: String| Edit {
             from,
             to,

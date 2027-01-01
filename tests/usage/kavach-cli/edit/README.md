@@ -5,6 +5,7 @@
 | Case | Category | Check | About |
 |---|---|---|---|
 | [basic-replace-function](basic-replace-function.kav) | basic | positive | kavach edit replace puts the new function it reads from standard input in place of the one it names, and leaves the rest of the file as it was. |
+| [basic-add-param](basic-add-param.kav) | basic | positive | kavach edit add-param gives a function one more parameter and every call its value, so the program still runs. |
 | [misuse-add-field-breaks-build](misuse-add-field-breaks-build.kav) | misuse | failure | A field added with no default breaks the code that makes an Order, so kavach edit add-field writes nothing and ends with exit code 1. |
 | [edges-after-a-declaration](edges-after-a-declaration.kav) | edges | positive | kavach edit after orders.fee puts a new constant on the line after that one. |
 | [forms-lines](forms-lines.kav) | forms | positive | kavach edit replace changes lines by their number, with the mark kavach read gave. |

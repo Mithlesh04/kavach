@@ -232,3 +232,80 @@ fn what_an_argument_did_is_said_when_it_goes() {
         "{said}"
     );
 }
+
+/// A package another member uses: its programs write one file's path in
+/// two ways, and every file is changed once. The function is generic, and
+/// its test file has a function of its own.
+#[test]
+fn every_member_of_the_workspace_follows() {
+    let shop = Shop::new("params-members");
+    let root = shop.0.join("members");
+    let member = |name: &str, more: &str| {
+        format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\n{more}")
+    };
+    let lib = "/// The first one, or `other`.
+pub(out) fn first<T>(items: [T], other: T) -> T
+    example first([1], 2) == 1
+{
+    items.first() ?? other
+}
+";
+    let tests = "fn expect(n: Int) -> Int {
+    first([n], 0)
+}
+
+test \"first\" {
+    assert expect(3) == 3
+    assert first<Int>([], 5) == 5
+}
+";
+    let main = "use bags\n\nfn main() {\n    print(bags.first([7], 8))\n}\n";
+    let uses = member("app", "\n[dependencies]\nbags = { path = \"../bags\" }\n");
+    for (file, text) in [
+        (
+            "kavach.toml",
+            "[workspace]\nmembers = [\"bags\", \"app\"]\n",
+        ),
+        ("bags/kavach.toml", &member("bags", "")),
+        ("bags/src/lib.kav", lib),
+        ("bags/src/lib.test.kav", tests),
+        ("app/kavach.toml", &uses),
+        ("app/src/main.kav", main),
+    ] {
+        let file = root.join(file);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, text).unwrap();
+    }
+    let root = Shop(root);
+    let read = |f: &str| std::fs::read_to_string(root.0.join(f)).unwrap();
+    let files = [
+        "bags/src/lib.kav",
+        "bags/src/lib.test.kav",
+        "app/src/main.kav",
+    ];
+    let before = files.map(read);
+
+    let out = root.kavach(&["edit", "add-param", "bags.first", "extra: Int", "9"]);
+    for file in files {
+        assert_eq!(out.matches(file).count(), 1, "{file}: {out}");
+    }
+    has(
+        &read(files[0]),
+        &["other: T, extra: Int)", "first([1], 2, extra: 9) == 1"],
+    );
+    has(
+        &read(files[1]),
+        &["first([n], 0, extra: 9)", "first<Int>([], 5, extra: 9)"],
+    );
+    has(&read(files[2]), &["bags.first([7], 8, extra: 9)"]);
+    root.kavach(&["delete", "bags.first.extra"]);
+    assert_eq!(files.map(read), before);
+
+    // As `find` writes a name of a test file.
+    let out = root.kavach(&["edit", "add-param", "bags.test.expect", "more: Int", "1"]);
+    has(&out, &["lib.test.kav: 2 changes"]);
+    has(
+        &read(files[1]),
+        &["expect(n: Int, more: Int)", "expect(3, more: 1) == 3"],
+    );
+}

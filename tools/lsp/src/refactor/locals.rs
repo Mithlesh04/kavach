@@ -3,25 +3,33 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! Variables by name (spec 13.5): `total.sum` is the variable `sum` of the
-//! function `total`, and `total.sum:12` the one declared on line 12.
+//! function `total`, `total.sum:12` the one declared on line 12, and
+//! `total.sum:12:20` the one at its column 20.
 
 use super::declared::{self, Declared};
-use super::{Refused, place};
+use super::{Refused, is_called, place};
 use kavach_driver::Compiled;
 use kavach_resolver::DefKind;
 
-/// `name` without a line after it, and the line.
-pub(super) fn with_line(name: &str) -> (&str, Option<usize>) {
-    match name.rsplit_once(':').map(|(n, line)| (n, line.parse())) {
-        Some((n, Ok(line))) => (n, Some(line)),
-        _ => (name, None),
+/// `name` without a line and a column after it, and those.
+pub(super) fn with_line(name: &str) -> (&str, Option<usize>, Option<usize>) {
+    let cut = |name| {
+        let (before, number) = str::rsplit_once(name, ':')?;
+        Some((before, number.parse::<usize>().ok()?))
+    };
+    let Some((first, last)) = cut(name) else {
+        return (name, None, None);
+    };
+    match cut(first) {
+        Some((name, line)) => (name, Some(line), Some(last)),
+        None => (first, Some(last), None),
     }
 }
 
 /// The variable `name` names among those of the program's own functions;
 /// `None` for none, and refused for several.
 pub(super) fn find(c: &Compiled, name: &str) -> Result<Option<Declared>, Refused> {
-    let (name, line) = with_line(name);
+    let (name, line, column) = with_line(name);
     let all = declared::all(c);
     let simple = name.rsplit('.').next().unwrap_or(name);
     let mut found = Vec::new();
@@ -54,15 +62,26 @@ pub(super) fn find(c: &Compiled, name: &str) -> Result<Option<Declared>, Refused
         let (_, at) = place(c, span);
         let text = crate::navigate::file_text(c, span.start).0;
         let on = text[..at].matches('\n').count() + 1;
-        if one.is_named(name) && line.is_none_or(|l| l == on) {
-            found.push((one, on));
+        let start = text[..at].rfind('\n').map_or(0, |i| i + 1);
+        let col = text[start..at].chars().count() + 1;
+        let there = line.is_none_or(|l| l == on) && column.is_none_or(|c| c == col);
+        if there && is_called(c, &one, name) {
+            found.push((one, on, col));
         }
     }
     match found.len() {
-        0 | 1 => Ok(found.pop().map(|(d, _)| d)),
+        0 | 1 => Ok(found.pop().map(|(d, ..)| d)),
         _ => {
             let each: Vec<String> = (found.iter())
-                .map(|(d, on)| format!("`{}:{on}`", d.full))
+                .map(|(d, on, col)| {
+                    let same = found.iter().filter(|f| f.1 == *on).count();
+                    let column = if same > 1 {
+                        format!(":{col}")
+                    } else {
+                        String::new()
+                    };
+                    format!("`{}:{on}{column}`", d.full)
+                })
                 .collect();
             Err(Refused::Asked(format!(
                 "`{name}` is several variables: write {}",

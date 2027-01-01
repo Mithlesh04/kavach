@@ -23,6 +23,7 @@ rows = [
   ["signature", "read orders.total_paid/sig", "orders:13-14#d6db\npub fn total_paid(orders: [Order]) -> Int\n    example total_paid([]) == 0"],
   ["doc-comment", "read orders.total_paid/doc", "orders:12#1475\n/// What the paid orders add up to."],
   ["body", "read orders.total_paid/body", "orders:15-18#e34f\n{\n    const paid = orders.filter(o => o.paid)\n    paid.sum(o => o.amount)\n}"],
+  ["clause", "read orders.total_paid/example", "orders:14#0176\n    example total_paid([]) == 0"],
   ["lines", "read orders:9-10", "orders:9-10#29fa\n// Cents, as all amounts.\npub const fee = 50"],
   ["by-path", "read src/orders.kav:10", "orders:10#1d7b\npub const fee = 50"],
   ["field", "read Order.id", "orders:3-4#ccb8\n    /// Its number on the bill.\n    pub id: Int"],

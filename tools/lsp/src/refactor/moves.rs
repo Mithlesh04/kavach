@@ -9,7 +9,7 @@ use super::own_files::{all_files, holds_more, is_test, not_own, read, refuse, sh
 use super::programs::{Found, Program, compared, compiled, programs_of, without_errors, writes};
 use super::saved::{self, Change, Swap};
 use super::shifted::{Edit, Edits, edited, same_meaning};
-use super::{Refused, top_folder};
+use super::{Refused, list_of, top_folder};
 use kavach_ast::{Ident, ItemKind};
 use kavach_driver::{Compiled, Layout, Moves, Source, real_path, root_of};
 use kavach_lexer::TokenKind;
@@ -49,7 +49,7 @@ pub fn move_files(from: &str, to: &str, save: bool) -> Result<Moved, Refused> {
     }
     plan.check(&programs, &edits)?;
     for (path, more) in embeds {
-        edits.entry(path).or_default().extend(more);
+        list_of(&mut edits, &path).extend(more);
     }
     plan.finish(edits, save)
 }

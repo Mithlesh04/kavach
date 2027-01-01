@@ -30,15 +30,16 @@ How the cases here read the spec:
 | [outline/](outline/README.md) | `kavach outline` | 6 (5 positive, 1 failure) | 13.3 |
 | [query/](query/README.md) | `kavach query` | 13 (12 positive, 1 failure) | 13.2, 13.9 |
 | [context/](context/README.md) | `kavach context` | 7 (6 positive, 1 failure) | 13.4, 13.9 |
-| [edit/](edit/README.md) | `kavach edit` | 8 (5 positive, 3 failure) | 13.5, 13.13 |
-| [read/](read/README.md) | `kavach read` | 12 (9 positive, 3 failure) | 13.13 |
-| [count/](count/README.md) | `kavach count` | 5 (4 positive, 1 failure) | 13.13 |
-| [find/](find/README.md) | `kavach find` | 3 (3 positive) | 13.13 |
+| [edit/](edit/README.md) | `kavach edit` | 9 (6 positive, 3 failure) | 13.5, 13.13 |
+| [read/](read/README.md) | `kavach read` | 13 (10 positive, 3 failure) | 13.13 |
+| [count/](count/README.md) | `kavach count` | 6 (5 positive, 1 failure) | 13.13 |
+| [find/](find/README.md) | `kavach find` | 4 (4 positive) | 13.13 |
 | [callers/](callers/README.md) | `kavach callers` | 4 (3 positive, 1 failure) | 13.13 |
 | [move/](move/README.md) | `kavach move` | 5 (4 positive, 1 failure) | 13.13 |
-| [delete/](delete/README.md) | `kavach delete` | 5 (1 positive, 4 failure) | 13.13 |
+| [delete/](delete/README.md) | `kavach delete` | 6 (2 positive, 4 failure) | 13.13 |
+| [do/](do/README.md) | `kavach do` | 3 (2 positive, 1 failure) | 13.15 |
 | [output/](output/README.md) | `kavach output` | 2 (1 positive, 1 failure) | 13.14 |
-| [rename/](rename/README.md) | `kavach rename` | 4 (3 positive, 1 failure) | 13.5 |
+| [rename/](rename/README.md) | `kavach rename` | 5 (4 positive, 1 failure) | 13.5 |
 | [mcp/](mcp/README.md) | `kavach mcp`, its command line | 5 (4 positive, 1 failure) | 13.8, 10.5 |
 | [eval/](eval/README.md) | `kavach eval` | 26 (22 positive, 4 failure) | 10.5, 10.9 |
 

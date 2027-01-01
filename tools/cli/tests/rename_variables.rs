@@ -172,3 +172,20 @@ fn callers_finds_a_variables_uses() {
         "shop:18 in total: sum + orders.map(o => o.amount + amount).sum(n => n)\n"
     );
 }
+
+/// Two of one name on one line: by the column too.
+#[test]
+fn two_variables_on_one_line_are_told_apart_by_their_columns() {
+    let f = file("rename-one-line");
+    let src = "fn sums(n: [Int]) -> Int {\n    n.sum(i => i + 1) + n.sum(i => i * 2)\n}\n\nfn main() {\n    print(sums([1, 2]))\n}\n";
+    std::fs::write(&f, src).unwrap();
+    let rename = |name: &str| kavach(&f, &["rename", name, "item", "shop.kav"]);
+    let several = rename("sums.i");
+    let wanted = "write `shop.sums.i:2:11` or `shop.sums.i:2:31`";
+    assert!(several.contains(wanted), "{several}");
+    assert_eq!(rename("sums.i:2:31"), "shop.kav: 2 changes\n");
+    assert_eq!(
+        std::fs::read_to_string(&f).unwrap(),
+        src.replace("i => i * 2", "item => item * 2")
+    );
+}
