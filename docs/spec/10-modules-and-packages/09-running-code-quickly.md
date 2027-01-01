@@ -39,7 +39,7 @@ $ kavach test orders.kav --fn total_paid
 
 `kavach eval` in detail:
 
-- **`kavach eval "<expression>"`** checks and runs the program `fn main() { print(<expression>) }` in the interpreter, alone: no project, no `use`, and the default settings. It prints the value as `print` would, and ends with the program's exit code. An expression with an error is shown as `kavach check` shows one, at `eval.kav`, with exit code 1 (for a maintainer's review).
+- **`kavach eval "<expression>"`** checks and runs the program `fn main() { print(<expression>) }` in the interpreter, outside a project alone, with the default settings; in one, with its modules (13.14). It needs no `use`. It prints the value as `print` would, and ends with the program's exit code. An expression with an error is shown as `kavach check` shows one, at `eval.kav`, with exit code 1 (for a maintainer's review).
 
 ```
 $ kavach eval "[1, 2, 3].sum(n => n)"

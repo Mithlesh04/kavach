@@ -12,7 +12,7 @@ How the cases here read the spec:
 | Folder | Command | Cases | Spec |
 |---|---|---|---|
 | [new/](new/README.md) | `kavach new` | 10 (8 positive, 2 failure) | 10.5, 10.3 |
-| [run/](run/README.md) | `kavach run` and its options | 32 (23 positive, 8 failure, 1 negative) | 10.5, 10.9, 10.13, 10.18 |
+| [run/](run/README.md) | `kavach run` and its options | 36 (27 positive, 8 failure, 1 negative) | 10.5, 10.9, 10.13, 10.18 |
 | [build/](build/README.md) | `kavach build` and its options | 25 (22 positive, 2 failure, 1 negative) | 10.5, 10.10, 10.17 |
 | [check/](check/README.md) | `kavach check`, `--format json` | 17 (8 positive, 1 failure, 1 warning, 7 negative) | 10.5, 13.6 |
 | [test/](test/README.md) | `kavach test` and its options, found cases, `tests/` | 23 (16 positive, 7 failure) | 10.5, 11.9, 11.4, 10.6 |
@@ -30,10 +30,17 @@ How the cases here read the spec:
 | [outline/](outline/README.md) | `kavach outline` | 6 (5 positive, 1 failure) | 13.3 |
 | [query/](query/README.md) | `kavach query` | 13 (12 positive, 1 failure) | 13.2, 13.9 |
 | [context/](context/README.md) | `kavach context` | 7 (6 positive, 1 failure) | 13.4, 13.9 |
-| [edit/](edit/README.md) | `kavach edit` (not built yet) | 2 (1 positive, 1 failure, known bugs) | 13.5 |
-| [rename/](rename/README.md) | `kavach rename` (not built yet) | 4 (3 positive, 1 failure; 3 known bugs) | 13.5 |
+| [edit/](edit/README.md) | `kavach edit` | 8 (5 positive, 3 failure) | 13.5, 13.13 |
+| [read/](read/README.md) | `kavach read` | 12 (9 positive, 3 failure) | 13.13 |
+| [count/](count/README.md) | `kavach count` | 5 (4 positive, 1 failure) | 13.13 |
+| [find/](find/README.md) | `kavach find` | 3 (3 positive) | 13.13 |
+| [callers/](callers/README.md) | `kavach callers` | 4 (3 positive, 1 failure) | 13.13 |
+| [move/](move/README.md) | `kavach move` | 5 (4 positive, 1 failure) | 13.13 |
+| [delete/](delete/README.md) | `kavach delete` | 5 (1 positive, 4 failure) | 13.13 |
+| [output/](output/README.md) | `kavach output` | 2 (1 positive, 1 failure) | 13.14 |
+| [rename/](rename/README.md) | `kavach rename` | 4 (3 positive, 1 failure) | 13.5 |
 | [mcp/](mcp/README.md) | `kavach mcp`, its command line | 5 (4 positive, 1 failure) | 13.8, 10.5 |
-| [eval/](eval/README.md) | `kavach eval` | 23 (18 positive, 5 failure) | 10.5, 10.9 |
+| [eval/](eval/README.md) | `kavach eval` | 26 (22 positive, 4 failure) | 10.5, 10.9 |
 
 Counts are hand-written cases plus table rows.
 

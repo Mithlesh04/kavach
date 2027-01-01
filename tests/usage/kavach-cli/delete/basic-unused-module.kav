@@ -1,0 +1,43 @@
+// Item: kavach-cli.delete
+// Category: basic
+// About: kavach delete prices deletes a module that nothing uses, and the program still runs.
+// Spec: 13.13
+// Since: 1.3.0
+// Source: ai
+// Schema: 1
+// Command: kavach delete prices
+// Command: kavach run
+// File: kavach.toml
+//     [package]
+//     name = "shop"
+//     version = "0.1.0"
+// File: src/orders.kav
+//     /// One order of a customer.
+//     pub type Order {
+//         /// Its number on the bill.
+//         pub id: Int
+//         pub amount: Int
+//         pub paid: Bool
+//     }
+//
+//     // Cents, as all amounts.
+//     pub const fee = 50
+//
+//     /// What the paid orders add up to.
+//     pub fn total_paid(orders: [Order]) -> Int
+//         example total_paid([]) == 0
+//     {
+//         const paid = orders.filter(o => o.paid)
+//         paid.sum(o => o.amount)
+//     }
+// File: src/prices.kav
+//     pub const rate = 2
+// expect output: 150
+// expect exit: 0
+
+use orders
+
+fn main() {
+    const list = [orders.Order(id: 1, amount: 100, paid: true)]
+    print(orders.total_paid(list) + orders.fee)
+}
