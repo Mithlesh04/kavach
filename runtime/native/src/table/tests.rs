@@ -27,6 +27,8 @@ fn finds_what_was_pushed_and_keeps_order_after_remove() {
 /// keys that all collide.
 #[test]
 fn removing_leaves_the_others_in_order() {
+    // Miri runs it thousands of times slower.
+    let steps = if cfg!(miri) { 800 } else { 60_000u64 };
     for (name, int, shift) in [
         ("ints", true, 0),
         ("far ints", true, 40),
@@ -35,12 +37,12 @@ fn removing_leaves_the_others_in_order() {
         let mut t = Table::default();
         let mut plain: Vec<(u64, u64)> = Vec::new();
         let mut random = 0x9E37_79B9_7F4A_7C15u64;
-        for step in 0..60_000u64 {
+        for step in 0..steps {
             random ^= random << 13;
             random ^= random >> 7;
             random ^= random << 17;
             // Fills up, then empties, twice.
-            let adding = step / 15_000 % 2 == 0;
+            let adding = step / (steps / 4) % 2 == 0;
             let key = match random % 50 {
                 0 => empty(),
                 n => ((random >> 8) % (n * 40)) << shift,
@@ -67,7 +69,7 @@ fn removing_leaves_the_others_in_order() {
                 _ => {}
             }
             assert_eq!(t.len(), plain.len());
-            if step % 1_000 == 0 {
+            if step % (steps / 60) == 0 {
                 let there: Vec<_> = t.entries().map(|e| (e[0], e[1])).collect();
                 assert_eq!(there, plain, "{name}: step {step}");
                 let copy = t.clone();
