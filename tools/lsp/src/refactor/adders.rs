@@ -6,7 +6,7 @@
 //! 2.5): its `use` of one stays, or comes, though nothing names it.
 
 use super::brought::Brought;
-use kavach_ast::{ItemKind, TypeKind};
+use kavach_ast::{ItemKind, TypeExpr, TypeKind};
 use kavach_driver::Compiled;
 use std::collections::BTreeSet;
 
@@ -28,13 +28,8 @@ pub(super) fn adders(c: &Compiled, here: impl Fn(u32) -> bool) -> BTreeSet<usize
             _ => None,
         });
         // The type's own module, or one that it uses, adds them everywhere.
-        let own = |t: &kavach_ast::TypeExpr| {
-            let TypeKind::Named { path, .. } = &t.kind else {
-                return false;
-            };
-            let last = path.segments.last().map_or(0, |s| s.span.start);
-            let home = (res.uses.get(&last)).and_then(|d| res.defs[*d].span);
-            home.map(|s| res.module_at(s.start))
+        let own = |t: &TypeExpr| {
+            home(c, t)
                 .is_some_and(|home| home == module || res.uses_module.contains(&(home, module)))
         };
         if by.is_some_and(|e| !own(&e.target)) {
@@ -42,6 +37,33 @@ pub(super) fn adders(c: &Compiled, here: impl Fn(u32) -> bool) -> BTreeSet<usize
         }
     }
     out
+}
+
+/// The modules that `module` uses and that add methods to its own types:
+/// its `use` of one makes those methods known everywhere.
+pub(super) fn taught_by(c: &Compiled, module: usize) -> BTreeSet<usize> {
+    let res = &c.resolution;
+    let extends = c.file.items.iter().filter_map(|i| match &i.kind {
+        ItemKind::Extend(e) => Some((res.module_at(i.span.start), e)),
+        _ => None,
+    });
+    extends
+        .filter(|(by, _)| *by != module && res.uses_module.contains(&(module, *by)))
+        .filter(|(by, _)| !res.modules[*by].name.starts_with("std."))
+        .filter(|(_, e)| home(c, &e.target) == Some(module))
+        .map(|(by, _)| by)
+        .collect()
+}
+
+/// The module the type that `t` names is declared in.
+fn home(c: &Compiled, t: &TypeExpr) -> Option<usize> {
+    let TypeKind::Named { path, .. } = &t.kind else {
+        return None;
+    };
+    let last = path.segments.last()?.span.start;
+    let def = c.resolution.uses.get(&last)?;
+    let span = c.resolution.defs[*def].span?;
+    Some(c.resolution.module_at(span.start))
 }
 
 /// Whether what `b` brings in makes the methods of `module` known: any of

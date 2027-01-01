@@ -320,3 +320,25 @@ fn other_packages_follow() {
     assert!(ok && printed.starts_with(PRINTS), "{said}{printed}");
     assert!(p.read("src/main.kav").contains("use tools.words"));
 }
+
+/// A type's own module makes the methods known that another module adds to
+/// it, so its `use` of that one stays when all it names there moves away.
+#[test]
+fn a_module_that_adds_methods_stays_known() {
+    let p = Project::new("move-adder");
+    let money = "use words\n\npub type Money {\n    pub cents: Int\n}\n\n\
+        pub fn two() -> String {\n    words.name(2)\n}\n";
+    p.write("src/money.kav", money);
+    let words = "use money\n\npub fn name(n: Int) -> String {\n    `{n} cents`\n}\n\n\
+        extend money.Money {\n    pub fn text(self) -> String {\n        \"some\"\n    }\n}\n";
+    p.write("src/words.kav", words);
+    let main = "use money\n\nfn main() {\n    const m = money.Money(cents: 3)\n    \
+        print(`{money.two()} {m.text()}`)\n}\n";
+    p.write("src/main.kav", main);
+    let (ok, said) = p.kavach("mv words.name names");
+    assert!(ok, "{said}");
+    let money = p.read("src/money.kav");
+    assert!(money.contains("use words\n") && money.contains("names.name(2)"), "{money}");
+    let (ok, printed) = p.kavach("run");
+    assert!(ok && printed.contains("2 cents some"), "{printed}");
+}

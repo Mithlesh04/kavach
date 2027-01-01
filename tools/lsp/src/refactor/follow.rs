@@ -5,7 +5,7 @@
 //! What uses a declaration that moves to another module (spec 13.13):
 //! each place names it there, and brings that module in.
 
-use super::adders::adders;
+use super::adders::{adders, taught_by};
 use super::brought::{Brought, brought, uses_of};
 use super::item_text::{has_word, qualifier};
 use super::own_files::refuse;
@@ -135,6 +135,7 @@ impl Relocation {
                 false => inside(&at),
             });
             needed.remove(&here);
+            needed.extend(taught_by(c, here));
             let stays = |b: &&Brought| b.is_module || b.def != Some(def);
             let others: Vec<&Brought> = all.iter().filter(stays).collect();
             self.take_away(c, &others, gone, &needed, &path);

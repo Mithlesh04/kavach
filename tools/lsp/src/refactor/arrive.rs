@@ -5,7 +5,7 @@
 //! What a declaration needs where it goes, and leaves where it was (spec
 //! 13.13).
 
-use super::adders::{adders, makes_known};
+use super::adders::{adders, makes_known, taught_by};
 use super::brought::{Brought, brought, remove, uses_of};
 use super::item_text::{after_docs, after_dot, named, qualifier, word_at};
 use super::own_files::refuse;
@@ -32,7 +32,9 @@ impl Relocation {
         let mut needed = adders(c, |at| {
             bytes.contains(&(at as usize)) && !held.contains(&(at as usize))
         });
-        needed.remove(&c.resolution.module_at(bytes.start as u32));
+        let module = c.resolution.module_at(bytes.start as u32);
+        needed.remove(&module);
+        needed.extend(taught_by(c, module));
         self.take_away(
             c,
             &all.iter().collect::<Vec<_>>(),
