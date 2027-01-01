@@ -14,6 +14,7 @@ mod deletes;
 mod edits;
 mod follow;
 mod item_text;
+mod locals;
 mod moves;
 mod own_files;
 mod programs;
@@ -107,6 +108,7 @@ type Edits = BTreeMap<String, Vec<Edit>>;
 pub fn rename(file: Option<&str>, name: &str, new: &str, write: bool) -> Result<Changed, Refused> {
     // Those that have the name somewhere: no other can change.
     let word = name.rsplit('.').next().unwrap_or(name);
+    let word = locals::with_line(word).0;
     let has = |all: &[Source], _: &Path| all.iter().any(|s| s.text.contains(word));
     let programs = match programs::found_programs(file, |_| true, has)? {
         none if none.is_empty() => programs(file)?,
@@ -153,9 +155,16 @@ pub fn rename(file: Option<&str>, name: &str, new: &str, write: bool) -> Result<
     }
     let after = checked(&programs, &mut edits)?;
     for ((p, now), found) in programs.iter().zip(&after).zip(&uses) {
-        let changed: Vec<(usize, usize, usize)> = (found.iter())
-            .map(|(at, gone, text)| (*at as usize, *gone, text.len()))
-            .collect();
+        let mut changed: Vec<(usize, usize, usize)> = Vec::new();
+        for (at, gone, text) in found {
+            // In `amount: new` the variable comes after the field's name.
+            let field = text.find(&format!(": {new}")).filter(|_| *gone > 0);
+            let before = field.map_or(0, |i| i + ": ".len());
+            if before > 0 {
+                changed.push((*at as usize, 0, before));
+            }
+            changed.push((*at as usize, *gone, text.len() - before));
+        }
         if let Some(now) = now
             && !crate::kept::same_everywhere(&p.compiled, &changed, now)
         {
@@ -277,6 +286,13 @@ fn find(programs: &[Program], name: &str) -> Result<(usize, Declared), Refused> 
         found.retain(|(_, d)| d.full == name);
     }
     let many: Vec<String> = found.iter().map(|(_, d)| format!("`{}`", d.full)).collect();
+    if found.is_empty() {
+        for (i, p) in programs.iter().enumerate() {
+            if let Some(variable) = locals::find(&p.compiled, name)? {
+                return Ok((i, variable));
+            }
+        }
+    }
     match found.len() {
         1 => Ok(found.remove(0)),
         0 => Err(nothing_named(programs, name)),

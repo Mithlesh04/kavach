@@ -180,7 +180,15 @@ fn some_rename(random: &mut Random, files: &BTreeMap<String, String>) -> Vec<Str
         for line in text.lines() {
             let inner = line.starts_with(' ');
             let code = line.trim_start().trim_start_matches("pub ");
-            let kinds = ["fn ", "type ", "const ", "interface ", "v: "];
+            let kinds = [
+                "fn ",
+                "type ",
+                "const ",
+                "let ",
+                "for ",
+                "interface ",
+                "v: ",
+            ];
             let Some(kind) = kinds.iter().find(|k| code.starts_with(**k)) else {
                 if line.starts_with("extend") {
                     of.clear();

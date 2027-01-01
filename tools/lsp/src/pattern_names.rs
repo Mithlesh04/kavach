@@ -8,10 +8,10 @@
 
 use crate::names::owner;
 use kavach_ast::visit::{self, VisitMut};
-use kavach_ast::{Expr, Ident, Pattern, PatternKind, Stmt, StmtKind};
+use kavach_ast::{Expr, Ident, ItemKind, MapKey, Pattern, PatternKind, Stmt, StmtKind, TypeBody};
 use kavach_checker::Ty;
 use kavach_driver::Compiled;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Where patterns name the fields of `members` (the owner and the field's
 /// name, to its rename): each as the rename and the byte it starts at.
@@ -92,6 +92,76 @@ impl VisitMut for Named<'_> {
                     _ => {}
                 }
             }
+        }
+        visit::walk_pattern(self, p);
+    }
+}
+
+/// Where a variable's name also says which field or key it takes: `amount`
+/// in `{ amount }` and in `Circle(amount)`. A rename of the variable writes
+/// `amount: new` there.
+pub(crate) fn taking_by_name(c: &Compiled) -> HashSet<u32> {
+    let mut variants = HashMap::new();
+    for item in &c.file.items {
+        if let ItemKind::Type(t) = &item.kind
+            && let TypeBody::Union(all) = &t.body
+        {
+            for v in all {
+                let fields: Vec<&str> = v.fields.iter().map(|f| f.name.name.as_str()).collect();
+                variants.insert(v.name.span.start, fields);
+            }
+        }
+    }
+    let mut found = ByName {
+        c,
+        variants,
+        at: HashSet::new(),
+    };
+    visit::walk_file(&mut found, &mut c.file.clone());
+    found.at
+}
+
+struct ByName<'c> {
+    c: &'c Compiled,
+    /// The fields of each variant, by where its name is declared.
+    variants: HashMap<u32, Vec<&'c str>>,
+    at: HashSet<u32>,
+}
+
+impl VisitMut for ByName<'_> {
+    fn pattern(&mut self, p: &mut Pattern) {
+        let binds = |p: &Pattern, name: &Ident| matches!(&p.kind, PatternKind::Binding(b) if b.span.start == name.span.start);
+        match &p.kind {
+            PatternKind::Record(fields) => {
+                let bare = fields.iter().filter(|f| binds(&f.pattern, &f.field));
+                self.at.extend(bare.map(|f| f.field.span.start));
+            }
+            PatternKind::List { items, .. } => {
+                for item in items {
+                    if let Some(MapKey::Name(key)) = &item.key
+                        && binds(&item.pattern, key)
+                    {
+                        self.at.insert(key.span.start);
+                    }
+                }
+            }
+            PatternKind::Variant {
+                path,
+                fields: Some(fields),
+            } => {
+                let last = path.segments.last().map(|s| s.span.start);
+                let def = last.and_then(|at| self.c.resolution.uses.get(&at));
+                let declared = def.and_then(|d| self.c.resolution.defs[*d].span);
+                let names = declared.and_then(|s| self.variants.get(&s.start));
+                for f in fields {
+                    if let (None, PatternKind::Binding(b)) = (&f.name, &f.pattern.kind)
+                        && names.is_some_and(|all| all.contains(&b.name.as_str()))
+                    {
+                        self.at.insert(b.span.start);
+                    }
+                }
+            }
+            _ => {}
         }
         visit::walk_pattern(self, p);
     }

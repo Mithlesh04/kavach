@@ -45,6 +45,21 @@ impl Declared {
         self.kind == "param"
     }
 
+    /// A variable, or a parameter of a function without a name.
+    pub(super) fn variable(full: String, name: Span) -> Declared {
+        Declared {
+            kind: "let",
+            full,
+            name,
+            item: None,
+            body: None,
+            in_braces: false,
+            end: name.end,
+            is_type: false,
+            in_json: false,
+        }
+    }
+
     /// Its name alone.
     pub fn simple(&self) -> &str {
         self.full.rsplit('.').next().unwrap_or(&self.full)

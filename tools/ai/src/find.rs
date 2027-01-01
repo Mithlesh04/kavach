@@ -209,11 +209,15 @@ pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, Str
     // Said from the syntax, before the compiler looks at every program.
     let known = files(given)?;
     let word = name.rsplit('.').next().unwrap_or(name);
+    // `total.sum:12`: the variable declared on that line.
+    let word = word.split(':').next().unwrap_or(word);
     let declares = |f: &SourceFile| {
         let code = text_of(f).unwrap_or_default();
-        code.contains(word)
-            && (declared_in(&kavach_parser::parse(&code).file.items, &f.module).iter())
-                .any(|d| is_end(&d.full, name))
+        code.contains(word) && {
+            let items = kavach_parser::parse(&code).file.items;
+            (declared_in(&items, &f.module).iter()).any(|d| is_end(&d.full, name))
+                || variables(&items).iter().any(|v| v.name == word)
+        }
     };
     if !each(&known, FILES, declares).contains(&true) {
         if let Some(uses) = uses_of_module(&known, given, name)? {

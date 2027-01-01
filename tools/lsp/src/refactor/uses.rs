@@ -5,8 +5,9 @@
 //! `kavach query callers` (spec 13.2, 13.13): the places a rename would
 //! change, but for the declarations themselves.
 
-use super::programs::{compiled, found_programs, without_errors};
-use super::{Refused, declared, edits, here, place, related};
+use super::declared::Declared;
+use super::programs::{Program, compiled, found_programs, without_errors};
+use super::{Refused, declared, edits, here, locals, place, related};
 use kavach_driver::Source;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -18,38 +19,44 @@ pub type Use = (String, usize);
 /// or in the program at `file`; and those declarations' full names.
 pub fn uses(file: Option<&str>, name: &str) -> Result<(Vec<String>, Vec<Use>), Refused> {
     let word = name.rsplit('.').next().unwrap_or(name);
+    let word = locals::with_line(word).0;
     let has = |s: &Source| s.text.contains(word);
     let own = |all: &[Source], _: &Path| all.iter().any(|s| s.package.is_empty() && has(s));
     let programs = found_programs(file, has, own)?;
     let programs = without_errors(compiled(programs))?;
     let mut found = BTreeSet::new();
     let mut names: Vec<(String, (String, usize))> = Vec::new();
+    let mut targets: Vec<(&Program, Declared)> = Vec::new();
     for home in &programs {
-        for target in declared::all(&home.compiled) {
-            if !target.is_named(name) {
+        let all = declared::all(&home.compiled).into_iter();
+        targets.extend(all.filter(|d| d.is_named(name)).map(|d| (home, d)));
+    }
+    if targets.is_empty() {
+        for home in &programs {
+            targets.extend(locals::find(&home.compiled, name)?.map(|d| (home, d)));
+        }
+    }
+    for (home, target) in targets {
+        let old = target.simple();
+        let (path, at) = place(&home.compiled, target.name);
+        // A member that another one uses is in both programs.
+        let one = (target.full.clone(), (full(&path), at));
+        if names.contains(&one) {
+            continue;
+        }
+        names.push(one);
+        for c in programs.iter().map(|p| &p.compiled) {
+            let Some(at) = here(c, &path, at) else {
                 continue;
-            }
-            let old = target.simple();
-            let (path, at) = place(&home.compiled, target.name);
-            // A member that another one uses is in both programs.
-            let one = (target.full.clone(), (full(&path), at));
-            if names.contains(&one) {
-                continue;
-            }
-            names.push(one);
-            for c in programs.iter().map(|p| &p.compiled) {
-                let Some(at) = here(c, &path, at) else {
-                    continue;
-                };
-                let mut declared = related::related(c, at, old).declared;
-                declared.push(kavach_ast::Span::new(at as usize, at as usize));
-                for (used, ..) in edits::renames(c, at, old, old) {
-                    let itself = declared.iter().any(|d| d.start == used);
-                    if !itself && c.is_own(used) {
-                        let span = kavach_ast::Span::new(used as usize, used as usize);
-                        let (path, at) = place(c, span);
-                        found.insert((full(&path), at));
-                    }
+            };
+            let mut declared = related::related(c, at, old).declared;
+            declared.push(kavach_ast::Span::new(at as usize, at as usize));
+            for (used, ..) in edits::renames(c, at, old, old) {
+                let itself = declared.iter().any(|d| d.start == used);
+                if !itself && c.is_own(used) {
+                    let span = kavach_ast::Span::new(used as usize, used as usize);
+                    let (path, at) = place(c, span);
+                    found.insert((full(&path), at));
                 }
             }
         }

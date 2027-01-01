@@ -8,6 +8,8 @@ use super::Edit;
 use super::declared::Declared;
 use kavach_ast::{ItemKind, Span, TypeBody};
 use kavach_driver::Compiled;
+use kavach_resolver::DefKind;
+use std::collections::HashSet;
 
 /// Where the declaration named `old` at `at` is written, in the combined
 /// source: how many bytes go, and what comes there. In `{ amount }`, where
@@ -32,7 +34,17 @@ pub(crate) fn renames(c: &Compiled, at: u32, old: &str, new: &str) -> Vec<(u32, 
         after.is_some_and(|s| !s.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
     };
     let plain = plain.into_iter().filter(|at| written(*at as usize));
-    out.extend(plain.map(|at| (at, old.len(), new.to_string())));
+    let is_variable = |d: &kavach_resolver::Def| {
+        d.span == Some(name) && matches!(d.kind, DefKind::Local { .. } | DefKind::Param)
+    };
+    let by_name = match c.resolution.defs.iter().any(is_variable) {
+        true => crate::pattern_names::taking_by_name(c),
+        false => HashSet::new(),
+    };
+    out.extend(plain.map(|at| match by_name.contains(&at) {
+        true => (at, old.len(), format!("{old}: {new}")),
+        false => (at, old.len(), new.to_string()),
+    }));
     out.sort();
     out.dedup_by_key(|(at, ..)| *at);
     out
