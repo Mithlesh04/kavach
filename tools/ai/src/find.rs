@@ -6,7 +6,7 @@
 //! hit, its place first.
 
 use crate::files::{SourceFile, files};
-use crate::places::{close, is_end, name_of, text_of};
+use crate::places::{bare, close, is_end, name_of, text_of};
 use kavach_ast::visit::{self, VisitMut};
 use kavach_ast::{Ident, Item, ItemKind, Pattern, PatternKind, Stmt, StmtKind};
 use kavach_lexer::TokenKind;
@@ -22,6 +22,7 @@ const LONG: usize = 100;
 /// What was found, in the order it is shown.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Rank {
+    Module,
     Declared,
     Test,
     Param,
@@ -75,6 +76,17 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
     let mut hits: Vec<((bool, bool, Rank), String)> = Vec::new();
     for f in known.iter().filter(|f| is_in(&f.path, given)) {
         let code = text_of(f)?;
+        if f.module
+            .rsplit('.')
+            .next()
+            .is_some_and(|m| m.to_lowercase() == wanted)
+        {
+            let whole = (1, code.trim_end().matches('\n').count() + 1);
+            hits.push((
+                (false, false, Rank::Module),
+                format!("{} module", at(&known, f, whole)),
+            ));
+        }
         let last = wanted.rsplit('.').next().unwrap_or(&wanted);
         if !code.to_lowercase().contains(last) {
             continue;
@@ -135,6 +147,10 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
             }
         }
     }
+    // `fn total` and `total()`, as a text search would ask for it.
+    if hits.is_empty() && bare(text) != text {
+        return find(given, bare(text), all);
+    }
     hits.sort_by_key(|h| h.0);
     let lines = hits.into_iter().map(|(_, line)| line).collect();
     Ok(limited(lines, all, format!("no name has `{text}` in it\n")))
@@ -169,6 +185,7 @@ pub fn find_comments(given: Option<&str>, text: &str, all: bool) -> Result<Strin
 /// Every use of what `name` names in the file or folder `given`, or in the
 /// whole project, by a rename's rules, one line of code a hit.
 pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, String> {
+    let name = bare(name);
     // Said from the syntax, before the compiler looks at every program.
     let known = files(given)?;
     let word = name.rsplit('.').next().unwrap_or(name);
@@ -179,6 +196,9 @@ pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, Str
                 .any(|d| is_end(&d.full, name))
     };
     if !known.iter().any(declares) {
+        if let Some(uses) = uses_of_module(&known, given, name)? {
+            return Ok(limited(uses, all, format!("nothing uses `{name}`\n")));
+        }
         return Err(format!("nothing is named `{name}`{}", close(&known, name)));
     }
     let (names, uses) = kavach_lsp::uses(given, name).map_err(|r| {
@@ -220,6 +240,38 @@ pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, Str
         1 => out,
         _ => format!("`{name}` is several: {}\n{out}", names.join(", ")),
     })
+}
+
+/// The `use` lines of the module `name`, and of what is in it; `None` when
+/// no file is that module and none uses it.
+fn uses_of_module(
+    known: &[SourceFile],
+    given: Option<&str>,
+    name: &str,
+) -> Result<Option<Vec<String>>, String> {
+    let mut there = known.iter().any(|f| is_end(&f.module, name));
+    let mut hits = Vec::new();
+    for f in known {
+        let code = text_of(f)?;
+        let lines = Lines::of(&code);
+        for item in kavach_parser::parse(&code).file.items {
+            let ItemKind::Use(u) = &item.kind else {
+                continue;
+            };
+            let path: Vec<&str> = u.path.segments.iter().map(|s| s.name.as_str()).collect();
+            let (path, above) = (path.join("."), path[..path.len().max(1) - 1].join("."));
+            if !is_end(&path, name) && !is_end(&above, name) {
+                continue;
+            }
+            there = true;
+            if is_in(&f.path, given) {
+                let line = lines.line(item.span.start as usize);
+                let text = item.span.text(&code);
+                hits.push(format!("{}: {text}", at(known, f, (line, line))));
+            }
+        }
+    }
+    Ok(there.then_some(hits))
 }
 
 /// The first line of `text`, trimmed; of a long one, what is around `at`.

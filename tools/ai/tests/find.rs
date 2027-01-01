@@ -95,6 +95,39 @@ fn callers_gives_fields_methods_and_named_arguments() {
     );
 }
 
+/// A module has callers too: the `use` lines; and a name may be asked for
+/// as a text search would.
+#[test]
+fn a_module_is_found_by_its_uses() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join("find modules");
+    std::fs::create_dir_all(&dir).unwrap();
+    let write = |name: &str, text: &str| std::fs::write(dir.join(name), text).unwrap();
+    write(
+        "till.kav",
+        "use std.time\nuse prices.{of}\n\nfn sum() -> Int {\n    of()\n}\n",
+    );
+    write("prices.kav", "pub fn of() -> Int {\n    1\n}\n");
+    let dir = dir.to_string_lossy().replace('\\', "/");
+    let callers = |name: &str| callers(Some(&dir), name, false);
+    assert_eq!(callers("prices").unwrap(), "till:2: use prices.{of}\n");
+    assert_eq!(callers("std.time").unwrap(), "till:1: use std.time\n");
+    assert_eq!(callers("till").unwrap(), "nothing uses `till`\n");
+    assert_eq!(callers("std.fs").unwrap_err(), "nothing is named `std.fs`");
+    let ask = |text: &str| find(Some(&dir), text, false).unwrap();
+    assert_eq!(ask("prices"), "prices:1-3 module\n");
+    assert_eq!(ask("fn sum"), "till:4-6 fn sum\n");
+    assert_eq!(ask("sum()"), "till:4-6 fn sum\n");
+    let files = kavach_ai::files(Some(&dir)).unwrap();
+    let read = |place: &str| kavach_ai::read(&files, &[place]);
+    assert!(read("pub fn sum").unwrap().starts_with("till:4-6#"));
+    assert!(read("sum()").is_ok());
+    let missing = read("till.kav").unwrap_err();
+    assert!(
+        missing.starts_with("there is no file `till.kav`; did you mean `"),
+        "{missing}"
+    );
+}
+
 #[test]
 fn a_long_answer_says_how_much_is_left() {
     let many: String = (0..60).map(|i| format!("const a{i} = 1\n")).collect();

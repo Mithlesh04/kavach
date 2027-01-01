@@ -108,7 +108,7 @@ pub fn mark(text: &str) -> String {
 /// The places `asked` names among `files`, the project's: one, or each
 /// file of a folder.
 pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
-    let (name, lines) = with_lines(asked)?;
+    let (name, lines) = with_lines(bare(asked))?;
     let mut named = named_files(files, name);
     if let Some(lines) = lines {
         if named.is_empty() {
@@ -124,7 +124,11 @@ pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
         return named.iter().map(|f| whole(files, f)).collect();
     }
     if name.ends_with(".kav") {
-        return Err(format!("there is no file `{name}`"));
+        let ending = |f: &&SourceFile| f.path.ends_with(&format!("/{name}"));
+        let meant: Vec<&str> = (files.iter().filter(ending))
+            .map(|f| f.path.as_str())
+            .collect();
+        return Err(format!("there is no file `{name}`{}", did_you_mean(&meant)));
     }
     let (declared, part) = match name.rsplit_once('/') {
         Some((d, "doc")) => (d, Part::Doc),
@@ -168,6 +172,15 @@ pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
         (0, []) => Err(format!("nothing is named `{name}`{}", close(files, name))),
         _ => Err(several(name, names.into_iter())),
     }
+}
+
+/// `total` for `fn total`, `pub fn total` and `total()`.
+pub(crate) fn bare(name: &str) -> &str {
+    let name = name.strip_prefix("pub ").unwrap_or(name);
+    let words = ["fn ", "type ", "const ", "interface ", "agent "];
+    let after = words.iter().find_map(|w| name.strip_prefix(w));
+    let name = after.unwrap_or(name);
+    name.strip_suffix("()").unwrap_or(name)
 }
 
 fn line_of(place: &Place, d: &Declared) -> usize {
@@ -342,10 +355,18 @@ pub(crate) fn close(files: &[SourceFile], name: &str) -> String {
         }
     }
     found.sort_by_key(|(far, _)| *far);
-    let found: Vec<String> = found.into_iter().take(3).map(|(_, full)| full).collect();
-    match found.is_empty() {
+    let found: Vec<&str> = found.iter().map(|(_, full)| full.as_str()).collect();
+    did_you_mean(&found)
+}
+
+/// `; did you mean …`, with the first few of `meant`; nothing for none.
+fn did_you_mean(meant: &[&str]) -> String {
+    match meant.is_empty() {
         true => String::new(),
-        false => format!("; did you mean `{}`?", found.join("` or `")),
+        false => format!(
+            "; did you mean `{}`?",
+            meant[..meant.len().min(3)].join("` or `")
+        ),
     }
 }
 

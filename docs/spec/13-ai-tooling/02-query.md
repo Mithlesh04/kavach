@@ -25,8 +25,9 @@ billing:20-31 fn refund
 orders.test:4-9 test "a refund is paid once"
 ```
 
-- **`callers`** gives every use the compiler knows of: calls, a field read, set, or named as an argument, a type in a signature. A long line is cut to what stands around the use.
-- **`find`** gives declarations, variables, constants and tests, in programs with errors too. A name that is the text comes first, then names that contain it, with tests last. `--comments` looks in the text of comments instead.
+- **`callers`** gives every use the compiler knows of: calls, a field read, set, or named as an argument, a type in a signature. A long line is cut to what stands around the use. For a module, `kavach u orders` or `kavach u std.http`, it gives the `use` lines that bring it, or something of it, in.
+- **`find`** gives declarations, variables, constants and tests, in programs with errors too. A name that is the text comes first, then names that contain it, with tests last. A module of that name comes before them. `--comments` looks in the text of comments instead.
+- **`fn total` and `total()`** mean `total`, here and as a place (13.13).
 - **A file or folder** after the name keeps the answer to what is in it.
 - **A list stops after 50 hits** and says how many are left; `--all` gives them all.
 
