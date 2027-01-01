@@ -34,7 +34,9 @@
 | 28 | [architecture/usage-tests.md](architecture/usage-tests.md) | How the usage tests are read, expanded, run, indexed and exported as a dataset (planned) |
 | 29 | [architecture/game-engine-split.md](architecture/game-engine-split.md) | What Kavach holds for games and what the game engine holds: each game feature's layer, and what is missing |
 | 30 | [architecture/interp-closures.md](architecture/interp-closures.md) | How `kavach run` compiles a function's body to closures on its first call, and when it falls back to walking the tree |
-| 31 | [decisions/](decisions/README.md) | Why big decisions were made |
+| 31 | [architecture/commands.md](architecture/commands.md) | How the `kavach` commands work inside: from the words typed to a checked, run, built or tested program, and how to add a command |
+| 32 | [architecture/code-commands.md](architecture/code-commands.md) | How the commands that find and change code work: places, marks, finding every use, the checks before a change is saved, and saving all or nothing |
+| 33 | [decisions/](decisions/README.md) | Why big decisions were made |
 
 ## Folders
 

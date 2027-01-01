@@ -16,16 +16,7 @@ Inside a project (a folder with `kavach.toml`, or below it), `run`, `build`, `te
 
 Install it from the repository root with `cargo install --path tools/cli`, or run it without installing: `cargo run -p kavach-cli -- run file.kav`. The `kv` alias comes only with the release archives.
 
-**Exit codes:**
-
-| Code | Means |
-|---|---|
-| 0 | It worked |
-| 1 | Compile errors; an error returned from `main` (5.8); a failed test; `fmt --check` found files not formatted; `audit --fail-on-unsafe` found unsafe code |
-| 2 | Wrong usage: an unknown command, option or argument, a file that can't be read, an error in `kavach.toml`, a dependency that can't be fetched |
-| 3 | Not supported by the native compiler yet |
-| 101 | A panic (5.8), in the program or in the compiler |
-| other | `kavach run` ends with the program's own code (`cli.exit`) |
+How a command gets from its words to its answer, its exit codes, and how to add one: [docs/architecture/commands.md](../../docs/architecture/commands.md).
 
 | File | Job |
 |---|---|

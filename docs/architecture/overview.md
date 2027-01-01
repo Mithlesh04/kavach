@@ -95,7 +95,7 @@ Two layers. Neither one depends on the AI model behaving well.
 | `kavach run` | none: the interpreter (`compiler/interp`) | all | development, instant feedback |
 | `kavach run --native` | Cranelift, compiled in memory | all | checking native code quickly |
 | `kavach build` | LLVM where it supports the program so far, otherwise Cranelift ([decision 0018](../decisions/0018-llvm-backend-through-llvm-tools.md)); `KAVACH_BACKEND=cranelift` always uses Cranelift | all | executables |
-| `kavach build --release` (not built yet) | LLVM | public functions (configurable, spec 7.4) | production |
+| `kavach build --release` | LLVM | public functions (configurable, spec 7.4) | production |
 | `kavach build --target wasm` (not built yet) | LLVM | configurable | browser and edge |
 
 A program built with Cranelift runs as written: loop conversions and fused loops run only in LLVM builds. Its `spawn cores` tasks run on every core, as an LLVM build's do: such a program's code reads its thread's stack limit once in each function and takes objects from its thread's pool through the runtime (`compiler/backend/cranelift/src/stack.rs`).
@@ -108,4 +108,4 @@ tools/lsp ──┼──► compiler/pipeline ────┼─► compiler/in
 tools/ai  ──┘                          └─► compiler/lower ─► backends
 ```
 
-The CLI, the language server and the AI tooling all go through the same pipeline, so they check and build a program the same way and error messages are identical everywhere ([decision 0166](../decisions/0166-the-driver-owns-the-pipeline.md)). The CLI still runs the checked program in the interpreter itself.
+The CLI, the language server and the AI tooling all go through the same pipeline, so they check and build a program the same way and error messages are identical everywhere ([decision 0166](../decisions/0166-the-driver-owns-the-pipeline.md)). The CLI still runs the checked program in the interpreter itself. How each command works inside is in [commands.md](commands.md), and the ones that find and change code in [code-commands.md](code-commands.md).

@@ -1,6 +1,6 @@
 # tools/ai (`kavach-ai`)
 
-Tools that let AI assistants **ask the compiler instead of reading files** ([spec chapter 13](../../docs/spec/13-ai-tooling/README.md), [decision 0015](../../docs/decisions/0015-token-efficient-ai-tooling.md)). The goal: 90% fewer tokens for the same task.
+Tools that let AI assistants **ask the compiler instead of reading files** ([spec chapter 13](../../docs/spec/13-ai-tooling/README.md), [decision 0015](../../docs/decisions/0015-token-efficient-ai-tooling.md)). The goal: 90% fewer tokens for the same task. How they work inside: [code-commands.md](../../docs/architecture/code-commands.md).
 
 ```
 kavach outline shop.kav                     # declarations without function bodies
