@@ -87,7 +87,7 @@ pub(crate) fn lock_text(
 }
 
 /// `path` without Windows' `\\?\` prefix, which `canonicalize` adds.
-pub(crate) fn plain(path: &Path) -> PathBuf {
+pub fn plain(path: &Path) -> PathBuf {
     let text = path.to_string_lossy();
     PathBuf::from(text.strip_prefix(r"\\?\").unwrap_or(&text))
 }

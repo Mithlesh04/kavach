@@ -74,8 +74,8 @@ fn a_module_is_checked_with_its_project() {
     }
 }
 
-/// `outline` prints the file given and no other; `query` and `context`
-/// answer from the whole program.
+/// `outline` and `query callers` keep to the file given; `context` answers
+/// from the whole program.
 #[test]
 fn tools_for_ai_take_a_module() {
     for (i, l) in LAYOUTS.iter().enumerate() {
@@ -93,12 +93,9 @@ fn tools_for_ai_take_a_module() {
         for file in [l.main, &orders, &invoice] {
             let (code, out, err) = kavach(&dir, &["query", "callers", "total", file]);
             assert_eq!(code, 0, "{l:?} {file}: {err}");
-            let mut lines: Vec<&str> = out.lines().collect();
-            lines.sort_unstable();
-            let called = "orders:4 in due: invoice.total() + 1".to_string();
-            assert!(lines.contains(&called.as_str()), "{l:?} {file}: {out}");
-            let in_main = "main:";
-            assert!(out.contains(in_main), "{l:?} {file}: {out}");
+            let due = out.contains("orders:4 in due: invoice.total() + 1\n");
+            assert_eq!(due, file == orders, "{l:?} {file}: {out}");
+            assert_eq!(out.contains("main:"), file == l.main, "{l:?} {file}: {out}");
             let (code, out, err) = kavach(&dir, &["context", "due", file]);
             assert_eq!(code, 0, "{l:?} {file}: {err}");
             assert!(out.contains("invoice.total() + 1"), "{out}");

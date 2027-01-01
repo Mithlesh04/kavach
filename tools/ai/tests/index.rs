@@ -92,7 +92,7 @@ fn names_can_carry_their_module() {
         "{plain}"
     );
     assert!(
-        query(&index, "type", "orders.Order", false)
+        query(&index, "type", "orders.Order", None, false)
             .unwrap()
             .contains("orders.kav:1")
     );

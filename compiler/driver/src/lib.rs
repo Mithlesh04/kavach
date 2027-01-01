@@ -73,6 +73,7 @@ pub use kavach_resolver::{cap_covers, cap_whole};
 pub use layout::Layout;
 pub use limit_files::{Level, Limits};
 pub use literal_values::{Constant, LiteralFix};
+pub use lock_file::plain as plain_path;
 pub use moves::{Moves, real_path};
 pub use options::Options;
 pub use project::{Part, Source, SourceFile, add_source, project_sources, sources_for};

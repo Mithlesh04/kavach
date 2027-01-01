@@ -103,9 +103,9 @@ tools for AI assistants (spec 13), which save reading whole files:
   kavach run|test|check|eval --short [--limit <seconds>] …  (x, t, c, v)   a short answer: errors in one line,
                             only failed tests, the first and last lines; stopped after 30 s
   kavach output [40-80 | --find <text>]  (p)   the whole output of the last --short command (spec 13.14)
-  kavach query uses <Capability> [file.kav] functions that can touch it
-  kavach query fails <ErrorType> [file.kav] functions that can fail with it
-  kavach query type <Name> [file.kav]       a type's fields, variants and methods
+  kavach query uses <Capability> [file or folder]  functions that can touch it
+  kavach query fails <ErrorType> [file or folder] functions that can fail with it
+  kavach query type <Name> [file.kav]             a type's fields, variants and methods
   kavach query tokens [--format json] <files or folders>   where each name comes from, one JSON line per file
   kavach context <name> [file.kav] [--budget N]   its code plus what it uses (default 2000 tokens)
                             query and context need no file inside a project,

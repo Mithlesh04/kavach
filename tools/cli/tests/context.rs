@@ -44,6 +44,25 @@ fn query_and_context_work_on_the_project_without_a_file() {
         "main:4 in main: print(orders.refund(3))\n"
     );
 
+    // A file or a folder keeps the answer to what is in it.
+    let said = |dir: &std::path::Path, args: &[&str]| {
+        let out = kavach(dir, args);
+        String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).replace('\r', "")
+    };
+    let callers = |place| said(&root, &["callers", "orders.refund", place]);
+    assert_eq!(callers("src"), "main:4 in main: print(orders.refund(3))\n");
+    assert_eq!(
+        callers("src/orders.kav"),
+        "nothing there uses `orders.refund`\n"
+    );
+    let uses = |place| said(&root, &["query", "uses", "Console", place]);
+    assert!(!uses("src").contains("error"), "{}", uses("src"));
+    let type_of = said(&root, &["query", "type", "amount:2", "src"]);
+    assert!(type_of.starts_with("error: no variable"), "{type_of}");
+    std::fs::create_dir_all(base.join("loose")).unwrap();
+    let loose = said(&base, &["callers", "refund", "loose"]);
+    assert!(loose.starts_with("error: "), "{loose}");
+
     let context = kavach(&root, &["context", "refund", "--budget", "100"]);
     let text = String::from_utf8_lossy(&context.stdout);
     assert!(

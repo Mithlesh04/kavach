@@ -73,7 +73,7 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
     let has = |name: &str| name.to_lowercase().contains(&wanted);
     // The whole name first, then the program before its tests.
     let mut hits: Vec<((bool, bool, Rank), String)> = Vec::new();
-    for f in known.iter().filter(|f| is_in(f, given)) {
+    for f in known.iter().filter(|f| is_in(&f.path, given)) {
         let code = text_of(f)?;
         let last = wanted.rsplit('.').next().unwrap_or(&wanted);
         if !code.to_lowercase().contains(last) {
@@ -145,7 +145,7 @@ pub fn find_comments(given: Option<&str>, text: &str, all: bool) -> Result<Strin
     let known = files(given)?;
     let wanted = text.to_lowercase();
     let mut hits = Vec::new();
-    for f in known.iter().filter(|f| is_in(f, given)) {
+    for f in known.iter().filter(|f| is_in(&f.path, given)) {
         let code = text_of(f)?;
         let lines = Lines::of(&code);
         for (from, comment) in comments(&code) {
@@ -166,8 +166,8 @@ pub fn find_comments(given: Option<&str>, text: &str, all: bool) -> Result<Strin
     ))
 }
 
-/// Every use of what `name` names, by a rename's rules, one line of code a
-/// hit.
+/// Every use of what `name` names in the file or folder `given`, or in the
+/// whole project, by a rename's rules, one line of code a hit.
 pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, String> {
     // Said from the syntax, before the compiler looks at every program.
     let known = files(given)?;
@@ -202,6 +202,9 @@ pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, Str
         let Some((_, file, code, declared)) = &now else {
             continue;
         };
+        if !is_in(&file.path, given) {
+            continue;
+        }
         let line = code[..used].matches('\n').count() + 1;
         let within = within(declared, used as u32);
         let start = code[..used].rfind('\n').map_or(0, |i| i + 1);
@@ -211,7 +214,8 @@ pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, Str
             hits.push(hit);
         }
     }
-    let out = limited(hits, all, format!("nothing uses `{name}`\n"));
+    let there = given.map_or("", |_| "there ");
+    let out = limited(hits, all, format!("nothing {there}uses `{name}`\n"));
     Ok(match names.len() {
         1 => out,
         _ => format!("`{name}` is several: {}\n{out}", names.join(", ")),
@@ -237,10 +241,10 @@ fn around(text: &str, at: usize) -> String {
     format!("{cut}{shown}{more}")
 }
 
-/// Whether `f` is the file, or in the folder, `given`.
-fn is_in(f: &SourceFile, given: Option<&str>) -> bool {
+/// Whether the file at `path` is the file, or in the folder, `given`.
+pub(crate) fn is_in(path: &str, given: Option<&str>) -> bool {
     given.is_none_or(
-        |g| match (std::path::absolute(&f.path), std::path::absolute(g)) {
+        |g| match (std::fs::canonicalize(path), std::fs::canonicalize(g)) {
             (Ok(f), Ok(g)) => f.starts_with(g),
             _ => false,
         },

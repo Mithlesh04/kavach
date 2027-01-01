@@ -7,7 +7,7 @@
 
 use super::{NewText, Refused, place};
 use crate::diagnostics::with_method_calls;
-use kavach_driver::{Compiled, Layout, Options, Part, Severity, Source};
+use kavach_driver::{Compiled, Layout, Options, Part, Severity, Source, plain_path};
 use std::path::{Path, PathBuf};
 
 /// The files of one program of the workspace, not compiled yet.
@@ -51,15 +51,17 @@ pub(super) fn compile(sources: Vec<Source>, options: &Options) -> Compiled {
     with_method_calls(kavach_pipeline::check_sources(sources, options.clone()))
 }
 
-/// The programs the change can touch: those of the project of `file`, or
+/// The programs the change can touch: those of the project of `file`, a
+/// file or a folder, or
 /// of the current folder, and of its workspace's other members; `file`
 /// alone in no project.
 pub(super) fn programs(file: Option<&str>) -> Result<Vec<Program>, Refused> {
     Ok(compiled(found_programs(file, |_| true, |_, _| true)?))
 }
 
-/// The programs of `programs`, not compiled yet, without the test files `keep` leaves out, which no other file
-/// can use, and without the programs `wanted` says no to.
+/// The programs of `programs`, not compiled yet, without the test files
+/// `keep` leaves out, which no other file can use, and without the programs
+/// `wanted` says no to.
 pub(super) fn found_programs(
     file: Option<&str>,
     keep: impl Fn(&Source) -> bool,
@@ -67,13 +69,16 @@ pub(super) fn found_programs(
 ) -> Result<Vec<Found>, Refused> {
     let from = match file {
         Some(f) => {
-            std::fs::canonicalize(f).map_err(|e| Refused::Asked(format!("can't read {f}: {e}")))?
+            let full = std::fs::canonicalize(f);
+            plain_path(&full.map_err(|e| Refused::Asked(format!("can't read {f}: {e}")))?)
         }
         None => std::env::current_dir().map_err(|e| Refused::Asked(e.to_string()))?,
     };
     // A file beside a project's source folder is a program of its own.
     let root = (from.ancestors().find(|d| d.join("kavach.toml").is_file())).filter(|root| {
-        file.is_none() || Layout::of(root).map_or(true, |l| l.holds(&from) || l.holds_story(&from))
+        file.is_none()
+            || from.is_dir()
+            || Layout::of(root).map_or(true, |l| l.holds(&from) || l.holds_story(&from))
     });
     let Some(root) = root else {
         let Some(file) = file else {
@@ -81,6 +86,11 @@ pub(super) fn found_programs(
                 "no project here: run it inside one, or name the file last, as in `kavach rename total sum shop.kav`".into(),
             ));
         };
+        if from.is_dir() {
+            return Err(Refused::Asked(format!(
+                "the folder {file} is in no project: name a file"
+            )));
+        }
         let text = std::fs::read_to_string(file)
             .map_err(|e| Refused::Asked(format!("can't read {file}: {e}")))?;
         let sources = vec![Source::single(file, &text)];

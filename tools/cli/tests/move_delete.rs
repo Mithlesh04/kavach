@@ -338,7 +338,10 @@ fn a_module_that_adds_methods_stays_known() {
     let (ok, said) = p.kavach("mv words.name names");
     assert!(ok, "{said}");
     let money = p.read("src/money.kav");
-    assert!(money.contains("use words\n") && money.contains("names.name(2)"), "{money}");
+    assert!(
+        money.contains("use words\n") && money.contains("names.name(2)"),
+        "{money}"
+    );
     let (ok, printed) = p.kavach("run");
     assert!(ok && printed.contains("2 cents some"), "{printed}");
 }

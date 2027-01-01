@@ -86,7 +86,7 @@ fn callers_gives_fields_methods_and_named_arguments() {
         ask("Order.total"),
         "uses:19 in total: Order(amount: amount).total(2)\n"
     );
-    assert_eq!(ask("Order.note"), "nothing uses `Order.note`\n");
+    assert_eq!(ask("Order.note"), "nothing there uses `Order.note`\n");
     assert!(ask("total").starts_with("`total` is several: uses.Order.total, uses.total\n"));
     let none = callers(Some(&shop), "totall", false).unwrap_err();
     assert!(
@@ -165,7 +165,7 @@ fn callers_agrees_with_the_resolver() {
             };
             asked += 1;
             let found: Vec<usize> = (answer.lines())
-                .filter(|l| !l.starts_with('`') && !l.starts_with("nothing uses"))
+                .filter(|l| !l.starts_with('`') && !l.starts_with("nothing "))
                 .map(|l| {
                     let rest = &l[l.find(':').unwrap() + 1..];
                     let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap();

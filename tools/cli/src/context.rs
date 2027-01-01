@@ -51,7 +51,7 @@ pub(crate) fn query(args: &[&str]) -> ExitCode {
             "no variable `{name}`: write a variable's name and a line where it is declared or used, as `total:12`"
         )),
         false => match index(path) {
-            Ok(index) => kavach_ai::query(&index, kind, name, all),
+            Ok(index) => kavach_ai::query(&index, kind, name, path, all),
             Err(code) => return code,
         },
     };
@@ -87,7 +87,7 @@ pub(crate) fn query_tokens(args: &[&str]) -> ExitCode {
 /// `kavach query type` for a built-in type or a variable at a line,
 /// which the index doesn't hold (spec 13.2).
 fn type_answer(name: &str, path: Option<&str>) -> Option<String> {
-    let entry = path.map(str::to_string).or_else(project_entry)?;
+    let entry = entry(path).ok()?;
     let compiled = kavach_pipeline::check_file(&entry, false).ok()?;
     kavach_ai::type_answer(&compiled, &entry, name)
 }
@@ -119,16 +119,10 @@ pub(crate) fn answer(result: Result<String, String>) -> ExitCode {
 
 /// The index of `path`'s program, or of the current project's.
 fn index(path: Option<&str>) -> Result<Index, ExitCode> {
-    let entry = match path {
-        Some(p) => p.to_string(),
-        None => match project_entry() {
-            Some(entry) => entry,
-            None => {
-                eprintln!("error: no file given, and no kavach.toml in this folder or above it");
-                return Err(ExitCode::from(2));
-            }
-        },
-    };
+    let entry = entry(path).map_err(|e| {
+        eprintln!("error: {e}");
+        ExitCode::from(2)
+    })?;
     if path.is_none()
         && let Some(root) = crate::project::root()
         && let Some(why) = crate::project::no_entry(&root, crate::project::layout(&root).entry())
@@ -145,6 +139,22 @@ fn index(path: Option<&str>) -> Result<Index, ExitCode> {
             ExitCode::from(1)
         }
     })
+}
+
+/// The file `path`, or the main file of the project that the folder `path`
+/// or the current one is in.
+fn entry(path: Option<&str>) -> Result<String, String> {
+    let Some(given) = path else {
+        let none = "no file given, and no kavach.toml in this folder or above it";
+        return project_entry().ok_or_else(|| none.to_string());
+    };
+    let Some(folder) = (std::fs::canonicalize(given).ok()).filter(|p| p.is_dir()) else {
+        return Ok(given.to_string());
+    };
+    let root = folder.ancestors().find(|d| d.join("kavach.toml").is_file());
+    let root = root.ok_or_else(|| format!("the folder {given} is in no project: name a file"))?;
+    let layout = crate::project::layout(root);
+    Ok(kavach_driver::relative_path(layout.entry()).replace('\\', "/"))
 }
 
 /// The project's main file (or a library's root), relative to the current

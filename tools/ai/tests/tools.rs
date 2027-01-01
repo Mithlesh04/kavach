@@ -90,7 +90,14 @@ fn tidy(order: Order) -> Order uses Payments {{
     );
     let c = compile(&src, "shop.kav", Options::default());
     assert!(!c.has_errors(), "{}", c.render());
-    let answer = query(&Index::build(&c, "shop.kav"), "fails", "ShopError", false).unwrap();
+    let answer = query(
+        &Index::build(&c, "shop.kav"),
+        "fails",
+        "ShopError",
+        None,
+        false,
+    )
+    .unwrap();
     assert!(
         answer.contains("fn checkout(order: Order) -> Order ! Error"),
         "{answer}"
@@ -101,7 +108,7 @@ fn tidy(order: Order) -> Order uses Payments {{
 #[test]
 fn queries_answer_exactly() {
     let c = Index::build(&shop(), "shop.kav");
-    let ask = |kind: &str, name: &str| query(&c, kind, name, false).unwrap();
+    let ask = |kind: &str, name: &str| query(&c, kind, name, None, false).unwrap();
     assert_eq!(
         ask("uses", "Payments"),
         "shop.kav:28  fn pay(order: Order) -> Order ! ShopError uses Payments\n"
@@ -113,7 +120,7 @@ fn queries_answer_exactly() {
     assert!(ask("type", "Order").starts_with("shop.kav:3\ntype Order {\n    id: Int"));
     assert_eq!(ask("uses", "Net"), "no results for `uses Net`\n");
     assert!(
-        query(&c, "everything", "x", false)
+        query(&c, "everything", "x", None, false)
             .unwrap_err()
             .contains("unknown query")
     );
@@ -189,7 +196,14 @@ fn uses_counts_capabilities_inferred_and_main() {
     let src = "fn greet(name: String) {\n    print(`hi {name}`)\n}\n\nfn main() {\n    greet(\"Asha\")\n}\n";
     let c = compile(src, "main.kav", Options::default());
     assert!(!c.has_errors(), "{}", c.render());
-    let answer = query(&Index::build(&c, "main.kav"), "uses", "Console", false).unwrap();
+    let answer = query(
+        &Index::build(&c, "main.kav"),
+        "uses",
+        "Console",
+        None,
+        false,
+    )
+    .unwrap();
     assert_eq!(
         answer,
         "main.kav:1  fn greet(name: String)\nmain.kav:5  fn main()\n"

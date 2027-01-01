@@ -10,13 +10,23 @@ use crate::index::{Decl, Index};
 const KINDS: &str = "callers, uses, fails, type or find";
 
 /// Answers `kind` about `name`, but for `callers` and `find`, which need no
-/// index (`find.rs`). Errors explain what went wrong.
-pub fn query(index: &Index, kind: &str, name: &str, all: bool) -> Result<String, String> {
+/// index (`find.rs`), in the file or folder `given` or in the whole program.
+/// Errors explain what went wrong.
+pub fn query(
+    index: &Index,
+    kind: &str,
+    name: &str,
+    given: Option<&str>,
+    all: bool,
+) -> Result<String, String> {
+    let there = |d: &Decl| crate::find::is_in(&d.file, given);
     let lines = match kind {
-        "uses" => functions(index, |d| d.uses.iter().any(|u| u == name)),
+        "uses" => functions(index, |d| there(d) && d.uses.iter().any(|u| u == name)),
         "fails" => {
             let failing = fails_with(index, name);
-            functions(index, |d| failing.iter().any(|f| std::ptr::eq(*f, d)))
+            functions(index, |d| {
+                there(d) && failing.iter().any(|f| std::ptr::eq(*f, d))
+            })
         }
         "type" => return type_outline(index, name),
         _ => return Err(format!("unknown query `{kind}`: use {KINDS}")),
