@@ -100,6 +100,27 @@ pub(super) fn found_programs(
     programs_of(root, keep, wanted)
 }
 
+/// Whether the test file `s`, or the module it tests, whose `use` lines it
+/// has too, writes one of `words`.
+pub(super) fn writes(s: &Source, words: &[String]) -> bool {
+    let has = |text: &str| words.iter().any(|w| text.contains(w));
+    let module = s.path.strip_suffix(".test.kav").map(|m| format!("{m}.kav"));
+    has(&s.text) || module.is_some_and(|m| std::fs::read_to_string(m).is_ok_and(|t| has(&t)))
+}
+
+/// The programs whose own code has one of `words`, compiled with the test
+/// files that do: a change to what is named so touches no other. All when
+/// none has, so that a refusal can say what is near.
+pub(super) fn programs_with(file: Option<&str>, words: &[&str]) -> Result<Vec<Program>, Refused> {
+    let has = |s: &Source| words.iter().any(|w| s.text.contains(w));
+    let own = |all: &[Source], _: &Path| all.iter().any(|s| s.package.is_empty() && has(s));
+    let some = found_programs(file, has, own)?;
+    match some.is_empty() {
+        true => programs(file),
+        false => without_errors(compiled(some)),
+    }
+}
+
 /// As `found_programs`, of the project at `root` and its workspace.
 pub(super) fn programs_of(
     root: &Path,

@@ -7,7 +7,7 @@ It has **one tool, `kavach`**, so its description is read once, not once for eac
 
 | Argument | Is |
 |---|---|
-| `cmd` | The command as it is typed, without `kavach`: `r orders.total`, `t orders`, `mv shop.cart store.basket` |
+| `cmd` | The command as it is typed, without `kavach`: `r orders.total`, `t orders`, `mv shop.cart store.basket`; or several, `f total \| r` (13.15) |
 | `code` | What the command reads from standard input: the new code of `e` (13.13) |
 | `dir` | The folder to run it in, when that isn't the server's own |
 

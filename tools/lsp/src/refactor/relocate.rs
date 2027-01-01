@@ -7,7 +7,7 @@
 
 use super::item_text::{file_of, item_named, place_for_use, trimmed_end};
 use super::own_files::{moved_found, read, refuse, shown};
-use super::programs::{Found, Program, compared, compiled, programs_of, without_errors};
+use super::programs::{Found, Program, compared, compiled, programs_of, without_errors, writes};
 use super::saved::{self, Change, Swap};
 use super::shifted::{Edit, Edits, Relocated, edited, same_meaning, with_ends};
 use super::{Moved, Refused, declared_in, place, same_file, top_folder};
@@ -35,8 +35,20 @@ pub fn move_declaration(
     if same_file(from, to) {
         return refuse(format!("`{full}` is in it already"));
     }
+    // A test file that names none of these can't see the move.
+    let stem = |path: &str| {
+        Path::new(path)
+            .file_stem()
+            .map(|s| s.to_string_lossy().to_string())
+    };
+    let simple = full.rsplit('.').next().map(str::to_string);
+    let names: Vec<String> = [simple, stem(from), stem(to)]
+        .into_iter()
+        .flatten()
+        .collect();
+    let has = |s: &Source| writes(s, &names);
     let of_it = |all: &[Source], _: &Path| all.iter().any(|s| same_file(&s.path, from));
-    let programs = without_errors(compiled(programs_of(&root, |_| true, of_it)?))?;
+    let programs = without_errors(compiled(programs_of(&root, has, of_it)?))?;
     let is_home = |p: &Program| {
         let mut sources = p.sources.iter();
         sources.any(|s| s.package.is_empty() && same_file(&s.path, from))

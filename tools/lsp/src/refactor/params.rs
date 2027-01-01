@@ -5,8 +5,8 @@
 //! A parameter added to a function or taken from it, together with its
 //! argument in every call (spec 13.5).
 
-use super::programs::{Program, without_errors};
-use super::{Changed, Edit, Edits, Refused, checked, find, here, place, programs, related, save};
+use super::programs::{Program, programs_with};
+use super::{Changed, Edit, Edits, Refused, checked, find, here, place, related, save};
 use kavach_ast::visit::{self, VisitMut};
 use kavach_ast::{AgentMember, Arg, Expr, ExprKind, FnDecl, Item, ItemKind, Param, Span, TypeBody};
 use kavach_driver::Compiled;
@@ -30,7 +30,8 @@ pub fn add_param(
             "`{param}` isn't a parameter: write its name and type, as in \"rate: Int\""
         )));
     }
-    let programs = without_errors(programs(file)?)?;
+    let old = name.rsplit('.').next().unwrap_or(name);
+    let programs = programs_with(file, &[old])?;
     let mut edits = Edits::new();
     let mut missing = 0;
     let all = functions(&programs, name)?;
@@ -75,7 +76,8 @@ pub fn add_param(
 /// `kavach delete <function>.<parameter>`: the parameter goes, and its
 /// argument in every call.
 pub fn remove_param(file: Option<&str>, name: &str, write: bool) -> Result<Changed, Refused> {
-    let programs = without_errors(programs(file)?)?;
+    let old = name.rsplit('.').nth(1).unwrap_or(name);
+    let programs = programs_with(file, &[old])?;
     let (home, param) = find(&programs, name)?;
     let (function, word) = param.full.rsplit_once('.').unwrap_or(("", &param.full));
     let mut edits = Edits::new();

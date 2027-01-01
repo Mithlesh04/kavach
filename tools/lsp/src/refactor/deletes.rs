@@ -10,7 +10,7 @@ use super::programs::{Found, compared, compiled, programs_of};
 use super::saved::{self, Change};
 use super::{Refused, place, top_folder};
 use kavach_ast::{ItemKind, Span};
-use kavach_driver::{Compiled, Layout, Moves, Severity, real_path, root_of};
+use kavach_driver::{Compiled, Layout, Moves, Severity, Source, real_path, root_of};
 use std::path::{Path, PathBuf};
 
 /// Deletes the file or folder at `path`, with the tests beside a module and
@@ -62,7 +62,16 @@ pub fn delete_files(path: &str, save: bool) -> Result<Vec<String>, Refused> {
                 }
             }
         }
-        let before: Vec<Found> = programs_of(root, |_| true, |_, _| true)?;
+        // Any file may embed one that isn't Kavach's. A module is used
+        // only where its name is written.
+        let names: Vec<&str> = (moves.modules.iter())
+            .filter_map(|(m, _)| m.rsplit('.').next())
+            .collect();
+        // A library's root is named by its package.
+        let embedded = files.len() > modules.len() || names.contains(&"lib");
+        let has = |s: &Source| goes(&s.path) || names.iter().any(|n| s.text.contains(n));
+        let keep = |s: &Source| embedded || has(s);
+        let before = programs_of(root, keep, |all, _| embedded || all.iter().any(has))?;
         let programs = compiled(before);
         for p in &programs {
             unread(&p.compiled, goes)?;

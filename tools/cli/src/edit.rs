@@ -76,7 +76,7 @@ pub(crate) fn edit(args: &[&str]) -> ExitCode {
 }
 
 /// The new code, from standard input.
-fn input() -> Result<String, String> {
+pub(crate) fn input() -> Result<String, String> {
     let mut input = std::io::stdin();
     if input.is_terminal() {
         eprintln!("type the new code, then end the input (or give a file: `< new_fn.kav`)");

@@ -112,6 +112,8 @@ tools for AI assistants (spec 13), which save reading whole files:
                             and answer from its index, .kavach/index (spec 13.9)
   kavach rename <name> <new name> [file.kav]   rename a declaration and every use of it: `total_paid`,
                             `Order`, `Order.amount` or `orders.Order` (spec 13.5)
+  kavach do \"f total | r && c\"              several commands at once: `|` gives what was found to the next,
+                            `&&` goes on only if it worked, `;` always (spec 13.15)
   kavach edit add-field <Type> \"<field>\" [file.kav]   add a field after the type's others;
   kavach edit add-param <fn> \"<parameter>\" [value] [file.kav]   add a parameter, and the value in every call;
                             rename and edit save nothing when the program would not compile
@@ -123,7 +125,7 @@ tools for AI assistants (spec 13), which save reading whole files:
 
 /// The commands `kavach` takes, as `main.rs` matches them.
 const COMMANDS: &str = "new add update audit api approvals approve deny agents proto svd fmt \
-    run eval build test check outline find callers read count context query rename edit move delete output fix mcp lsp version help";
+    run eval build test check outline find callers read count context query rename edit move delete output do fix mcp lsp version help";
 
 fn commands() -> impl Iterator<Item = &'static str> {
     COMMANDS.split_whitespace()

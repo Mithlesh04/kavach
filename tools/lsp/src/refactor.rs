@@ -35,7 +35,7 @@ pub use declared::{Declared, declared_in};
 pub use deletes::delete_files;
 pub use edits::{declares, field_end, indented};
 use kavach_ast::Span;
-use kavach_driver::{Compiled, Source};
+use kavach_driver::Compiled;
 pub use moves::{Moved, move_files};
 pub use params::{add_param, remove_param};
 use programs::{Program, compared, programs};
@@ -108,15 +108,9 @@ type Edits = BTreeMap<String, Vec<Edit>>;
 /// `kavach rename <name> <new>`: the declaration `name` and every use of
 /// it, in the project's workspace or in the program at `file`.
 pub fn rename(file: Option<&str>, name: &str, new: &str, write: bool) -> Result<Changed, Refused> {
-    // Those that have the name somewhere: no other can change.
     let word = name.rsplit('.').next().unwrap_or(name);
     let word = locals::with_line(word).0;
-    let has = |all: &[Source], _: &Path| all.iter().any(|s| s.text.contains(word));
-    let programs = match programs::found_programs(file, |_| true, has)? {
-        none if none.is_empty() => programs(file)?,
-        some => programs::compiled(some),
-    };
-    let programs = programs::without_errors(programs)?;
+    let programs = programs::programs_with(file, &[word, new])?;
     let (home, target) = find(&programs, name)?;
     let old = target.simple().to_string();
     if old == new {

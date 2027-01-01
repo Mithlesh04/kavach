@@ -208,6 +208,8 @@ kavach query uses|fails|type NAME file.kav
 kavach read orders.total_paid cart:3-9      # the code of a name or lines
 kavach context NAME file.kav --budget 2000
 kavach edit replace|before|after|delete orders.total < new.kav   # lines need the mark `read` gives: cart:3-9#a3f1 (or one of them: cart:3-9#a3f1/5)
+kavach edit add-param orders.total "rate: Int" 5   # every call gets rate: 5; kavach delete orders.total.rate takes it out
+kavach do "u orders.total | r"; kavach do "e - && c && t orders" < new.txt   # several at once
 kavach rename orders.total sum; kavach move shop.cart store.basket; kavach delete src/old.kav   # every use follows
 # short forms: o outline, f find, u callers, r read, n count, q query, e edit, mv, rm, p output;
 # x run, t test, c check, v eval, these four with --short

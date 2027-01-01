@@ -19,6 +19,7 @@ pub(crate) const SHORT: &[(&str, &str)] = &[
     ("mv", "move"),
     ("rm", "delete"),
     ("p", "output"),
+    ("do", "do"),
 ];
 
 /// Whether `name` is one of these commands.
@@ -38,7 +39,8 @@ pub(crate) fn run(name: &str, args: &[&str]) -> ExitCode {
         ("move", _) => edit::move_to(args),
         ("delete", _) => edit::delete(args),
         ("output", _) => context::answer(crate::short::output(args)),
-        (_, []) => crate::help::wrong(&[name.to_string()]),
+        ("do", [line]) => several(line),
+        ("do", _) | (_, []) => crate::help::wrong(&[name.to_string()]),
         ("read", _) => places(args, kavach_ai::read),
         _ => {
             let (kinds, asked): (Vec<&str>, Vec<&str>) =
@@ -49,6 +51,31 @@ pub(crate) fn run(name: &str, args: &[&str]) -> ExitCode {
                 (false, _) => places(&asked, kavach_ai::kinds),
             }
         }
+    }
+}
+
+/// `kavach do "f total | r"` (spec 13.15).
+fn several(line: &str) -> ExitCode {
+    let code = match kavach_ai::needs_code(line).then(edit::input) {
+        Some(Err(why)) => return crate::problem(&why),
+        Some(Ok(code)) => code,
+        None => String::new(),
+    };
+    let program = match std::env::current_exe() {
+        Ok(program) => program,
+        Err(e) => return crate::problem(&e.to_string()),
+    };
+    let runs = kavach_ai::Runs {
+        program: &program,
+        code: &code,
+        dir: "",
+    };
+    match kavach_ai::run_line(line, &runs) {
+        Ok((said, worked)) => {
+            print!("{said}");
+            ExitCode::from(u8::from(!worked))
+        }
+        Err(why) => crate::problem(&why),
     }
 }
 

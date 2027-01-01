@@ -116,7 +116,7 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
         let items = kavach_parser::parse(&code).file.items;
         let declared = declared_in(&items, "");
         for d in declared.iter().filter(|d| match pattern.is_pattern() {
-            true => has(d.simple()) || has(&d.full[1..]),
+            true => has(d.simple()) || dotted && has(&d.full[1..]),
             false => has(if dotted { &d.full } else { d.simple() }),
         }) {
             let written = code.get(d.name.start as usize..d.name.end as usize);

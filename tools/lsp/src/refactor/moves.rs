@@ -6,7 +6,7 @@
 //! written through a module, setting and embedded path follows it.
 
 use super::own_files::{all_files, holds_more, is_test, not_own, read, refuse, shown, test_beside};
-use super::programs::{Found, Program, compared, compiled, programs_of, without_errors};
+use super::programs::{Found, Program, compared, compiled, programs_of, without_errors, writes};
 use super::saved::{self, Change, Swap};
 use super::shifted::{Edit, Edits, edited, same_meaning};
 use super::{Refused, top_folder};
@@ -36,7 +36,7 @@ pub fn move_files(from: &str, to: &str, save: bool) -> Result<Moved, Refused> {
                         .iter()
                         .any(|s| plan.moves.path(Path::new(&s.path)).is_some())
             };
-            without_errors(compiled(programs_of(root, |_| true, moves_one)?))?
+            without_errors(compiled(programs_of(root, |s| plan.touches(s), moves_one)?))?
         }
         None => Vec::new(),
     };
@@ -138,6 +138,23 @@ impl Plan {
             plan.modules(&layout)?;
         }
         Ok(plan)
+    }
+
+    /// Whether the test file `s` moves, or names a module that does or the
+    /// name it gets.
+    fn touches(&self, s: &Source) -> bool {
+        let last = |m: &str| m.rsplit('.').next().unwrap_or(m).to_string();
+        let modules = self.moves.modules.iter();
+        let names: Vec<String> = modules.flat_map(|(a, b)| [last(a), last(b)]).collect();
+        // A library's root is named by its package.
+        self.has_others
+            || self
+                .moves
+                .modules
+                .iter()
+                .any(|(a, b)| a == "lib" || b == "lib")
+            || self.moves.path(Path::new(&s.path)).is_some()
+            || writes(s, &names)
     }
 
     /// Finds the modules that get another name, and their found cases.
