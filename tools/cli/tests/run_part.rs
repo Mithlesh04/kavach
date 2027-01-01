@@ -93,6 +93,18 @@ fn an_expression_sees_the_project() {
     assert_eq!(kavach(&alone.0, &["eval", "1 + 2"]), ("3\n".into(), 0));
 }
 
+/// A name without its module: an expression has no `use` to write.
+#[test]
+fn an_expression_says_the_module_it_lacks() {
+    let p = Project::new("eval-bare", FILES);
+    let (said, code) = kavach(&p.0, &["eval", "--short", "total([1])"]);
+    assert_eq!(code, 1);
+    assert!(
+        said.contains("`total` is not defined: write `shop.cart.total`\n"),
+        "{said}"
+    );
+}
+
 #[test]
 fn a_place_has_its_own_tests() {
     let p = Project::new("test-place", FILES);

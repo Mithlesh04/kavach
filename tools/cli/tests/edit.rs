@@ -134,7 +134,12 @@ fn what_must_not_be_changed_is_not() {
             "{\n    nope()\n}",
             "nothing was changed",
         ),
-        (&["e", "delete", "total"], "", "nothing was changed"),
+        // What breaks is in another file.
+        (
+            &["e", "delete", "total"],
+            "",
+            "several places at once: `kavach edit -`",
+        ),
         (
             &["e", "replace", "../out.kav"],
             "fn a() {}",

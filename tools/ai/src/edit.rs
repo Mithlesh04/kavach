@@ -114,7 +114,16 @@ pub fn edit(
     save: bool,
 ) -> Result<String, String> {
     let (texts, mut out) = plan(all, changes, save)?;
-    let left = kavach_lsp::write(file, &texts, save).map_err(|r| r.shown())?;
+    let left = kavach_lsp::write(file, &texts, save).map_err(|r| {
+        let said = r.shown();
+        let elsewhere = (said.lines())
+            .filter_map(|l| l.trim_start().strip_prefix("--> "))
+            .any(|at| !texts.iter().any(|t| at.contains(&t.path)));
+        match elsewhere && changes.len() == 1 {
+            true => format!("{said}to change several places at once: `kavach edit -`\n"),
+            false => said,
+        }
+    })?;
     if left > 0 {
         let s = if left == 1 { "" } else { "s" };
         out += &format!("{left} error{s} left in the program\n");

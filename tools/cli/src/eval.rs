@@ -67,6 +67,17 @@ fn sources(
     Ok((sources, options, NAME.to_string()))
 }
 
+/// The error that a name lacks its `use` (spec 10.2), for an expression,
+/// which has none: `orders.total`, not `use orders.{total}`.
+fn without_use(text: &str) -> String {
+    let named = text.split("`use ").nth(1).and_then(|u| u.split_once(".{"));
+    let Some((module, (name, _))) = named.and_then(|(m, n)| Some((m, n.split_once('}')?))) else {
+        return text.to_string();
+    };
+    let what = text.split(": ").next().unwrap_or_default();
+    format!("{what}: write `{module}.{name}`")
+}
+
 /// The project's files here and its settings; none outside a project.
 fn program() -> Result<(Vec<Source>, Options), String> {
     let Some(root) = crate::project::root() else {
@@ -84,6 +95,11 @@ fn run(sources: Vec<Source>, options: Options, at: String) -> ExitCode {
     let mut compiled = kavach_pipeline::check_sources(sources, options);
     // The project's warnings are `kavach check`'s to show.
     compiled.messages.retain(|m| m.severity == Severity::Error);
+    if at == NAME {
+        for m in &mut compiled.messages {
+            m.text = without_use(&m.text);
+        }
+    }
     match crate::shown(compiled) {
         Ok(c) => {
             kavach_pipeline::give_shaders(&c, false);
