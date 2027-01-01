@@ -240,6 +240,60 @@ fn a_program_does_the_same_after_every_rename() {
     every("renames", some_rename);
 }
 
+/// The command that adds a parameter to a function, or deletes the last one
+/// that was added.
+fn some_param(random: &mut Random, files: &BTreeMap<String, String>) -> Vec<String> {
+    let added = |path: &str| -> Option<String> {
+        let module = path.strip_prefix("src/")?.strip_suffix(".kav")?;
+        Some(module.replace('/', "."))
+    };
+    let mut functions = Vec::new();
+    for (path, text) in files {
+        let Some(module) = added(path) else { continue };
+        let mut of = String::new();
+        for line in text.lines() {
+            let code = line.trim_start().trim_start_matches("pub ");
+            let word = |rest: &str| {
+                let end = rest.find(|c: char| !c.is_alphanumeric() && c != '_');
+                rest[..end.unwrap_or(rest.len())].to_string()
+            };
+            if line.is_empty() {
+                continue;
+            }
+            match ["type ", "interface ", "extend "]
+                .iter()
+                .find_map(|k| code.strip_prefix(k))
+            {
+                Some(rest) => of = format!(".{}", word(rest)),
+                None if !line.starts_with(' ') && !line.starts_with('}') => of.clear(),
+                None => {}
+            }
+            if let Some(rest) = code.strip_prefix("fn ").filter(|r| !r.starts_with("main(")) {
+                let owner = if line.starts_with(' ') {
+                    of.as_str()
+                } else {
+                    ""
+                };
+                let name = format!("{module}{owner}.{}", word(rest));
+                functions.push((name, line.contains("extra: Int")));
+            }
+        }
+    }
+    let (name, has) = random.of(&functions).clone();
+    match has {
+        true => vec!["delete".into(), format!("{name}.extra")],
+        false => ["edit", "add-param", &name, "extra: Int", "4"]
+            .map(String::from)
+            .to_vec(),
+    }
+}
+
+/// As many parameters, in the same way.
+#[test]
+fn a_program_does_the_same_with_another_parameter() {
+    every("params", some_param);
+}
+
 type Some = fn(&mut Random, &BTreeMap<String, String>) -> Vec<String>;
 
 fn every(name: &str, some: Some) {

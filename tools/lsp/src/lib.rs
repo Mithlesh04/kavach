@@ -95,9 +95,9 @@ type Checked = Arc<(Compiled, Option<String>)>;
 pub use at_once::each;
 pub use fixes::{fix_file, fix_of};
 pub use refactor::{
-    Changed, Declared, Moved, NewText, Refused, Use, add_field, change, declared_in, declares,
-    delete_files, field_end, indented, move_declaration, move_files, rename, top_folder,
-    undo_interrupted, uses, write,
+    Changed, Declared, Moved, NewText, Refused, Use, add_field, add_param, change, declared_in,
+    declares, delete_files, field_end, indented, move_declaration, move_files, remove_param,
+    rename, top_folder, undo_interrupted, uses, write,
 };
 pub use tokens::json_line as tokens_json_line;
 

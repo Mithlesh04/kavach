@@ -113,6 +113,7 @@ tools for AI assistants (spec 13), which save reading whole files:
   kavach rename <name> <new name> [file.kav]   rename a declaration and every use of it: `total_paid`,
                             `Order`, `Order.amount` or `orders.Order` (spec 13.5)
   kavach edit add-field <Type> \"<field>\" [file.kav]   add a field after the type's others;
+  kavach edit add-param <fn> \"<parameter>\" [value] [file.kav]   add a parameter, and the value in every call;
                             rename and edit save nothing when the program would not compile
   kavach mcp                                serve all of these to AI assistants over MCP (stdin/stdout)
   kavach lsp                                serve errors as you type to an editor (LSP, stdin/stdout)

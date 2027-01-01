@@ -25,7 +25,8 @@ pub(crate) fn rename(args: &[&str]) -> ExitCode {
 
 /// `kavach edit replace|before|after|delete <place> [file.kav]`, with the
 /// new code on standard input, `kavach edit -` with several changes there,
-/// and `kavach edit add-field <Type> "<field>" [file.kav]`.
+/// `kavach edit add-field <Type> "<field>" [file.kav]`, and `kavach edit
+/// add-param <function> "<parameter>" [value] [file.kav]`.
 pub(crate) fn edit(args: &[&str]) -> ExitCode {
     let (save, args) = dry_run(args);
     let op = args.first().and_then(|a| kavach_ai::Op::named(a));
@@ -55,6 +56,20 @@ pub(crate) fn edit(args: &[&str]) -> ExitCode {
         (None, ["add-field", name, field, file @ ..]) if file.len() < 2 && !options(&[name]) => {
             let file = file.first().copied();
             said(kavach_lsp::add_field(file, name, field, save))
+        }
+        (None, ["add-param", name, param, rest @ ..]) if rest.len() < 3 && !options(&[name]) => {
+            let (file, value) = match rest {
+                [value @ .., file] if file.ends_with(".kav") => (Some(*file), value.first()),
+                [_, _] => return crate::help::wrong(&["edit".to_string()]),
+                value => (None, value.first()),
+            };
+            said(kavach_lsp::add_param(
+                file,
+                name,
+                param,
+                value.copied(),
+                save,
+            ))
         }
         _ => crate::help::wrong(&["edit".to_string()]),
     }

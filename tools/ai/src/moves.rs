@@ -7,7 +7,7 @@
 
 use crate::edit::{Change, Op, edit};
 use crate::files::{SourceFile, prefer_here, shown};
-use crate::places::{What, places};
+use crate::places::{What, places, text_of};
 use kavach_driver::{Layout, root_of};
 use std::path::Path;
 
@@ -66,6 +66,10 @@ fn declaration(
 pub fn delete(files: &[SourceFile], name: &str, save: bool) -> Result<String, String> {
     let path = match named(files, name)? {
         Named::At(path, _) => path,
+        Named::Declared(full, path) if is_param(files, &full, &path)? => {
+            let done = kavach_lsp::remove_param(Some(&path), &full, save);
+            return Ok(done.map_err(|r| refused(&r))?.shown());
+        }
         Named::Declared(..) => {
             let change = Change {
                 op: Op::Delete,
@@ -82,6 +86,16 @@ pub fn delete(files: &[SourceFile], name: &str, save: bool) -> Result<String, St
         [] => format!("{word} {path}, an empty folder\n"),
         files => files.iter().map(|f| format!("{word} {f}\n")).collect(),
     })
+}
+
+/// Whether `full`, in the file at `path`, is a function's parameter.
+fn is_param(files: &[SourceFile], full: &str, path: &str) -> Result<bool, String> {
+    let Some(f) = files.iter().find(|f| f.path == path) else {
+        return Ok(false);
+    };
+    let items = kavach_parser::parse(&text_of(f)?).file.items;
+    let all = kavach_lsp::declared_in(&items, &f.module);
+    Ok(all.iter().any(|d| d.full == full && d.is_param()))
 }
 
 fn refused(why: &kavach_lsp::Refused) -> String {
