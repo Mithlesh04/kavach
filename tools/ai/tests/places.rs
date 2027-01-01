@@ -5,7 +5,7 @@
 //! Places (spec 13.13): each part of a small file, then every declaration
 //! of every Kavach file in this repository.
 
-use kavach_ai::{SourceFile, count, places, read};
+use kavach_ai::{SourceFile, count, kinds, places, read};
 use std::path::{Path, PathBuf};
 
 const ORDERS: &str = "\
@@ -44,7 +44,10 @@ fn file(name: &str, text: &str) -> SourceFile {
     // Tests run at once, and two may have a file of one name.
     let dir = dir.join(std::thread::current().name().unwrap_or("one"));
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join(format!("{name}.kav"));
+    let path = match name.contains('.') {
+        true => dir.join(name),
+        false => dir.join(format!("{name}.kav")),
+    };
     std::fs::write(&path, text).unwrap();
     SourceFile {
         module: name.replace('-', "."),
@@ -165,6 +168,102 @@ fn count_tells_code_comments_and_blank_lines() {
         count(&files, &["orders", "total"]).unwrap(),
         "code comments blank\n19 4 4 shop.orders\n5 2 0 shop.orders:1-7\n24 6 4 total\n"
     );
+}
+
+#[test]
+fn kinds_sum_up_a_file() {
+    let bank = "use std.time
+use std.fs
+
+/// Money in.
+pub fn put(a: Int, b: Int = 1) -> Int
+    uses Console, Fs.read
+    require a > 0
+    require b > 0
+    ensure result > 0
+    example put(1) == 2
+{
+    a + b
+}
+
+pub type Account {
+    pub id: Int
+    total: Int
+
+    invariant total >= 0
+
+    fn spend(inout self, n: Int)
+        uses Console
+        require n > 0
+    {
+        self.total -= n
+    }
+}
+
+type Kind = | Open | Closed(why: String)
+
+const most = 10
+
+test \"puts\" {
+    assert(put(1) == 2)
+}
+";
+    let files = vec![file("bank", bank), file("main", "print(\"hi\")\n")];
+    let said = kinds(&files, &["bank", "main"]).unwrap();
+    let bank = "1 fn, 1 method, 2 types, 3 fields, 2 variants, 1 const, 1 test, 1 example, \
+                3 require, 1 ensure, 1 invariant";
+    let after = "2 modules used, 2 pub, uses Console Fs.read";
+    assert_eq!(
+        said,
+        format!(
+            "bank: {bank}, {after}\nmain: 1 top-level statement\n\
+             total: {bank}, 1 top-level statement, {after}\n"
+        )
+    );
+    // One declaration, with what is in it.
+    assert_eq!(
+        kinds(&files, &["Account"]).unwrap(),
+        "bank.Account: 1 method, 1 type, 2 fields, 1 require, 1 invariant, 1 pub, uses Console\n"
+    );
+    assert_eq!(
+        kinds(&files, &["bank:1-2"])
+            .unwrap()
+            .split_once(": ")
+            .unwrap()
+            .1,
+        "2 modules used\n"
+    );
+}
+
+#[test]
+fn a_markdown_or_toml_file_has_sections() {
+    let guide = "# Shop\n\nSells.\n\n## Install\n\n```sh\n# not a heading\n```\n\n### On C#\n\nx\n\n\n\
+                 ## Use\n#tag\n";
+    let config = "name = 1\n\n[package]\nkeys = [\n  \"#[\",\n  [1],\n]\nlong = \"\"\"\n[no]\n\"\"\"\n\n\
+                  [[bin]] # one\nx = 1\n";
+    let files = [file("guide.md", guide), file("config.toml", config)];
+    let paths = files.each_ref().map(|f| f.path.as_str());
+    assert!(
+        paths[0].ends_with(".md") && paths[1].ends_with(".toml"),
+        "{paths:?}"
+    );
+    let list = |path: &str| kavach_ai::outline(&files, &[path], false).unwrap();
+    assert_eq!(
+        list(paths[0]),
+        "1-17 # Shop\n5-13 ## Install\n11-13 ### On C#\n16-17 ## Use\n"
+    );
+    assert_eq!(list(paths[1]), "3-10 [package]\n12-13 [[bin]] # one\n");
+    let part = |i: usize, title: &str| {
+        let found = places(&files, &format!("{}/{title}", paths[i]));
+        found.map(|p| p[0].lines())
+    };
+    assert_eq!(part(0, "install"), Ok((5, 13)));
+    assert_eq!(part(0, "## On C#"), Ok((11, 13)));
+    assert_eq!(part(1, "bin"), Ok((12, 13)));
+    let several = part(0, "s").unwrap_err();
+    assert!(several.contains("could be several"), "{several}");
+    let none = part(0, "sell").unwrap_err();
+    assert!(none.contains("has no section `sell`"), "{none}");
 }
 
 fn every_file(dir: &Path, out: &mut Vec<PathBuf>) {

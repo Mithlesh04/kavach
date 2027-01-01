@@ -47,7 +47,8 @@ Messages carry their fix where the compiler knows one (13.6). Every tool that ta
 | `src/short.rs` | `outline --short`: one line for each declaration |
 | `src/places.rs`, `src/parts.rs`, `src/clauses.rs` | A place (13.13) and the part of a file it names: a declaration, its signature or body, one kind of its clauses |
 | `src/files.rs` | The `.kav` files places are looked up in |
-| `src/read.rs` | `read` and `count` |
+| `src/sections.rs` | The headings of a Markdown file and the tables of a TOML file |
+| `src/read.rs`, `src/kinds.rs` | `read` and `count`; `count --kinds` |
 | `src/edit.rs` | `edit`: changes by place |
 | `src/marks.rs` | The mark that lines need to be changed |
 | `src/moves.rs` | `move` and `delete` of files, folders and declarations |

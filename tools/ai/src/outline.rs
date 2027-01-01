@@ -30,6 +30,13 @@ pub fn outline(files: &[SourceFile], asked: &[&str], short: bool) -> Result<Stri
     let mut out = String::new();
     let mut broken = false;
     for (place, short) in found {
+        if crate::sections::has(&place.path) {
+            if several {
+                out += &format!("# {}\n", place.file);
+            }
+            out += &crate::sections::listed(&place.path, &place.text);
+            continue;
+        }
         let parsed = kavach_parser::parse(&place.text);
         broken |= !parsed.errors.is_empty();
         let items = &parsed.file.items;

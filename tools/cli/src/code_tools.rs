@@ -40,7 +40,15 @@ pub(crate) fn run(name: &str, args: &[&str]) -> ExitCode {
         ("output", _) => context::answer(crate::short::output(args)),
         (_, []) => crate::help::wrong(&[name.to_string()]),
         ("read", _) => places(args, kavach_ai::read),
-        _ => places(args, kavach_ai::count),
+        _ => {
+            let (kinds, asked): (Vec<&str>, Vec<&str>) =
+                args.iter().partition(|a| **a == "--kinds");
+            match (kinds.is_empty(), asked.is_empty()) {
+                (_, true) => crate::help::wrong(&[name.to_string()]),
+                (true, _) => places(&asked, kavach_ai::count),
+                (false, _) => places(&asked, kavach_ai::kinds),
+            }
+        }
     }
 }
 

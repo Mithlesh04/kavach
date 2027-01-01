@@ -37,11 +37,29 @@ cart:3#07be
 const limit = 10
 ```
 
+**Markdown and TOML files** have places too: the headings of one, the tables of the other. `kavach outline README.md` lists them with their lines, and a part of a title, whatever its case, is enough to read one with all under it:
+
+```
+kavach outline README.md
+1-40 # Shop
+12-20 ## Install
+kavach read README.md/install kavach.toml/dependencies
+```
+
+They, and other files that aren't `.kav`, are read and counted but not edited: an AI's own tools do that, and git's commands are short already.
+
 Of a `.env` file only the names are shown, `API_KEY=…`, as its values may be secret.
 
 A place that starts or ends inside a line has no mark: those lines hold more than was shown.
 
 **`kavach count <place>…`** (`kv n`) prints lines of code, of comments and blank, one row for each place. A folder gives a row for each file and one for the whole. A line with code and a comment is code.
+
+`--kinds` counts what is declared instead: a summary of a file or a folder, for a few tokens. Kinds it has none of are left out, and `uses` lists the capabilities its functions use:
+
+```
+kavach count src/shop.kav --kinds
+shop: 4 fns, 1 method, 2 types, 5 fields, 1 test, 3 examples, 2 require, 1 module used, 3 pub, uses Console Net
+```
 
 **`kavach edit replace|before|after|delete <place>`** (`kv e`) changes a place. The new code is on standard input; `delete` takes none.
 

@@ -67,6 +67,21 @@ fn every(files: &[SourceFile], asked: &[&str]) -> Result<Vec<Place>, String> {
 /// line inside a text is code, a blank one too.
 fn lines_of(place: &Place) -> [usize; 3] {
     let text = &place.text;
+    if !place.path.ends_with(".kav") {
+        let comment = match place.path.ends_with(".md") {
+            true => "<!--",
+            false => "#",
+        };
+        let mut out = [0; 3];
+        for line in place.code().lines().map(str::trim) {
+            let kind = match line.is_empty() {
+                true => 2,
+                false => usize::from(line.starts_with(comment)),
+            };
+            out[kind] += 1;
+        }
+        return out;
+    }
     let mut code = vec![false; text.matches('\n').count() + 2];
     // Each token's first and last line, counted on from the last one's.
     let (mut at, mut line) = (0, 0);

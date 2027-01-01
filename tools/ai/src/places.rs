@@ -151,6 +151,14 @@ pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
 
 /// As `places`, and for a clause that isn't there where it would go.
 pub(crate) fn places_or_gaps(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
+    // `README.md/Install`: a section of a file that has them.
+    let cut = asked.match_indices('/').map(|(i, _)| asked.split_at(i));
+    let mut in_file = cut.filter(|(f, _)| crate::sections::has(f) && Path::new(f).is_file());
+    if let Some((path, title)) = in_file.next() {
+        let file = &named_files(files, path)[0];
+        let lines = crate::sections::lines_of(path, &text_of(file)?, &title[1..])?;
+        return Ok(vec![at_lines(files, file, lines)?]);
+    }
     let (name, lines) = with_lines(bare(asked))?;
     let mut named = named_files(files, name);
     if let Some(lines) = lines {

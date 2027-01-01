@@ -18,7 +18,7 @@ o <place>... [--short]: outline, no function bodies
 f <text> [--comments]: find declarations by name
 u <name>: uses of a name
 r <place>...: read lines; the #mark it gives is needed to change lines
-n <place>: count lines
+n <place> [--kinds]: count lines, or functions, types, tests, contracts
 q uses|fails|type <name>: who can touch or fail with it; a type's members
 context <name> [--budget N]: code and the outline of what it uses
 e replace|before|after|delete <place>: change it, new code in `code`
