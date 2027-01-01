@@ -23,6 +23,7 @@ What happens between typing a command and its answer, for whoever changes or add
 | Commands | Start in | The work is in |
 |---|---|---|
 | `new` | `project.rs` | There |
+| `ai-rules` | `ai_rules.rs` | There; the rules are `ai_rules.md` beside it |
 | `check` | `board.rs`, `check_json` in `main.rs` | `kavach_pipeline::check_file` |
 | `run` | `main.rs`, `arguments.rs` | `compiler/interp` |
 | `run --native`, `build` | `native.rs`, `pack.rs`, `bundle.rs`, `library.rs`, `board.rs` | `compiler/pipeline`, the backends, `compiler/link` |

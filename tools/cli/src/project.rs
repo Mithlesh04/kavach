@@ -316,7 +316,9 @@ pub(crate) fn new(name: &str) -> ExitCode {
             "# Build output and caches (spec 10.3).\n.kavach/\n# Fetched dependencies (spec 10.12).\nkavach_modules/\n# Environment variables, often secrets (spec 10.13).\n.env\n# Each agent's state and journal (spec 8.5).\nagents/\n".to_string(),
         ),
     ];
-    for (path, text) in files {
+    // The rules for AI tools (spec 13.16).
+    let rules = crate::ai_rules::for_new_project();
+    for (path, text) in files.into_iter().chain(rules) {
         let path = root.join(path);
         let written = path
             .parent()

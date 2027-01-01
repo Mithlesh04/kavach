@@ -23,6 +23,7 @@ Each section is a file of its own: new sections go at the end, with the next num
 | 13.13 Places: read and change any part | [13-places.md](13-places.md) |
 | 13.14 Run a part and read what it gives | [14-run-a-part.md](14-run-a-part.md) |
 | 13.15 Several commands in one call: `kavach do` | [15-several-commands.md](15-several-commands.md) |
+| 13.16 Rules for AI tools in every project | [16-rules-in-a-project.md](16-rules-in-a-project.md) |
 
 ## Open questions
 

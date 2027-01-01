@@ -13,6 +13,9 @@ usage:
   kavach new <name>         create a project (spec 10.5); inside one, run, build,
                             test and check need no file: they use src/main.kav,
                             or the main file `[layout]` names (spec 10.3)
+  kavach ai-rules [--append]   write the rules for AI tools, AGENTS.md and CLAUDE.md, in a
+                            project that is already there; a file of yours is left as it
+                            is, or gets them at its end with --append (spec 13.16)
   kavach run <file.kav> [args…]   check a file, then run it with these arguments
   kavach run <file.kav> --fn <name>   run that function, which takes no arguments,
                             instead of main, and print what it gives (spec 10.9);
@@ -124,7 +127,7 @@ tools for AI assistants (spec 13), which save reading whole files:
 ";
 
 /// The commands `kavach` takes, as `main.rs` matches them.
-const COMMANDS: &str = "new add update audit api approvals approve deny agents proto svd fmt \
+const COMMANDS: &str = "new ai-rules add update audit api approvals approve deny agents proto svd fmt \
     run eval build test check outline find callers read count context query rename edit move delete output do fix mcp lsp version help";
 
 fn commands() -> impl Iterator<Item = &'static str> {

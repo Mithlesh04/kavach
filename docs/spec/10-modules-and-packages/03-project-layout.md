@@ -6,6 +6,7 @@ This is the layout `kavach new` makes and every tool expects, unless the project
 my-app/
 ├── kavach.toml          project settings and dependencies
 ├── kavach.lock          exact dependency versions (generated, commit it)
+├── AGENTS.md, CLAUDE.md rules for AI tools, yours to change (13.16)
 ├── kavach_modules/      fetched dependencies (generated, never commit it; 10.12)
 ├── src/
 │   ├── main.kav         entry point (for applications)

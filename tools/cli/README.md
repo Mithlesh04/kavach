@@ -33,6 +33,7 @@ How a command gets from its words to its answer, its exit codes, and how to add 
 | `src/short.rs` | `--short` and `kavach output`: a short answer, and the whole output kept (spec 13.14) |
 | `src/context.rs` | `kavach query` and `kavach context`, from the program's index |
 | `src/arguments.rs` | What follows the file on `kavach run`: the program's arguments, refused when nothing in it reads them (spec 10.5) |
+| `src/ai_rules.rs`, `src/ai_rules.md` | `kavach ai-rules`, and the rules for AI tools `kavach new` writes (spec 13.16) |
 | `src/project.rs` | `kavach new`, finding the project's entry file, and each member of a workspace |
 | `src/deps.rs` | `kavach add` and `kavach update` (spec 10.12); dependencies are fetched before a compile by `kavach_pipeline::check_file` |
 | `src/fix.rs` | `kavach fix`: the fixes with one right answer, applied to the files and folders given, or to every file of the project and its workspace members, with how many each file got |
@@ -68,6 +69,7 @@ How a command gets from its words to its answer, its exit codes, and how to add 
 | `tests/big_match.rs` | A `match` with many arms builds in time that grows with its arms, and a `main` of very many waits for tasks builds with Cranelift |
 | `tests/size.rs` | A program pays only for what it uses: "hello world" links none of the runtime's features (decision 0024). The ignored test checks a packaged Kavach, and `scripts/package-kavach` runs it |
 | `tests/usage.rs` | An unknown command names the closest one, a known one shows its own usage, and `--tracy` after the file is the program's (spec 10.5) |
+| `tests/ai_rules.rs` | The rules for AI tools: never over a developer's file, and every command they name works |
 | `tests/project.rs` | `kavach new`, commands without a file inside a project, and arguments no program reads |
 | `tests/first_project.rs` | What a newcomer meets: commands in a library, at a workspace's root and below it, and what each message names |
 | `tests/one_module.rs` | A module's file given to a command: the command works on it as part of its project (spec 10.5) |

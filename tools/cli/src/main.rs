@@ -5,6 +5,7 @@
 //! The `kavach` command (spec 10.5, 10.9).
 
 mod agents;
+mod ai_rules;
 mod api;
 mod approvals;
 mod arguments;
@@ -155,6 +156,7 @@ fn cli() -> ExitCode {
         .as_slice()
     {
         ["new", name] => project::new(name),
+        ["ai-rules", rest @ ..] => ai_rules::ai_rules(rest),
         ["add", rest @ ..] => deps::add(rest),
         ["update"] => deps::update(),
         ["audit", "verify", rest @ ..] => audit_verify::verify(rest),

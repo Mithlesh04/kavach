@@ -3,6 +3,7 @@
 | Command | Does |
 |---|---|
 | `kavach new my-app` | Create a project |
+| `kavach ai-rules [--append]` | Write the rules for AI tools, `AGENTS.md` and `CLAUDE.md`, in a project that is already there (13.16) |
 | `kavach run` | Compile quickly and run (a project, or one file: 10.9) |
 | `kavach run --dry-run` | Run and change nothing outside the program: files are read for real, writes go to memory, and other capability calls are simulated (8.5) |
 | `kavach run --native` | Compile to machine code first, as `build` does, then run |
@@ -51,7 +52,7 @@
 
 Not built yet: `repl` (a Phase 3 tool, [roadmap](../../vision/roadmap.md)). Until then it says it is not built, with exit code 2. `kavach fix`'s edition upgrades wait for a second edition (10.8).
 
-`kavach new my-app` creates the folder `my-app` with the layout of 10.3: a `kavach.toml`, a `src/main.kav` that prints a greeting, and a `.gitignore` for `.kavach/`. The name must be lowercase `kebab-case`.
+`kavach new my-app` creates the folder `my-app` with the layout of 10.3: a `kavach.toml`, a `src/main.kav` that prints a greeting, a `.gitignore` for `.kavach/`, and the rules for AI tools, `AGENTS.md` and `CLAUDE.md` (13.16). The name must be lowercase `kebab-case`.
 
 Inside a project (a folder with `kavach.toml`, or any folder below it), `run`, `build`, `test` and `check` without a file work on the project: its `src/main.kav`. So do `audit` and `proto`. A library has no main file: `check`, `test`, `audit` and `proto` take its `src/lib.kav`, and `run` and `build` say that it is a library. Arguments after `--` go to the program: `kavach run -- --verbose`.
 
