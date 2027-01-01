@@ -188,6 +188,34 @@ fn what_must_not_be_changed_is_not() {
     }
 }
 
+/// A `.env` file's values may be secret: no answer has them.
+#[test]
+fn the_values_of_an_env_file_are_never_shown() {
+    let p = Project::new("env");
+    fs::write(p.0.join(".env"), "# Keys.\nAPI_KEY=hidden1\nPORT=hidden2\n").unwrap();
+    let (done, said) = p.run(&["r", ".env"], "");
+    assert!(done, "{said}");
+    assert_eq!(said, ".env:1-3\n# Keys.\nAPI_KEY=…\nPORT=…\n");
+    for (args, input) in [
+        (&["r", ".env:2"][..], ""),
+        (&["e", "replace", ".env:2#0000"], "API_KEY=2\n"),
+        (&["e", "replace", ".env:2"], "API_KEY=2\n"),
+        (&["e", "replace", ".env"], "A=2\n"),
+        (&["e", "delete", ".env:2"], ""),
+        (&["n", ".env"], ""),
+        (&["e", "after", ".env", "--dry-run"], "NEW=1\n"),
+        (&["f", "hidden"], ""),
+        (&["f", "hidden", "--comments"], ""),
+    ] {
+        let (_, said) = p.run(args, input);
+        assert!(
+            !said.contains("hidden1") && !said.contains("hidden2"),
+            "{args:?}: {said}"
+        );
+        assert!(p.read(".env").ends_with("PORT=hidden2\n"), "{args:?}");
+    }
+}
+
 /// A command killed while it saved several files leaves some new and some
 /// old: the next one, whichever it is, puts them back first.
 #[test]

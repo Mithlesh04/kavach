@@ -5,6 +5,7 @@
 //! `kavach move` and `kavach delete` (spec 13.13): what the names given
 //! mean, and the answers.
 
+use crate::edit::{Change, Op, edit};
 use crate::files::{SourceFile, prefer_here, shown};
 use crate::places::{What, places};
 use kavach_driver::{Layout, root_of};
@@ -61,14 +62,18 @@ fn declaration(
     Ok(out)
 }
 
-/// Deletes the file, folder or module `name`.
+/// Deletes the file, folder, module or declaration `name`.
 pub fn delete(files: &[SourceFile], name: &str, save: bool) -> Result<String, String> {
     let path = match named(files, name)? {
         Named::At(path, _) => path,
-        Named::Declared(full, _) => {
-            return Err(format!(
-                "`{full}` is a declaration: `kavach edit delete {name}` deletes it"
-            ));
+        Named::Declared(..) => {
+            let change = Change {
+                op: Op::Delete,
+                place: name.to_string(),
+                code: String::new(),
+            };
+            let done = edit(files, None, &[change], save);
+            return done.map_err(|e| e.trim_start_matches("error: ").trim_end().to_string());
         }
     };
     let gone = kavach_lsp::delete_files(&path, save).map_err(|r| refused(&r))?;
@@ -124,7 +129,9 @@ fn named(files: &[SourceFile], name: &str) -> Result<Named, String> {
     let found = places(files, name)?;
     match &found[..] {
         [one] => Ok(match &one.what {
-            What::Named { full, .. } => Named::Declared(full.clone(), one.path.clone()),
+            What::Named { full, .. } | What::Clause { full, .. } => {
+                Named::Declared(full.clone(), one.path.clone())
+            }
             _ => Named::At(one.path.clone(), true),
         }),
         _ => Err(format!("`{name}` could be several")),

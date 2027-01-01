@@ -6,6 +6,7 @@
 //! hit, its place first.
 
 use crate::files::{SourceFile, files};
+use crate::pattern::Wanted;
 use crate::places::{bare, close, is_end, name_of, text_of};
 use kavach_ast::visit::{self, VisitMut};
 use kavach_ast::{Ident, Item, ItemKind, Pattern, PatternKind, Stmt, StmtKind};
@@ -71,7 +72,8 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
     let wanted = text.to_lowercase();
     // `Order.am` is looked for in whole names: a field's has its type's.
     let dotted = wanted.contains('.');
-    let has = |name: &str| name.to_lowercase().contains(&wanted);
+    let pattern = Wanted::new(text);
+    let has = |name: &str| pattern.is_in(name);
     // The whole name first, then the program before its tests.
     let mut hits: Vec<((bool, bool, Rank), String)> = Vec::new();
     for f in known.iter().filter(|f| is_in(&f.path, given)) {
@@ -88,7 +90,7 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
             ));
         }
         let last = wanted.rsplit('.').next().unwrap_or(&wanted);
-        if !code.to_lowercase().contains(last) {
+        if !pattern.is_pattern() && !code.to_lowercase().contains(last) {
             continue;
         }
         let lines = Lines::of(&code);
@@ -100,11 +102,12 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
         };
         let items = kavach_parser::parse(&code).file.items;
         let declared = declared_in(&items, "");
-        for d in declared
-            .iter()
-            .filter(|d| has(if dotted { &d.full } else { d.simple() }))
-        {
-            if code.get(d.name.start as usize..d.name.end as usize) != Some(d.simple()) {
+        for d in declared.iter().filter(|d| match pattern.is_pattern() {
+            true => has(d.simple()) || has(&d.full[1..]),
+            false => has(if dotted { &d.full } else { d.simple() }),
+        }) {
+            let written = code.get(d.name.start as usize..d.name.end as usize);
+            if !written.is_some_and(|w| is_end(w, d.simple())) {
                 continue; // Made, not written.
             }
             let from = d.item.map_or(d.name.start, |i| i.start);
@@ -159,13 +162,13 @@ pub fn find(given: Option<&str>, text: &str, all: bool) -> Result<String, String
 /// The comments that contain `text`, whatever its case, a line each.
 pub fn find_comments(given: Option<&str>, text: &str, all: bool) -> Result<String, String> {
     let known = files(given)?;
-    let wanted = text.to_lowercase();
+    let wanted = Wanted::new(text);
     let mut hits = Vec::new();
     for f in known.iter().filter(|f| is_in(&f.path, given)) {
         let code = text_of(f)?;
         let lines = Lines::of(&code);
         for (from, comment) in comments(&code) {
-            if comment.to_lowercase().contains(&wanted) {
+            if wanted.is_in(comment) {
                 let line = lines.line(from);
                 hits.push(format!(
                     "{} {}",

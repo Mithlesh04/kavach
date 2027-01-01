@@ -86,11 +86,11 @@ usage:
 
 tools for AI assistants (spec 13), which save reading whole files:
   kavach outline <place>… [--short]  (o)    declarations without function bodies, or one line for each
-  kavach find <text> [file or folder] [--comments] [--all]  (f)   declarations, variables and tests by name,
+  kavach find <text or pattern> [file or folder] [--comments] [--all]  (f)   declarations, variables and tests by name,
                             or comments by their text
   kavach callers <name> [file or folder] [--all]  (u)   every use of a name
-  kavach read <place>…  (r)                 the lines of a place: `orders.total_paid`, its `/doc`, `/sig` or
-                            `/body`, `orders:40-80`, `src/orders.kav`, or a folder (spec 13.13)
+  kavach read <place>…  (r)                 the lines of a place: `orders.total_paid`, its `/doc`, `/sig`,
+                            `/body` or `/require`, `orders:40-80`, `src/orders.kav`, or a folder (spec 13.13)
   kavach count <place>…  (n)                its lines of code, of comments and blank
   kavach edit replace|before|after|delete <place> [file.kav]  (e)   change a place; the new code is on standard input;
                             lines need the mark `read` gives: `orders:40-80#a3f1`,
@@ -99,10 +99,10 @@ tools for AI assistants (spec 13), which save reading whole files:
                             each, `>>> end` last; --dry-run shows a change and saves nothing
   kavach move <from> <to>  (mv)             a file, a folder or a module, or a declaration to another module;
                             every `use` and the settings that name it follow (spec 13.13)
-  kavach delete <file or folder>  (rm)      refused while something uses it; --dry-run here and above saves nothing
+  kavach delete <file, folder or name>  (rm) refused while something uses it; --dry-run here and above saves nothing
   kavach run|test|check|eval --short [--limit <seconds>] …  (x, t, c, v)   a short answer: errors in one line,
                             only failed tests, the first and last lines; stopped after 30 s
-  kavach output [40-80 | --find <text>]  (p)   the whole output of the last --short command (spec 13.14)
+  kavach output [40-80 | --find <text or pattern>]  (p)   the whole output of the last --short command (spec 13.14)
   kavach query uses <Capability> [file or folder]  functions that can touch it
   kavach query fails <ErrorType> [file or folder] functions that can fail with it
   kavach query type <Name> [file.kav]             a type's fields, variants and methods

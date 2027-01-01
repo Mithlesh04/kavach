@@ -7,6 +7,7 @@
 //! machine-readable messages. `query` and `context` answer from the
 //! program's index, which a project keeps in `.kavach/index`.
 
+mod clauses;
 mod context;
 mod edit;
 mod evaluate;
@@ -20,6 +21,7 @@ mod moves;
 mod outline;
 mod part_tests;
 mod parts;
+mod pattern;
 mod places;
 mod query;
 mod read;
@@ -38,6 +40,7 @@ pub use mcp::serve;
 pub use moves::{delete, move_to};
 pub use outline::outline;
 pub use part_tests::tests_of;
+pub use pattern::Wanted;
 pub use places::{Place, mark, places};
 pub use query::query;
 pub use read::{count, read};

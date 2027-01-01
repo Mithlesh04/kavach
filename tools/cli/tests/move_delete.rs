@@ -299,7 +299,15 @@ fn only_what_nothing_uses_is_deleted() {
     p.refuses("rm src/hello.txt", "src/greeting.kav");
     p.refuses("rm src/main.kav", "starts at");
     p.refuses("rm libs/tools", "holds a package");
-    p.refuses("rm cart.total", "kavach edit delete");
+    // A declaration too: one that is used stays.
+    p.refuses("rm cart.total", "src/main.kav");
+    let cart = p.read("src/shop/cart.kav");
+    p.write(
+        "src/shop/cart.kav",
+        &format!("{cart}\npub fn nobody() -> Int {{\n    1\n}}\n"),
+    );
+    p.changes("rm shop.cart.nobody");
+    assert_eq!(p.read("src/shop/cart.kav").trim_end(), cart.trim_end());
     assert_eq!(p.changes("rm unused"), "deleted src/unused.kav\n");
     // A program with other errors still says what uses a file.
     p.write("src/extra.kav", "pub fn extra() -> Int { missing }\n");

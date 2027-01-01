@@ -26,7 +26,7 @@ pub fn tests_of(files: &[SourceFile], place: &str) -> Result<Vec<String>, String
     match &one.what {
         What::File => {}
         What::Lines => out.extend(around(one)?),
-        What::Named { full, .. } => {
+        What::Named { full, .. } | What::Clause { full, .. } => {
             let module = files.iter().find(|f| f.path == one.path);
             let module = module.map_or("", |f| f.module.trim_end_matches(".test"));
             let own = full.strip_prefix(module).unwrap_or(full);

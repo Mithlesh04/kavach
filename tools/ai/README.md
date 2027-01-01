@@ -45,7 +45,7 @@ Messages carry their fix where the compiler knows one (13.6). Every tool that ta
 |---|---|
 | `src/outline.rs` | `outline`, `outline_item` |
 | `src/short.rs` | `outline --short`: one line for each declaration |
-| `src/places.rs`, `src/parts.rs` | A place (13.13) and the part of a file it names |
+| `src/places.rs`, `src/parts.rs`, `src/clauses.rs` | A place (13.13) and the part of a file it names: a declaration, its signature or body, one kind of its clauses |
 | `src/files.rs` | The `.kav` files places are looked up in |
 | `src/read.rs` | `read` and `count` |
 | `src/edit.rs` | `edit`: changes by place |

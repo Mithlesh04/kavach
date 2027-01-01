@@ -203,6 +203,7 @@ kavach test orders.total       # one function's tests
 # run, test, check, eval --short: a short answer; kavach output 40-80 reads the rest
 kavach outline file.kav        # declarations without bodies; --short: one line each
 kavach find NAME; kavach callers NAME       # where it is; every use
+kavach find "^total$|^Order"                 # a pattern: fewer lines
 kavach query uses|fails|type NAME file.kav
 kavach read orders.total_paid cart:3-9      # the code of a name or lines
 kavach context NAME file.kav --budget 2000

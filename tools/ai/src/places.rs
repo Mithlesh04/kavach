@@ -43,6 +43,14 @@ pub enum What {
         /// Whether other code is on its lines too.
         shares: bool,
     },
+    /// The clauses `word` of a declaration or a file (`clauses.rs`); empty
+    /// where the first would go.
+    Clause {
+        full: String,
+        word: String,
+        /// The indent of what has them.
+        outer: String,
+    },
 }
 
 /// Which part of a declaration a place names.
@@ -55,6 +63,25 @@ pub enum Part {
 }
 
 impl Place {
+    /// Its code as an answer shows it: of a `.env` file only the names, as
+    /// its values are often secret (spec 13.13).
+    pub fn to_show(&self) -> String {
+        if !self.is_env() {
+            return self.code().to_string();
+        }
+        let hidden = self.code().lines().map(|l| match l.split_once('=') {
+            Some((name, _)) if !l.trim_start().starts_with('#') => format!("{name}=…\n"),
+            _ => format!("{l}\n"),
+        });
+        hidden.collect()
+    }
+
+    /// `.env`, `.env.local`, `prod.env`.
+    fn is_env(&self) -> bool {
+        let name = self.path.rsplit('/').next().unwrap_or(&self.path);
+        name.starts_with(".env") || name.ends_with(".env")
+    }
+
     /// Its first and last line, from 1; an empty file's are 1 and 0.
     pub fn lines(&self) -> (usize, usize) {
         let first = self.text[..self.from].matches('\n').count() + 1;
@@ -75,7 +102,7 @@ impl Place {
     /// inside a line has no mark: those lines hold more than was shown.
     pub fn shown(&self) -> String {
         let (first, last) = self.lines();
-        let mark = match self.whole_lines() {
+        let mark = match self.whole_lines() && !self.is_env() {
             true => format!(
                 "#{}",
                 mark(self.code().strip_suffix('\n').unwrap_or(self.code()))
@@ -108,6 +135,22 @@ pub fn mark(text: &str) -> String {
 /// The places `asked` names among `files`, the project's: one, or each
 /// file of a folder.
 pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
+    let found = places_or_gaps(files, asked)?;
+    match &found[..] {
+        [
+            Place {
+                what: What::Clause { full, word, .. },
+                from,
+                to,
+                ..
+            },
+        ] if from == to => Err(format!("`{full}` has no `{word}`")),
+        _ => Ok(found),
+    }
+}
+
+/// As `places`, and for a clause that isn't there where it would go.
+pub(crate) fn places_or_gaps(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
     let (name, lines) = with_lines(bare(asked))?;
     let mut named = named_files(files, name);
     if let Some(lines) = lines {
@@ -130,7 +173,21 @@ pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
             .collect();
         return Err(format!("there is no file `{name}`{}", did_you_mean(&meant)));
     }
+    let clause =
+        (name.rsplit_once('/')).and_then(|(of, part)| Some((of, crate::clauses::asked(part)?)));
+    if let Some((of, ("use", number))) = clause {
+        let mut named = named_files(files, of);
+        if named.is_empty() {
+            named = files_ending(files, of);
+        }
+        return match &named[..] {
+            [one] => Ok(vec![crate::clauses::of_file(whole(files, one)?, number)?]),
+            [] => Err(format!("no file or module `{of}`{}", close(files, of))),
+            _ => Err(several(of, named.iter().map(|f| f.path.clone()))),
+        };
+    }
     let (declared, part) = match name.rsplit_once('/') {
+        Some((d, _)) if clause.is_some() => (d, Part::Whole),
         Some((d, "doc")) => (d, Part::Doc),
         Some((d, "sig")) => (d, Part::Signature),
         Some((d, "body")) => (d, Part::Body),
@@ -139,7 +196,10 @@ pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
     let mut found = Vec::new();
     for f in files {
         for (d, place) in declarations(files, f, declared)? {
-            let of = part_of(&d, place, part);
+            let of = match clause {
+                Some(_) => place,
+                None => part_of(&d, place, part),
+            };
             found.push((d, of, f));
         }
     }
@@ -160,6 +220,9 @@ pub fn places(files: &[SourceFile], asked: &str) -> Result<Vec<Place>, String> {
     match (found.len(), &named[..]) {
         (1, []) => {
             let (d, place, _) = found.remove(0);
+            if let Some((_, (word, number))) = clause {
+                return Ok(vec![crate::clauses::of_declared(&d, place, word, number)?]);
+            }
             if place.from < place.to {
                 return Ok(vec![place]);
             }
@@ -326,7 +389,8 @@ fn declarations(
         // Some are made, not written: a `distinct` type's `value`.
         .filter(|d| {
             let written = place.text.get(d.name.start as usize..d.name.end as usize);
-            written == Some(d.simple())
+            // `on agent.paused(…)` is named with both words.
+            written.is_some_and(|w| is_end(w, d.simple()))
         });
     Ok(named.map(|d| (d, place.clone())).collect())
 }

@@ -6,6 +6,10 @@ Decided in [decision 0333](../../decisions/0333-places-for-ai-tools.md). A **pla
 |---|---|
 | `orders.total_paid`, `Order.amount` | A declaration, named as in 13.5, with its doc comment |
 | `orders.total_paid/doc`, `/sig`, `/body` | Its doc comment, its signature with contracts and examples, or its body |
+| `orders.total_paid/uses`, `/require`, `/ensure`, `/example` | Its clauses of that kind, all of them, or one as `/require2` |
+| `Order/invariant`, `Seller/can`, `/model`, `/settings`, `/limit`, `/approve` | A type's invariants, or those parts of an agent |
+| `orders/use` | The `use` lines of a file |
+| `Seller.order`, `Seller.agent.paused` | An agent's handler |
 | `orders:41`, `orders:40-80` | Lines of a module, from 1, both ends included |
 | `src/orders.kav:40-80` | The same, by the file's path from the current folder |
 | `orders`, `src/orders.kav`, `src/shop` | A whole file, or a folder with everything in it |
@@ -33,6 +37,8 @@ cart:3#07be
 const limit = 10
 ```
 
+Of a `.env` file only the names are shown, `API_KEY=…`, as its values may be secret.
+
 A place that starts or ends inside a line has no mark: those lines hold more than was shown.
 
 **`kavach count <place>…`** (`kv n`) prints lines of code, of comments and blank, one row for each place. A folder gives a row for each file and one for the whole. A line with code and a comment is code.
@@ -42,6 +48,8 @@ A place that starts or ends inside a line has no mark: those lines hold more tha
 - **A place by lines needs its mark,** `orders:40-80#a3f1`: four digits made from the lines' text. When the lines have changed since they were read, nothing is written, and the answer shows them as they are now. A place by name needs none. Some of the lines that were read are named after the mark, with no other read: `orders:40-80#a3f1/52-54`. Code for lines goes in as it is given; code for a declaration gets its indent.
 - **`replace` of a file that isn't there** makes it, with its folders.
 - **`replace` of a declaration** follows 13.5: its doc comment stays, unless the new code has one, and the new code declares the same name. A field, a variant or a parameter with other code on its line is changed through what holds it, or through its lines.
+- **A clause** is added, replaced or deleted by its kind: `kavach edit after orders.total_paid/require` with `require rate > 0`. When there is none yet, it goes where its kind is written, so nobody has to look where that is.
+- **The top and the bottom:** `before` and `after` a file put code at its start and its end; `before` and `after` a `/body`, first and last inside its braces.
 - **`before` and `after`** put the code on lines of its own, with a blank line where declarations need one. A comment put before a declaration goes right above it.
 - **It is checked as in 13.5:** a change that adds an error to the program isn't saved. Mending a syntax error may uncover others that it hid: they don't stop the change, and the answer says how many errors are left.
 - **The answer is one line** with the new place and mark: `saved orders:40-83#91bc`.
@@ -60,7 +68,7 @@ kavach move prices.of shop.cart            # a declaration, into the module shop
 - **A declaration** goes with its doc comment, and with the `use`s its code needs, at the end of the module; a `const` goes above the other declarations, as they may need it. A module that isn't there is made. What another module now uses becomes `pub`, and the answer says so.
 - **It is refused,** and nothing is changed, when a name would mean something else afterwards, when something is there already, or when the program has errors. Left where they are: the file the program or library starts at, the source and tests folders, `kavach.toml`, hidden files, a folder with a package in it, and anything that would go to another package.
 
-**`kavach delete <file or folder>`** (`kv rm`) is refused while something outside it uses it, and lists those uses. A module's tests and found cases go with it. It works in a program with errors too, unless a file that stays has a syntax error, which may hide a use.
+**`kavach delete <file, folder or declaration>`** (`kv rm`) is refused while something outside it uses it, and lists those uses. A module's tests and found cases go with it. It works in a program with errors too, unless a file that stays has a syntax error, which may hide a use.
 
 These rules hold for every command that writes:
 

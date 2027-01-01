@@ -171,7 +171,8 @@ pub(crate) fn output(asked: &[&str]) -> Result<String, String> {
         )),
         ["--find", wanted] => {
             let all = lines.iter().copied().enumerate();
-            let found: Vec<String> = (all.filter(|(_, l)| l.contains(wanted)))
+            let pattern = kavach_ai::Wanted::new(wanted);
+            let found: Vec<String> = (all.filter(|(_, l)| pattern.is_in(l)))
                 .map(numbered)
                 .collect();
             if found.is_empty() {

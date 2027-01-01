@@ -164,6 +164,8 @@ fn a_short_answer_is_asked_for_anywhere() {
         let (kept, _) = kavach(&p.0, &["output"]);
         assert_eq!(kept, said, "{args:?}");
     }
+    let (said, _) = kavach(&p.0, &["output", "--find", "^line (7|99):"]);
+    assert_eq!(said, "7: line 7: 70\n99: line 99: 990\n");
     let (said, code) = kavach(&p.0, &["run", "src/main.kav", "--short"]);
     assert!(code == 2 && said.contains("come before the file"), "{said}");
 }

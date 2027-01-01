@@ -42,7 +42,7 @@ impl Op {
 
 /// New text for the bytes `from..to` of a file's text, whose lines end in
 /// `\n`; the new code itself is `code` of it.
-struct Edit {
+pub(crate) struct Edit {
     from: usize,
     to: usize,
     text: String,
@@ -215,6 +215,7 @@ fn one(
     let mut edit = match &place.what {
         What::File => for_file(change.op, &place, code)?,
         What::Lines => for_lines(change.op, &place, code),
+        What::Clause { .. } => crate::clauses::change(change.op, &place, code)?,
         What::Named {
             full,
             part,
@@ -258,7 +259,7 @@ fn ended(text: &str) -> String {
 }
 
 /// An edit whose text is `before`, `code` and `after`.
-fn put(from: usize, to: usize, before: &str, code: &str, after: &str) -> Edit {
+pub(crate) fn put(from: usize, to: usize, before: &str, code: &str, after: &str) -> Edit {
     Edit {
         from,
         to,
@@ -403,9 +404,10 @@ fn for_part(op: Op, place: &Place, part: Part, code: &str) -> Result<Edit, Strin
                 .map_or(text.len(), |i| place.to + i + 1);
             Ok(put(place.from, to, "", "", ""))
         }
+        (Op::Before | Op::After, Part::Body) => crate::clauses::in_braces(op, place, code),
         _ => Err(
-            "only `replace` changes a signature or a body, and `delete` a doc comment too: \
-             use the declaration's own name"
+            "a signature or a body can be replaced, a doc comment deleted too: for the rest \
+             use the declaration's own name, or a clause's, as `total/require`"
                 .into(),
         ),
     }

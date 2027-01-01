@@ -16,6 +16,7 @@ kavach-lsp = { path = "../lsp" }
 kavach-parser = { path = "../../compiler/parser" }
 kavach-pipeline = { path = "../../compiler/pipeline" }
 kavach-resolver = { path = "../../compiler/resolver" }
+regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 

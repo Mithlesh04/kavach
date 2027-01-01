@@ -18,7 +18,7 @@ pub fn read(files: &[SourceFile], asked: &[&str]) -> Result<String, String> {
     let mut out = String::new();
     let mut broken = false;
     for place in every(files, asked)? {
-        out += &format!("{}\n{}", place.shown(), place.code());
+        out += &format!("{}\n{}", place.shown(), place.to_show());
         if !out.ends_with('\n') {
             out.push('\n');
         }

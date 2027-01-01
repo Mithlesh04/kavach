@@ -6,7 +6,7 @@
 //! that its lines are still those that were read.
 
 use crate::files::SourceFile;
-use crate::places::{Place, What, places};
+use crate::places::{Place, What, places, places_or_gaps};
 
 /// The places `asked` names, to change them: lines have the mark of what
 /// was read, and `orders:40-80#a3f1/52-54` names some of those.
@@ -18,7 +18,7 @@ pub(crate) fn to_change(files: &[SourceFile], asked: &str) -> Result<Vec<Place>,
         },
         None => (asked, None),
     };
-    let found = places(files, read)?;
+    let found = places_or_gaps(files, read)?;
     let ([place], true) = (&found[..], found.iter().all(|p| p.what == What::Lines)) else {
         return Ok(found);
     };
@@ -51,6 +51,6 @@ fn marked(asked: &str, place: &Place) -> Result<(), String> {
     };
     Err(format!(
         "{why}; now:\n{now}\n{}",
-        place.code().trim_end_matches('\n')
+        place.to_show().trim_end_matches('\n')
     ))
 }

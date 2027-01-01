@@ -296,7 +296,7 @@ fn what_cant_be_changed_says_why() {
         (Op::Delete, "double.n", "", "has other code on its line"),
         (Op::Replace, "double/doc", "Twice.", "starts with `///`"),
         (Op::Replace, "double/body", "n", "starts with its `{`"),
-        (Op::Before, "double/body", "x", "only `replace`"),
+        (Op::Before, "double/sig", "x", "can be replaced"),
         (Op::Delete, "refused", "", "kavach delete"),
         (Op::Delete, "nothing", "", "nothing is named"),
     ] {

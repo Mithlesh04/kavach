@@ -65,11 +65,26 @@ fn find_gives_every_kind_of_name_its_place() {
         ask("Seller."),
         "shop:13-15 on Seller.order\nshop:13 param Seller.order.amount\n"
     );
+    // A pattern: names many others contain cost no lines.
+    assert_eq!(
+        ask("^total$"),
+        "shop:6-9 method Order.total\nshop:18-20 fn total\n"
+    );
+    assert_eq!(
+        ask("^Order\\.(total|note)$"),
+        "shop:4 field Order.note\nshop:6-9 method Order.total\n"
+    );
+    assert_eq!(ask("_NOW$"), "shop:7 let total_now in Order.total\n");
+    assert_eq!(ask("[wrong"), "no name has `[wrong` in it\n");
     assert_eq!(ask("nothing"), "no name has `nothing` in it\n");
     let comments = |text: &str| find_comments(Some(&shop), text, false).unwrap();
     assert_eq!(
         comments("total"),
         "shop:1 /// An order's money. See TOTAL.\nshop:23 // the total again: \"// no comment\"\n"
+    );
+    assert_eq!(
+        comments("^// the (total|amount)"),
+        "shop:3 // the amount\nshop:23 // the total again: \"// no comment\"\n"
     );
     assert_eq!(comments("the amount"), "shop:3 // the amount\n");
 }

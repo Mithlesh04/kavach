@@ -23,11 +23,11 @@ q uses|fails|type <name>: who can touch or fail with it; a type's members
 context <name> [--budget N]: code and the outline of what it uses
 e replace|before|after|delete <place>: change it, new code in `code`
 e -: several changes in `code`: `>>> replace <place>`, its code, ..., last `>>> end`
-rename <name> <new>; mv <from> <to>; rm <file>: every use follows
+rename <name> <new>; mv <from> <to>; rm <file or name>: every use follows
 c: check; x [-- args]: run; t [place]: test; v \"<expression>\": its value
 p 40-80, p --find <text>: more of the last x, t, c or v output
 fix; fmt
-A place: orders.total, Order.amount, orders, src/orders.kav, orders:40-80#a3f1, orders.total/sig, /doc, /body.
+A place: orders.total, Order.amount, orders, src/orders.kav, orders:40-80#a3f1, orders.total/sig, /doc, /body, /uses, /require, /ensure, /example, Order/invariant, Seller/can, orders/use. before or after /body: inside its braces.
 Changes are saved only when the program compiles.";
 
 /// The commands it takes, short and long: none that publishes, spends or

@@ -1937,6 +1937,7 @@ dependencies = [
  "kavach-parser",
  "kavach-pipeline",
  "kavach-resolver",
+ "regex",
  "serde",
  "serde_json",
 ]
