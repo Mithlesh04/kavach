@@ -10,24 +10,25 @@
 //! `m.names[k] = v`. Both engines read this one answer.
 
 mod in_place;
+mod reads;
 
 use crate::catalog::changes_in_place;
 use crate::ty::{Prim, Ty};
-use kavach_ast::visit::{VisitMut, walk_expr};
 use kavach_ast::{AssignOp, BinaryOp, Block, Expr, ExprKind, Ident, PatternKind, Span};
 use kavach_ast::{Stmt, StmtKind, StrPart};
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
 
 pub use in_place::{Known, grow_in_place};
+use reads::{paths, reads};
 
 /// The changes an update ends with. The first either leaves the value as it
 /// was, with a panic, or is made whole, the others can't panic once `tried`
 /// has been worked out, and nothing of the program runs after the first
 /// starts: so nobody can tell that the value was changed in place.
 pub struct LastChange<'a> {
-    /// The parameter, where the function last reads it.
-    pub param: &'a Ident,
+    /// The parameter, where the function last reads it; `None` is `self`.
+    pub param: Option<&'a Ident>,
     /// The variable changed, as the function gives it; `None` for
     /// `p + x` and `p with { f: x }`, which change the parameter's own
     /// value.
@@ -49,6 +50,8 @@ pub struct OwnCode<'a> {
     pub drops: bool,
     /// The records whose `invariant` a change to a field checks.
     pub invariants: &'a HashSet<DefId>,
+    /// The function is a method, which may end with a change to `self`.
+    pub method: bool,
 }
 
 /// The changes that function `body` of one parameter ends with. `given`
@@ -65,7 +68,7 @@ pub fn last_change<'a>(
             return None;
         };
         return (given(param) && grows(ty(l)?, r)).then_some(LastChange {
-            param,
+            param: Some(param),
             var: None,
             at: body.span,
             plain: plain(r, types),
@@ -84,7 +87,7 @@ pub fn last_change<'a>(
         };
         let one = given(param) && !field.name.is_empty() && !checked && !own.drops;
         return one.then_some(LastChange {
-            param,
+            param: Some(param),
             var: None,
             at: body.span,
             plain: plain(x, types),
@@ -124,8 +127,13 @@ pub fn last_change_of<'a>(
         ExprKind::With { base, .. } => (&base.kind, true),
         kind => (kind, false),
     };
-    let (PatternKind::Binding(m), ExprKind::Name(param)) = (&pattern.kind, from) else {
+    let PatternKind::Binding(m) = &pattern.kind else {
         return None;
+    };
+    let param = match from {
+        ExprKind::Name(param) if given(param) => Some(param),
+        ExprKind::SelfValue if own.method => None,
+        _ => return None,
     };
     let is_m = |e: &Expr| matches!(&e.kind, ExprKind::Name(id) if id.name == m.name);
     let StmtKind::Expr(out) = &last.kind else {
@@ -148,7 +156,8 @@ pub fn last_change_of<'a>(
     for change in changes {
         after.extend(change_exprs(&change.kind)?);
     }
-    if !given(param) || m.name == param.name || reads(after, &param.name) {
+    let name = param.map(|p| p.name.as_str());
+    if name == Some(&m.name) || reads(after, name) {
         return None;
     }
     if before
@@ -303,8 +312,8 @@ fn can_try(change: &Stmt, earlier: &[Stmt], m: &str, types: &HashMap<(u32, u32),
         return false;
     }
     let mut read = Vec::new();
-    paths(target, m, &mut read);
-    paths(value, m, &mut read);
+    paths(target, Some(m), &mut read);
+    paths(value, Some(m), &mut read);
     let apart = |a: &[String], b: &[String]| a.iter().zip(b).any(|(x, y)| x != y);
     earlier.iter().all(|c| {
         let place = match &c.kind {
@@ -322,29 +331,9 @@ fn can_try(change: &Stmt, earlier: &[Stmt], m: &str, types: &HashMap<(u32, u32),
             _ => return false,
         };
         let mut changed = Vec::new();
-        paths(place, m, &mut changed);
+        paths(place, Some(m), &mut changed);
         matches!(&changed[..], [c] if read.iter().all(|r| apart(r, c)))
     })
-}
-
-/// The fields of variable `m` that `e` reads, each as the names on the way
-/// to it: `m.a.b` is `[a, b]`, and `m` alone is empty.
-pub(crate) fn paths(e: &Expr, m: &str, out: &mut Vec<Vec<String>>) {
-    struct Find<'a>(&'a str, &'a mut Vec<Vec<String>>);
-    impl VisitMut for Find<'_> {
-        fn expr(&mut self, e: &mut Expr) {
-            let (mut at, mut way) = (&*e, Vec::new());
-            while let ExprKind::Field { base, name, .. } = &at.kind {
-                way.insert(0, name.name.clone());
-                at = base;
-            }
-            match &at.kind {
-                ExprKind::Name(id) if id.name == self.0 => self.1.push(way),
-                _ => walk_expr(self, e),
-            }
-        }
-    }
-    Find(m, out).expr(&mut e.clone());
 }
 
 /// Whether `t` is a number type whose arithmetic is the machine's, with no
@@ -422,7 +411,7 @@ pub fn grows_itself<'a>(
         t => matches!(t, Ty::List(_)) && types.get(&x.type_key()) == Some(t),
     };
     let same = matches!(&l.kind, ExprKind::Name(id) if id.name == v.name);
-    (same && grown && plain(x, types) && !reads(vec![x], &v.name)).then_some(x)
+    (same && grown && plain(x, types) && !reads(vec![x], Some(&v.name))).then_some(x)
 }
 
 /// Whether `v + x`, with `v` of type `t`, adds `x` in one step: text,
@@ -465,22 +454,6 @@ fn change_exprs(s: &StmtKind) -> Option<Vec<&Expr>> {
         StmtKind::Expr(e) => Some(vec![e]),
         _ => None,
     }
-}
-
-/// Whether one of `es` reads a variable called `name`.
-fn reads(es: Vec<&Expr>, name: &str) -> bool {
-    struct Find<'a>(&'a str, bool);
-    impl VisitMut for Find<'_> {
-        fn expr(&mut self, e: &mut Expr) {
-            self.1 |= matches!(&e.kind, ExprKind::Name(id) if id.name == self.0);
-            walk_expr(self, e);
-        }
-    }
-    let mut find = Find(name, false);
-    for e in es {
-        find.expr(&mut e.clone());
-    }
-    find.1
 }
 
 /// Whether statement `e` is a `return` of its own.

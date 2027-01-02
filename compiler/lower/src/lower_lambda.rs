@@ -303,6 +303,7 @@ impl<'a> Lowerer<'a> {
         let own = kavach_checker::OwnCode {
             drops: !self.c.drop_types.is_empty(),
             invariants: &self.c.invariant_records,
+            method: false,
         };
         if !self.passes.on("lambdas") || called::must_call(body) {
             return false;

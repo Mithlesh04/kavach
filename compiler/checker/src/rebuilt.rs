@@ -21,16 +21,22 @@ pub fn rebuilds_itself(v: &Ident, value: &Expr) -> bool {
     matches!(&scrutinee.kind, ExprKind::Name(id) if id.name == v.name) && read_to_its_end(v, value)
 }
 
-/// Where `v` is read in `v = f(…, v, …)`, when it is given whole to a
-/// function called by its name, and nothing else there reads it or leaves:
+/// Where `v` is read in `v = f(…, v, …)` or `v = v.f(…)`, when it is given
+/// whole to a function or is what a method is called on, and nothing else there reads it or leaves:
 /// the variable may let go of its value for the call, so a function that
 /// ends with a change to it makes that in place (`last_change`).
 pub fn given_once(v: &Ident, value: &Expr) -> Option<u32> {
     let ExprKind::Call { callee, args, .. } = &value.kind else {
         return None;
     };
-    if !matches!(callee.kind, ExprKind::Name(_)) || !read_to_its_end(v, value) {
+    if !read_to_its_end(v, value) {
         return None;
+    }
+    if let ExprKind::Field { base, .. } = &callee.kind {
+        return match &base.kind {
+            ExprKind::Name(id) if id.name == v.name => Some(id.span.start),
+            _ => None,
+        };
     }
     args.iter().find_map(|a| match &a.value.kind {
         ExprKind::Name(id) if id.name == v.name => Some(id.span.start),

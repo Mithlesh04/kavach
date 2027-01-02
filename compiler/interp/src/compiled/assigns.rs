@@ -183,13 +183,14 @@ impl<'a> Interp<'a> {
     }
 
     /// Whether `call` is of a function of the program's own, by its name,
-    /// that gives no argument back (`inout`).
+    /// that gives no argument back (`inout`), or a method's, whose receiver
+    /// is read as a value when the method doesn't change it in place.
     fn calls_by_value(&self, call: &Expr) -> bool {
         let ExprKind::Call { callee, .. } = &call.kind else {
             return false;
         };
         let ExprKind::Name(f) = &callee.kind else {
-            return false;
+            return matches!(callee.kind, ExprKind::Field { .. });
         };
         (self.use_at(f.span.start).and_then(|d| self.fns.get(&d)))
             .is_some_and(|f| f.params.iter().all(|p| !p.is_inout))

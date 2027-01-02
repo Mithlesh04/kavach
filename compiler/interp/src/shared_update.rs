@@ -30,7 +30,8 @@ pub(crate) struct Lent<'a> {
 /// variable changed, or `None` for `p + x`.
 #[derive(Clone, Copy)]
 pub(crate) struct Change {
-    param: DefId,
+    /// `None` is `self`.
+    param: Option<DefId>,
     var: Option<DefId>,
     /// Working out what it is given calls nothing (`LastChange::plain`).
     plain: bool,
@@ -93,7 +94,7 @@ impl<'a> Interp<'a> {
         if let Some(&known) = self.tables.lending.borrow().get(&key) {
             return known;
         }
-        let known = self.note_change(params, |given, own| {
+        let known = self.note_change(params, false, |given, own| {
             kavach_checker::last_change(body, given, &self.c.expr_types, own)
         });
         self.tables.lending.borrow_mut().insert(key, known);
@@ -111,7 +112,11 @@ impl<'a> Interp<'a> {
             .filter(|p| !p.is_inout)
             .map(|p| self.decl.get(&p.name.span.start).copied())
             .collect();
-        self.note_change(&params, |given, own| {
+        let method = f
+            .params
+            .first()
+            .is_some_and(|p| p.name.name == "self" && !p.is_inout);
+        self.note_change(&params, method, |given, own| {
             kavach_checker::last_change_of(&b.stmts, given, &self.c.expr_types, own)
         });
     }
@@ -120,6 +125,7 @@ impl<'a> Interp<'a> {
     fn note_change(
         &self,
         params: &[Option<DefId>],
+        method: bool,
         find: impl Fn(&dyn Fn(&Ident) -> bool, &OwnCode) -> Option<LastChange<'a>>,
     ) -> bool {
         let param_at =
@@ -128,13 +134,17 @@ impl<'a> Interp<'a> {
         let own = OwnCode {
             drops: !self.c.drop_types.is_empty(),
             invariants: &self.c.invariant_records,
+            method,
         };
         let change = find(&given, &own).and_then(|l| {
             let var = match l.var {
                 Some(id) => Some(self.use_at(id.span.start)?),
                 None => None,
             };
-            let param = param_at(l.param)?;
+            let param = match l.param {
+                Some(id) => Some(param_at(id)?),
+                None => None,
+            };
             let plain = l.plain;
             if !l.tried.is_empty() {
                 let mut tried = self.tables.tried.borrow_mut();
@@ -175,7 +185,10 @@ impl<'a> Interp<'a> {
             for new_number in &tried {
                 new_number(i)?;
             }
-            i.frame().vars.remove(&param);
+            match param {
+                Some(param) => drop(i.frame().vars.remove(&param)),
+                None => i.frame().self_value = None,
+            }
             let Some(lent) = i.lent_here() else {
                 return code(i);
             };
@@ -218,7 +231,9 @@ impl<'a> Interp<'a> {
         let change = self.tables.changes.borrow().get(&at).copied()?;
         let (
             Change {
-                param, var: None, ..
+                param: Some(param),
+                var: None,
+                ..
             },
             ExprKind::Binary(BinaryOp::Add, _, r),
         ) = (change, &body.kind)

@@ -124,10 +124,9 @@ fn written(change: &[(&str, &str)]) -> [(String, String); 2] {
     ]
 }
 
-/// Each place such an update stands: its functions, and a call that gives
-/// the record after four rounds, after `---` when there is a function, with what the copies made before hold.
-/// `NAMES` and `NEW` are an update's two parts, and `SET` its fields set
-/// one by one.
+/// Each place such an update stands: its function, when it has one, then
+/// `---`, and lines that give the record after four rounds with the copies
+/// made before. `NAMES` and `NEW` are an update's two parts.
 const PLACES: &[(&str, &str)] = &[
     (
         "loop",
@@ -156,6 +155,10 @@ const PLACES: &[(&str, &str)] = &[
     (
         "function",
         "fn step(c: Log, i: Int) -> Log {\n    NAMES\n    NEW\n}\n---\n    let c = fresh()\n    const first = c\n    for i in 0..4 {\n        c = step(c, i)\n    }\n    (c, [first, step(c, 7), c])",
+    ),
+    (
+        "method",
+        "extend Log {\n    fn step(self, i: Int) -> Log {\n        NAMES\n        NEW\n    }\n}\n---\n    let c = fresh()\n    const first = c\n    for i in 0..4 {\n        c = c.step(i)\n    }\n    (c, [first, c.step(7), c])",
     ),
     (
         "inout",
@@ -215,7 +218,12 @@ fn a_record_made_again_is_the_same_record() {
         let mut main = String::from("\nfn main() {\n");
         for (k, change) in CHANGES.iter().enumerate() {
             for (way, (names, new)) in written(change).iter().enumerate() {
-                let body = indented(body, names, new);
+                // A method's `c` is `self`.
+                let own = |text: &str| match *place {
+                    "method" => text.replace("c.", "self.").replace("c with", "self with"),
+                    _ => text.to_string(),
+                };
+                let body = indented(body, &own(names), &own(new));
                 let (step, body) = body.split_once("---\n").unwrap_or(("", &body));
                 src += &format!("\n{step}\nfn f{k}_{way}() -> (Log, [Log]) {{\n{body}}}\n")
                     .replace("step(", &format!("step{k}_{way}("));
@@ -278,6 +286,30 @@ fn outer(xs: [Int], x: Int) -> [Int] {
     ys
 }
 
+type Bag {
+    xs: [Int]
+
+    fn add(self, x: Int) -> Bag {
+        self with { xs: self.xs + [x] }
+    }
+
+    fn checked(self, x: Int) -> Bag
+        ensure result.xs.len() == self.xs.len() + 1
+    {
+        self with { xs: self.xs + [x] }
+    }
+
+    fn twice(self, x: Int) -> Bag {
+        let b = self.add(x)
+        b = b.add(self.xs.len())
+        b
+    }
+
+    fn with_all(self, other: Bag) -> Bag {
+        self with { xs: self.xs + other.xs }
+    }
+}
+
 fn size(xs: [Int]) -> Int {
     xs.len()
 }
@@ -298,10 +330,19 @@ fn size(xs: [Int]) -> Int {
         ("[1]", "add(add(v, i), 7)"),
         ("\"a\"", "said(v, i)"),
         ("{\"a\": 1}", "set(v, `{i}`, i)"),
+        ("Bag(xs: [1])", "v.add(i)"),
+        ("Bag(xs: [1])", "v.add(i).add(i)"),
+        ("Bag(xs: [1])", "v.checked(i)"),
+        ("Bag(xs: [1])", "v.twice(i)"),
+        ("Bag(xs: [1])", "v.with_all(v)"),
+        ("Bag(xs: [1])", "v.add(v.xs.len())"),
+        ("[3, 1]", "v.map(x => x + i + 1)"),
+        ("\"Anna\"", "v.replace(\"n\", `{i}n`)"),
     ];
     let (mut src, mut main) = (String::from(fns), String::from("\nfn main() {\n"));
     for (k, (start, call)) in cases.iter().enumerate() {
         let held = call
+            .replace("v.", "old.")
             .replace("(v", "(old")
             .replace(", v", ", old")
             .replace(": v", ": old");

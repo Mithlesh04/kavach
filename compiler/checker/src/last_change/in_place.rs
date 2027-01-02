@@ -15,7 +15,8 @@
 //! messages, and the tools that read a program, show it as written. What is
 //! moved keeps its span, by which the other tables know it.
 
-use super::{paths, plain, works_out_a_number};
+use super::reads::{paths, variable};
+use super::{plain, works_out_a_number};
 use crate::ty::{Prim, Ty};
 use kavach_ast::visit::{VisitMut, walk_block, walk_expr, walk_file, walk_fn, walk_stmt};
 use kavach_ast::{AssignOp, BinaryOp, Block, Expr, ExprKind, File, FnDecl, Ident, Item};
@@ -157,19 +158,19 @@ impl Rewrite<'_> {
     }
 
     fn same_name(&self, a: &Expr, b: &Expr) -> bool {
-        match (&a.kind, &b.kind) {
-            (ExprKind::Name(a), ExprKind::Name(b)) => {
-                self.local(a).is_some() && self.local(a) == self.local(b)
-            }
-            _ => false,
-        }
+        self.local(a).is_some() && self.local(a) == self.local(b)
     }
 
-    /// The variable or parameter `id` names.
-    fn local(&self, id: &Ident) -> Option<DefId> {
+    /// The variable or parameter that `e` names.
+    fn local(&self, e: &Expr) -> Option<Var> {
+        let id = match &e.kind {
+            ExprKind::Name(id) => id,
+            ExprKind::SelfValue => return Some(Var::Myself),
+            _ => return None,
+        };
         let def = *self.known.resolution.uses.get(&id.span.start)?;
         let kind = self.known.resolution.defs[def].kind;
-        matches!(kind, DefKind::Local { .. } | DefKind::Param).then_some(def)
+        matches!(kind, DefKind::Local { .. } | DefKind::Param).then_some(Var::Named(def))
     }
 
     /// Whether `sum`, `l + x`, makes text, bytes or a list longer, and
@@ -192,10 +193,8 @@ impl Rewrite<'_> {
         let ExprKind::With { base, fields } = &value.kind else {
             return None;
         };
-        let ExprKind::Name(c) = &base.kind else {
-            return None;
-        };
-        self.local(c)?;
+        self.local(base)?;
+        let c = variable(base)?;
         match types.get(&base.type_key())? {
             Ty::Adt(d, _) if !self.known.invariants.contains(d) => {}
             _ => return None,
@@ -223,7 +222,7 @@ impl Rewrite<'_> {
         // Whether `e` reads `c` as a whole, or its field called one of `names`.
         let reads = |e: &Expr, names: &[&str]| {
             let mut read = Vec::new();
-            paths(e, &c.name, &mut read);
+            paths(e, c, &mut read);
             (read.iter()).any(|way| way.first().is_none_or(|f| names.contains(&f.as_str())))
         };
         let longer: Vec<&str> = (grown.iter())
@@ -300,14 +299,11 @@ impl Rewrite<'_> {
         let ExprKind::With { base, .. } = &e.kind else {
             return None;
         };
-        let ExprKind::Name(c) = &base.kind else {
-            return None;
-        };
         let parts = self.parts(e)?;
         if parts.grown_first {
             return None;
         }
-        self.through_new(e, base, c, parts)
+        self.through_new(e, base, parts)
     }
 
     /// `c + x`, what a function gives back, in the same way.
@@ -315,22 +311,21 @@ impl Rewrite<'_> {
         let ExprKind::Binary(BinaryOp::Add, l, x) = &e.kind else {
             return None;
         };
-        let ExprKind::Name(c) = &l.kind else {
-            return None;
-        };
+        self.local(l)?;
         self.grows(l, x, e).then_some(())?;
         let parts = Parts {
             rest: None,
             grown: vec![((**l).clone(), (**x).clone())],
             grown_first: false,
         };
-        self.through_new(e, l, c, parts)
+        self.through_new(e, l, parts)
     }
 
     /// The changes `parts` made to a new variable, which starts as `base`,
-    /// the variable `c`, and is what `e` gives.
-    fn through_new(&mut self, e: &Expr, base: &Expr, c: &Ident, parts: Parts) -> Option<Vec<Stmt>> {
-        let old = self.local(c)?;
+    /// a variable, and is what `e` gives.
+    fn through_new(&mut self, e: &Expr, base: &Expr, parts: Parts) -> Option<Vec<Stmt>> {
+        let old = self.local(base)?;
+        let c = variable(base)?.unwrap_or("self");
         // Places no name starts at, by which a name is known: in the word
         // `with`, or in the ` + ` of a sum.
         let after = base.span.end as usize;
@@ -346,7 +341,7 @@ impl Rewrite<'_> {
         };
         let id = |k: usize| Ident {
             // No name of the program's: it has a space.
-            name: format!("new {}", c.name),
+            name: format!("new {c}"),
             span: at(k),
         };
         let ty = self.known.expr_types.get(&base.type_key())?.clone();
@@ -385,7 +380,7 @@ impl Rewrite<'_> {
         for (mut place, mut x) in parts.grown {
             // `c + x`: its `c` is what the variable starts as.
             match place.kind {
-                ExprKind::Name(_) => place = named(2),
+                ExprKind::Name(_) | ExprKind::SelfValue => place = named(2),
                 _ => renamed.expr(&mut place),
             }
             renamed.expr(&mut x);
@@ -415,9 +410,16 @@ fn add((target, value): (Expr, Expr)) -> Stmt {
     }
 }
 
+/// A variable or a parameter, or `self`.
+#[derive(Clone, Copy, PartialEq)]
+enum Var {
+    Named(DefId),
+    Myself,
+}
+
 /// Makes each name of variable `old` one of `new`.
 struct Renamed<'a> {
-    old: DefId,
+    old: Var,
     new: (DefId, String),
     uses: &'a mut HashMap<u32, DefId>,
 }
@@ -425,12 +427,18 @@ struct Renamed<'a> {
 impl VisitMut for Renamed<'_> {
     fn expr(&mut self, e: &mut Expr) {
         walk_expr(self, e);
-        if let ExprKind::Name(id) = &mut e.kind
-            && let Some(def) = self.uses.get_mut(&id.span.start)
-            && *def == self.old
-        {
-            *def = self.new.0;
-            id.name.clone_from(&self.new.1);
+        let at = e.span.start;
+        let is_old = match (&e.kind, self.old) {
+            (ExprKind::Name(_), Var::Named(old)) => self.uses.get(&at) == Some(&old),
+            (ExprKind::SelfValue, Var::Myself) => true,
+            _ => false,
+        };
+        if is_old {
+            self.uses.insert(at, self.new.0);
+            e.kind = ExprKind::Name(Ident {
+                name: self.new.1.clone(),
+                span: e.span,
+            });
         }
     }
 }

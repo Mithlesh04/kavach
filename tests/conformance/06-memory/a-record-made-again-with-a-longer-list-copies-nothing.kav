@@ -1,6 +1,7 @@
-// Rule: a record made again with one of its collections longer grows it where it is, in a loop, a `fold`, an `update` and a function given the variable; a copy made before keeps its items.
+// Rule: a record made again with one of its collections longer grows it where it is, in a loop, a `fold`, an `update` and a function or method given the variable; a copy made before keeps its items.
 // Spec: 6.1, 6.2
 // expect output: 20000 20000 a
+// expect output: 20000 20000
 // expect output: 20000 20000
 // expect output: 20000 20000
 // expect output: 20000 20000
@@ -12,6 +13,10 @@ type Log {
     items: [Int]
     count: Int
     note: String
+
+    fn add(self, x: Int) -> Log {
+        self with { count: self.count + 1, items: self.items + [x] }
+    }
 }
 
 fn fresh() -> Log {
@@ -46,6 +51,11 @@ fn main() {
         c = logged(c, i)
     }
     print(`{c.items.len()} {c.count}`)
+    let m = fresh()
+    for i in 0..n {
+        m = m.add(i)
+    }
+    print(`{m.items.len()} {m.count}`)
     let xs: [Int] = []
     for i in 0..n {
         xs = add(xs, i)
