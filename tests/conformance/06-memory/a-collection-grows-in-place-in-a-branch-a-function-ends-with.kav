@@ -1,0 +1,126 @@
+// Rule: a record made again with a longer collection, or a list with more items, grows where it is in each branch a function ends with: an `if`, an `if let`, a `match`, a `return`, and the function given to `fold` and `update`; a copy made before keeps its items, and a panic in an `update` leaves the value as it was.
+// Spec: 6.1, 6.2
+// expect output: if 20000 10000
+// expect output: if let 13333
+// expect output: match 10000 20000
+// expect output: return 6667
+// expect output: list 10000
+// expect output: fold 10000
+// expect output: update 10000
+// expect output: update list 1
+// expect output: [1] [1, 2] [1, 2]
+// expect output: [9223372036854775807] [9223372036854775807]
+// expect output: 1 2
+
+type Kind = Text(s: String) | Number(n: Int) | Skip
+
+type Log {
+    items: [Int]
+    count: Int
+
+    fn add(self, x: Int) -> Log {
+        if x % 2 == 0 {
+            self with { count: self.count + 1, items: self.items + [x] }
+        } else if x % 3 == 0 {
+            self with { items: self.items + [x] }
+        } else {
+            self with { items: self.items + [x] }
+        }
+    }
+}
+
+fn fresh() -> Log {
+    Log(items: [], count: 0)
+}
+
+fn held(log: Log, x: Int?) -> Log {
+    if let n = x {
+        log with { items: log.items + [n] }
+    } else {
+        log
+    }
+}
+
+fn matched(log: Log, k: Kind) -> Log {
+    match k {
+        Kind.Text(s) => log with { count: log.count + s.len() }
+        Kind.Number(n) => log with { items: log.items + [n] }
+        Kind.Skip => log
+    }
+}
+
+fn early(log: Log, x: Int) -> Log {
+    if x % 3 == 0 {
+        return log with { items: log.items + [x] }
+    }
+    log
+}
+
+fn evens(xs: [Int], x: Int) -> [Int] {
+    if x % 2 == 0 { xs + [x] } else { xs }
+}
+
+fn main() {
+    // Quick only when no round copies the whole list.
+    const n = 20_000
+    let a = fresh()
+    for i in 0..n {
+        a = a.add(i)
+    }
+    print(`if {a.items.len()} {a.count}`)
+    a = fresh()
+    for i in 0..n {
+        a = held(a, if i % 3 == 0 { none } else { i })
+    }
+    print(`if let {a.items.len()}`)
+    a = fresh()
+    for i in 0..n {
+        a = matched(a, if i % 2 == 0 { Kind.Number(n: i) } else { Kind.Text(s: "ab") })
+    }
+    print(`match {a.items.len()} {a.count}`)
+    a = fresh()
+    for i in 0..n {
+        a = early(a, i)
+    }
+    print(`return {a.items.len()}`)
+    let xs: [Int] = []
+    for i in 0..n {
+        xs = evens(xs, i)
+    }
+    print(`list {xs.len()}`)
+    const b = (0..n).fold(fresh(), (log, i) => if i % 2 == 0 { log with { items: log.items + [i] } } else { log })
+    print(`fold {b.items.len()}`)
+    const s = Shared(fresh())
+    for i in 0..n {
+        s.update(log => if i % 2 == 0 { log with { items: log.items + [i] } } else { log })
+    }
+    print(`update {s.get().items.len()}`)
+    // A branch may give another value.
+    const few = Shared([0])
+    for i in 0..n {
+        few.update(all => if all.len() > 2 { [] } else { all + [i] })
+    }
+    print(`update list {few.get().len()}`)
+    // Copies made before keep their items.
+    const one = [1]
+    const two = evens(one, 2)
+    const same = evens(two, 3)
+    print(one, two, same)
+    const big = 9_223_372_036_854_775_807
+    const t = Shared([big])
+    const before = t.get()
+    const task = spawn {
+        t.update(all => if all.len() == 1 { all + [all[0] + 1] } else { all })
+        0
+    }
+    const _ = task.wait() catch 1
+    print(before, t.get())
+    const pair = Shared(Log(items: [1], count: big))
+    const other = spawn {
+        pair.update(log => if log.count > 0 { log with { items: log.items + [2], count: log.count + 1 } } else { log })
+        0
+    }
+    const _ = other.wait() catch 1
+    pair.update(log => if log.count > 0 { log with { items: log.items + [3] } } else { log })
+    print(pair.get().items[0], pair.get().items.len())
+}

@@ -291,7 +291,7 @@ impl<'a> Lowerer<'a> {
     }
 
     /// Whether `f`, given to `update`, ends with one change to the value,
-    /// and is worked out here, not called.
+    /// in a branch too, and is worked out here, not called.
     fn changes_last(&mut self, f: &'a ast::Expr) -> bool {
         let ExprKind::Lambda { params, body } = &f.kind else {
             return false;
@@ -308,11 +308,19 @@ impl<'a> Lowerer<'a> {
         if !self.passes.on("lambdas") || called::must_call(body) {
             return false;
         }
-        let last = kavach_checker::last_change(body, &given, &self.c.expr_types, &own);
-        let Some(last) = last else { return false };
-        if !last.tried.is_empty() {
-            let at = (last.at.start, last.at.end);
-            self.tried.insert(at, last.tried);
+        let types = &self.c.expr_types;
+        let last = match kavach_checker::last_change(body, &given, types, &own) {
+            Some(last) => vec![last],
+            None => match kavach_checker::last_changes(body, &given, types, &own) {
+                Some(each) => each,
+                None => return false,
+            },
+        };
+        for last in last {
+            if !last.tried.is_empty() {
+                let at = (last.at.start, last.at.end);
+                self.tried.insert(at, last.tried);
+            }
         }
         true
     }

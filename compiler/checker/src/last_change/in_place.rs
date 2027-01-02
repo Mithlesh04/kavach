@@ -15,6 +15,7 @@
 //! messages, and the tools that read a program, show it as written. What is
 //! moved keeps its span, by which the other tables know it.
 
+use super::ends::{each_end, each_end_in};
 use super::reads::{paths, variable};
 use super::{plain, works_out_a_number};
 use crate::ty::{Prim, Ty};
@@ -98,7 +99,9 @@ impl VisitMut for Rewrite<'_> {
     fn fn_decl(&mut self, f: &mut FnDecl) {
         walk_fn(self, f);
         if let Some(b) = &mut f.body {
-            self.ends(b);
+            each_end(b, &mut |e| {
+                (self.given_back(e)).or_else(|| self.sum_given_back(e))
+            });
         }
     }
 
@@ -107,29 +110,18 @@ impl VisitMut for Rewrite<'_> {
         let ExprKind::Lambda { body, .. } = &mut e.kind else {
             return;
         };
-        if let ExprKind::Block(b) = &mut body.kind {
-            self.ends(b);
-        } else if let Some(stmts) = self.given_back(body) {
+        if let Some(stmts) = self.given_back(body) {
             let span = body.span;
             body.kind = ExprKind::Block(Block { stmts, span });
+        } else {
+            each_end_in(body, &mut |e| {
+                (self.given_back(e)).or_else(|| self.sum_given_back(e))
+            });
         }
     }
 }
 
 impl Rewrite<'_> {
-    /// `b`, a function's body, when it ends with `c with { … }`.
-    fn ends(&mut self, b: &mut Block) {
-        if let Some(Stmt {
-            kind: StmtKind::Expr(e),
-            ..
-        }) = b.stmts.last()
-            && let Some(stmts) = (self.given_back(e)).or_else(|| self.sum_given_back(e))
-        {
-            b.stmts.pop();
-            b.stmts.extend(stmts);
-        }
-    }
-
     /// The `x` of `c.items = c.items + x`.
     fn added_to_field(&self, target: &Expr, value: &Expr) -> Option<Expr> {
         let ExprKind::Binary(BinaryOp::Add, l, x) = &value.kind else {
