@@ -26,7 +26,7 @@ extend<T> [T] {
         }
         const xs = self.map(f)
         if whole(xs[0]) and floating<M>() {
-            return M(ratio(whole_sum(xs), xs.len()))
+            return M(whole_mean(xs))
         }
         if floating<N>() {
             return M(exact.sum(xs, xs.len()))
@@ -100,11 +100,20 @@ fn whole<N: Number>(x: N) -> Bool
     example not whole(7.0)
     example not whole(Decimal(7))
 {
-    // A float has a point or an exponent, or is `NaN` or `inf` (spec 1.11).
+    // Most floats have a fraction, or are `NaN`.
+    const near = Float(x)
+    if near != math.floor(near) {
+        return false
+    }
+    // A whole number drops the tenth; a `Decimal` keeps it, and so does a
+    // float near enough to 0.
+    if near.abs() < 65_536.0 {
+        return N(if near < 0.0 { near - 0.1 } else { near + 0.1 }) == x
+    }
+    // A float has a point or an exponent, or is `inf` (spec 1.11).
     if not `{x}`.chars().all(c => c == '-' or c.is_digit()) {
         return false
     }
-    // A whole number drops the tenth, and a `Decimal` keeps it.
     const tenth: Decimal = if x < 0 { -0.1 } else { 0.1 }
     N(Decimal(x) + tenth) == x
 }
@@ -139,21 +148,27 @@ fn ratio(total: BigInt, count: Int) -> Float
     exact.sum(parts, count)
 }
 
-/// The sum of whole numbers `xs`, with no overflow.
-fn whole_sum<N: Number>(xs: [N]) -> BigInt
+/// The mean of whole numbers `xs`, rounded once, with no overflow.
+fn whole_mean<N: Number>(xs: [N]) -> Float
     require not xs.is_empty()
-    example whole_sum([9_223_372_036_854_775_807, 1]) == BigInt(9_223_372_036_854_775_807) + BigInt(1)
+    example whole_mean([9_223_372_036_854_775_807, 9_223_372_036_854_775_807]) == 9_223_372_036_854_775_808.0
+    example whole_mean([1, 2, 4]) == 7.0 / 3.0
 {
     // None so far from 0 that an `Int` couldn't hold the sum: added as `Int`s.
-    const far = BigInt(1 << 62) / BigInt(xs.len())
-    if BigInt(xs.max() ?? xs[0]) < far and BigInt(xs.min() ?? xs[0]) > -far {
-        return BigInt(xs.sum(x => Int(x)))
+    const far = 4e18 / Float(xs.len())
+    if Float(xs.max() ?? xs[0]) < far and Float(xs.min() ?? xs[0]) > -far {
+        const total = xs.sum(x => Int(x))
+        // Up to 2^53 a `Float` is the sum itself: one rounding, the division's.
+        if total.abs() <= 1 << 53 {
+            return Float(total) / Float(xs.len())
+        }
+        return ratio(BigInt(total), xs.len())
     }
     let s = BigInt(0)
     for x in xs {
         s += BigInt(x)
     }
-    s
+    ratio(s, xs.len())
 }
 
 /// The mean of `xs` as a `Float`, for `var` and `describe`.
@@ -161,7 +176,7 @@ fn float_mean<N: Number>(xs: [N]) -> Float
     require not xs.is_empty()
 {
     if whole(xs[0]) {
-        return ratio(whole_sum(xs), xs.len())
+        return whole_mean(xs)
     }
     if floating<N>() {
         return exact.sum(xs.map(x => Float(x)), xs.len())
