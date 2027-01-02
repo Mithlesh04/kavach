@@ -112,7 +112,7 @@ impl FnEmit<'_> {
                 return;
             }
             // The other operands first: they may read the local.
-            let mut slots: Vec<String> = args[1..].iter().map(|a| self.slot_of(a)).collect();
+            let mut slots = self.operands(&args[1..]);
             slots.resize(2, "0".into());
             let current = self.take_local(l);
             let changed = match op {

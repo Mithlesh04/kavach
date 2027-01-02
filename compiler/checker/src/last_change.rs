@@ -9,7 +9,10 @@
 //! what is added (spec 6.2). The change may be to a field of a record:
 //! `m.names[k] = v`. Both engines read this one answer.
 
+mod calls;
+mod ends;
 mod in_place;
+mod names;
 mod reads;
 
 use crate::catalog::changes_in_place;
@@ -19,6 +22,7 @@ use kavach_ast::{Stmt, StmtKind, StrPart};
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
 
+pub use ends::{ends, lambda_ends};
 pub use in_place::{Known, grow_in_place};
 use reads::{paths, reads};
 
@@ -98,6 +102,34 @@ pub fn last_change<'a>(
         ExprKind::Block(Block { stmts, .. }) => last_change_of(stmts, given, types, own),
         _ => None,
     }
+}
+
+/// The changes that lambda `body` ends with in the branches of an `if` or
+/// a `match`, when at least one does and the others give something that
+/// calls nothing: so the value is whole whenever a panic may come.
+pub fn last_changes<'a>(
+    body: &'a Expr,
+    given: &dyn Fn(&Ident) -> bool,
+    types: &HashMap<(u32, u32), Ty>,
+    own: &OwnCode,
+) -> Option<Vec<LastChange<'a>>> {
+    let mut found = Vec::new();
+    for end in lambda_ends(body) {
+        let change = match end {
+            [
+                Stmt {
+                    kind: StmtKind::Expr(e),
+                    ..
+                },
+            ] => match last_change(e, given, types, own) {
+                None if plain(e, types) => continue,
+                change => change,
+            },
+            _ => last_change_of(end, given, types, own),
+        };
+        found.push(change?);
+    }
+    (!found.is_empty()).then_some(found)
 }
 
 /// The changes that a function with body `stmts` ends with, as

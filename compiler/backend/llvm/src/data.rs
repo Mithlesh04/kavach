@@ -207,7 +207,7 @@ impl FnEmit<'_> {
                 Some(self.val(format!("icmp ne i8 {yes}, 0")))
             }
             ExprKind::Record { variant, fields } if self.variants(e.ty) => {
-                let slots: Vec<String> = fields.iter().map(|f| self.slot_of(f)).collect();
+                let slots = self.operands(fields);
                 Some(self.new_record(e.ty, *variant, &slots))
             }
             ExprKind::GetField(x, i) if self.is_union(x.ty) => {
@@ -288,7 +288,7 @@ impl FnEmit<'_> {
                 (Some(self.unpack(&slot, call.ty)), err)
             }
             ExprKind::Rt(op, args) if op.can_fail() => {
-                let mut slots: Vec<String> = args.iter().map(|a| self.slot_of(a)).collect();
+                let mut slots = self.operands(args);
                 slots.resize(3, "0".into());
                 let slot = self.rt_op(*op, &slots[0], &slots[1], &slots[2], call.ty, call.line);
                 let err = self.call_rt("kv_take_error", "i64", &[], false);

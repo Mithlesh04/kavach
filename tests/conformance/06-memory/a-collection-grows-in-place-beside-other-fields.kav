@@ -1,0 +1,113 @@
+// Rule: a collection grows where it is when a `with` sets other fields too and what is added calls something or reads them, as `log with { rows: log.rows + [Row(id: log.next)], next: log.next + 1 }` does; the fields are worked out in the order they are written, from the record as it was.
+// Spec: 6.1, 6.2
+// expect output: method 20000 20000 19999
+// expect output: loop 20000 20000
+// expect output: update 20000 20000
+// expect output: function 20000 20000
+// expect output: two [0, 1, 2] [1, 1, 2]
+// expect output: rows, count, [1, 7] 1
+// expect output: count, rows, [1, 7, 7] 2
+// expect output: [1, 2] 2
+// expect output: [1, 2, 3] 3
+// expect output: [1, 2] 5
+// expect output: [5, 6] 1
+// expect output: [5, 6] 1
+
+type Row {
+    id: Int
+    name: String
+}
+
+type Log {
+    rows: [Row] = []
+    next: Int = 0
+
+    fn add(self, name: String) -> Log {
+        self with { rows: self.rows + [Row(id: self.next, name: name)], next: self.next + 1 }
+    }
+}
+
+fn row(n: Int) -> Row { Row(id: n, name: `r{n}`) }
+
+fn logged(log: Log) -> Log {
+    log with { next: log.next + 1, rows: log.rows + [row(log.rows.len())] }
+}
+
+type Two {
+    a: [Int] = [0]
+    b: [Int] = [1]
+}
+
+fn both(t: Two) -> Two { t with { a: t.a + [t.b.len()], b: t.b + [t.a.len()] } }
+
+type Count {
+    rows: [Int]
+    n: Int
+
+    fn bump(inout self) -> Int {
+        self.rows.push(100)
+        self.rows.len()
+    }
+}
+
+fn say(word: String, n: Int) -> Int {
+    print(`{word}, `, end: "")
+    n
+}
+
+fn grow(inout c: Count) -> Int {
+    c.rows.push(200)
+    c.rows.len()
+}
+
+fn main() {
+    const n = 20000
+    let a = Log()
+    for i in 0..n { a = a.add(`r{i}`) }
+    print(`method {a.rows.len()} {a.next} {a.rows[n - 1].id}`)
+
+    a = Log()
+    for _ in 0..n { a = a with { rows: a.rows + [row(a.next)], next: a.next + 1 } }
+    print(`loop {a.rows.len()} {a.next}`)
+
+    const s = Shared(Log())
+    for i in 0..n { s.update(log => log with { rows: log.rows + [row(i)], next: log.next + 1 }) }
+    print(`update {s.get().rows.len()} {s.get().next}`)
+
+    let b = Log()
+    for _ in 0..n { b = logged(b) }
+    print(`function {b.rows.len()} {b.next}`)
+
+    // Each field reads the record as it was.
+    const t = both(both(Two()))
+    print(`two {t.a} {t.b}`)
+
+    // What each field prints comes in the order written.
+    let c = Count(rows: [1], n: 0)
+    c = c with { rows: c.rows + [say("rows", 7)], n: say("count", 1) }
+    print(`{c.rows} {c.n}`)
+    c = c with { n: say("count", 2), rows: c.rows + [say("rows", 7)] }
+    print(`{c.rows} {c.n}`)
+
+    // A field that changes the variable itself.
+    c = Count(rows: [1], n: 0)
+    c = c with { rows: c.rows + [2], n: c.bump() }
+    print(`{c.rows} {c.n}`)
+    c = c with { rows: c.rows + [3], n: grow(c) }
+    print(`{c.rows} {c.n}`)
+    c = Count(rows: [1], n: 4)
+
+    c = c with { rows: c.rows + [c.rows.len() + 1], n: c.n + 1 }
+    print(`{c.rows} {c.n}`)
+
+    // A panic in a field leaves the value as it was.
+    const shared = Shared(Count(rows: [5, 6], n: 1))
+    for big in [0, 1] {
+        const task = spawn {
+            shared.update(c => c with { rows: c.rows + [10 / big], n: c.n + 9_223_372_036_854_775_807 * big })
+            0
+        }
+        const _ = task.wait() catch 1
+        print(`{shared.get().rows} {shared.get().n}`)
+    }
+}

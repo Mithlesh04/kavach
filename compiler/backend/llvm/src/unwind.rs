@@ -187,7 +187,7 @@ impl FnEmit<'_> {
 
     /// A runtime operation's operands, as slots (owned), each heap value
     /// on its way until the operation takes them all.
-    pub(crate) fn operands(&mut self, args: &[Expr]) -> Vec<String> {
+    pub(crate) fn operands<'e>(&mut self, args: impl IntoIterator<Item = &'e Expr>) -> Vec<String> {
         let from = self.in_flight.len();
         let mut slots = Vec::new();
         for a in args {
@@ -199,6 +199,22 @@ impl FnEmit<'_> {
         }
         self.in_flight.truncate(from);
         slots
+    }
+
+    /// The slot of `e`, worked out while `v` (owned) is on its way.
+    pub(crate) fn slot_holding(&mut self, v: &str, e: &Expr) -> String {
+        self.holding(v, |g| g.slot_of(e))
+    }
+
+    /// What `work` gives, `v` (an owned heap value) being on its way.
+    pub(crate) fn holding<T>(&mut self, v: &str, work: impl FnOnce(&mut Self) -> T) -> T {
+        let from = self.in_flight.len();
+        if self.unwinds() {
+            self.in_flight.push(v.to_string());
+        }
+        let made = work(self);
+        self.in_flight.truncate(from);
+        made
     }
 
     /// A call's arguments, typed, into `list`. A last read of a heap local

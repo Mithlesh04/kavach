@@ -9,7 +9,7 @@
 //! pointer with a placeholder value.
 
 use crate::codegen::FnGen;
-use cranelift_codegen::ir::{Value, types};
+use cranelift_codegen::ir::types;
 use kavach_kir::{Expr, ExprKind, Local, RtOp};
 
 impl FnGen<'_, '_> {
@@ -139,7 +139,7 @@ impl FnGen<'_, '_> {
             }
             ExprKind::Rt(op, args) if op.changes_receiver() && is_local(&args[0], local) => {
                 // The other operands first: they may read the local.
-                let mut slots: Vec<Value> = args[1..].iter().map(|x| self.slot_of(x)).collect();
+                let mut slots = self.operands(&args[1..]);
                 while slots.len() < 2 {
                     slots.push(self.int(types::I64, 0));
                 }

@@ -94,9 +94,17 @@ impl<'a> Interp<'a> {
         if let Some(&known) = self.tables.lending.borrow().get(&key) {
             return known;
         }
-        let known = self.note_change(params, false, |given, own| {
-            kavach_checker::last_change(body, given, &self.c.expr_types, own)
+        let types = &self.c.expr_types;
+        let mut known = self.note_change(params, false, |given, own| {
+            kavach_checker::last_change(body, given, types, own)
         });
+        if !known {
+            for end in kavach_checker::lambda_ends(body) {
+                known |= self.note_change(params, false, |given, own| {
+                    kavach_checker::last_change_of(end, given, types, own)
+                });
+            }
+        }
         self.tables.lending.borrow_mut().insert(key, known);
         known
     }
@@ -116,9 +124,11 @@ impl<'a> Interp<'a> {
             .params
             .first()
             .is_some_and(|p| p.name.name == "self" && !p.is_inout);
-        self.note_change(&params, method, |given, own| {
-            kavach_checker::last_change_of(&b.stmts, given, &self.c.expr_types, own)
-        });
+        for end in kavach_checker::ends(&b.stmts) {
+            self.note_change(&params, method, |given, own| {
+                kavach_checker::last_change_of(end, given, &self.c.expr_types, own)
+            });
+        }
     }
 
     /// Keeps the change `find` finds to one of `params`, for `lent_code`.

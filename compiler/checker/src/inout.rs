@@ -11,8 +11,32 @@ use crate::ty::Ty;
 use kavach_ast::Code;
 use kavach_ast::*;
 use kavach_resolver::{DefId, DefKind};
+use std::collections::HashSet;
+
+/// The places calls may change, each by its span.
+#[derive(Clone, Debug, Default)]
+pub struct InoutPlaces {
+    /// The values `inout self` methods are called on: places the changed
+    /// value goes back to (spec 2.5).
+    pub receivers: HashSet<(u32, u32)>,
+    /// Every `inout` argument, and the receivers.
+    pub args: HashSet<(u32, u32)>,
+    /// Those of calls written `try f(xs)`: when the call fails, `try`
+    /// leaves the function, so nothing reads their old values, and none
+    /// are kept (spec 3.9).
+    pub unread_on_failure: HashSet<(u32, u32)>,
+}
 
 impl Checker<'_> {
+    /// Takes what the check found of them, once it is done.
+    pub(crate) fn inout_places(&mut self) -> InoutPlaces {
+        InoutPlaces {
+            receivers: std::mem::take(&mut self.inout_receivers),
+            args: std::mem::take(&mut self.spawns.inout_args),
+            unread_on_failure: std::mem::take(&mut self.spawns.unread_on_failure),
+        }
+    }
+
     /// Checks the `inout` arguments of a call with signature `sig`.
     pub(crate) fn check_inout_args(&mut self, sig: &FnSig, args: &[Arg]) {
         if !sig.params.iter().any(|p| p.inout) {

@@ -7,8 +7,8 @@
 //! operators, calls), each by where it is in the source.
 
 use crate::{
-    AgentSetup, AiModel, ChainStep, EmbedUse, FrozenCall, LiteralUse, MadeFacts, Prim, Settled, Ty,
-    UnionFacts,
+    AgentSetup, AiModel, ChainStep, EmbedUse, FrozenCall, InoutPlaces, LiteralUse, MadeFacts, Prim,
+    Settled, Ty, UnionFacts,
 };
 use kavach_ast::{Expr, Span};
 use kavach_resolver::{DefId, Diagnostic};
@@ -110,13 +110,8 @@ pub struct Checked {
     /// `Order.new()`), by where the call's method name starts: as the
     /// resolver's uses, for an editor. Built-in methods aren't here.
     pub method_calls: HashMap<u32, DefId>,
-    /// The values `inout self` methods are called on, by span: places
-    /// the changed value goes back to (spec 2.5).
-    pub inout_receivers: HashSet<(u32, u32)>,
-    /// The `inout` arguments and receivers, by span, of calls written
-    /// `try f(xs)`: when the call fails, `try` leaves the function, so
-    /// nothing reads their old values, and none are kept (spec 3.9).
-    pub unread_on_failure: HashSet<(u32, u32)>,
+    /// What calls may change, and where (`inout.rs`).
+    pub inout: InoutPlaces,
     /// `Tensor<U>(t)` calls, and the numbers given where a tensor is asked
     /// for, with the tensor type each becomes (spec 14.33).
     pub tensor_casts: HashSet<(u32, u32)>,
