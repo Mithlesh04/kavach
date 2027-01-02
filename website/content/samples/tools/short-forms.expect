@@ -1,0 +1,18 @@
+$ kavach f ^total
+orders:7-13 fn total_paid
+$ kavach u orders.total_paid
+main:1: use orders.{Order, total_paid, count_paid}
+main:5 in main: print(`paid: {total_paid(list)} in {count_paid(list)} orders`)
+$ kavach r total_paid/body
+orders:11-13#8878
+{
+    orders.filter(o => o.paid).sum(o => o.amount)
+}
+$ kavach n src --kinds
+main: 1 fn, 1 module used
+orders: 2 fns, 1 type, 3 fields, 1 require, 1 ensure, 3 pub
+total: 3 fns, 1 type, 3 fields, 1 require, 1 ensure, 1 module used, 3 pub
+$ kavach x
+paid: 9.50 in 1 orders
+$ kavach p --find paid
+1: paid: 9.50 in 1 orders

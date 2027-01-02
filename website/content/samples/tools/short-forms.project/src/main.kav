@@ -1,0 +1,6 @@
+use orders.{Order, total_paid, count_paid}
+
+fn main() {
+    const list = [Order(id: 1, amount: 9.50, paid: true), Order(id: 2, amount: 4.00, paid: false)]
+    print(`paid: {total_paid(list)} in {count_paid(list)} orders`)
+}

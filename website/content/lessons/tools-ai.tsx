@@ -6,8 +6,8 @@ import { Terminal } from "@/components/terminal";
 import type { LessonDoc } from "@/lib/chapter";
 import { loadProject } from "@/lib/samples";
 import { fileFigure } from "@/lib/spec-tables";
-import { Files, Note, P } from "./parts";
-import { Cell } from "./spec-table";
+import { Files, H2, Note, P } from "./parts";
+import { Cell, Table } from "./spec-table";
 
 // ---------- Tools for AI ----------
 
@@ -15,6 +15,43 @@ const outline = loadProject("tools/ai-outline", ["src/main.kav"]);
 const query = loadProject("tools/ai-query", ["src/main.kav"]);
 const context = loadProject("tools/ai-context", ["src/main.kav"]);
 const small = loadProject("tools/context-small", ["src/main.kav"]);
+const forms = loadProject("tools/short-forms", []);
+
+// The short forms, as the CLI itself lists them, so the table can't fall
+// behind: code_tools.rs for the code commands, short.rs for those that
+// also mean --short.
+const CODE_TOOLS = "tools/cli/src/code_tools.rs";
+const SHORT_RS = "tools/cli/src/short.rs";
+function pairs(file: string, list: string): [string, string][] {
+  const body = fileFigure(file, new RegExp(`const ${list}: &\\[\\(&str, &str\\)\\] = &\\[([\\s\\S]*?)\\];`));
+  return [...body.matchAll(/\("([^"]+)", "([^"]+)"\)/g)].map((m) => [m[1], m[2]]);
+}
+const shortUse: Record<string, [string, string]> = {
+  f: [": the declarations whose name matches", "kv f ^total"],
+  u: [": where a function is used", "kv u orders.total_paid"],
+  o: ["", "kv o src/orders.kav"],
+  r: ["", "kv r orders.total_paid/body"],
+  n: ["", "kv n src --kinds"],
+  q: ["", "kv q type Order"],
+  e: ["", "kv e replace count_paid < new.txt"],
+  mv: ["", "kv mv orders.count_paid shop.stats"],
+  rm: ["", "kv rm shop.stats"],
+  p: [": the whole output of the last short answer", "kv p --find paid"],
+  x: ["", "kv x"],
+  t: ["", "kv t orders.total_paid"],
+  c: ["", "kv c"],
+  v: ["", "kv v \"orders.total_paid([])\""],
+};
+const shortForms = [
+  ...pairs(CODE_TOOLS, "SHORT").map(([s, l]) => [s, l, ""]),
+  ...pairs(SHORT_RS, "COMMANDS").map(([s, l]) => [s, l, " --short"]),
+]
+  .filter(([s, l]) => s !== l)
+  .map(([s, l, short]) => {
+    const use = shortUse[s];
+    if (!use) throw new Error(`${s} (${l}) is a short form the docs don't explain: add it to shortUse`);
+    return [`\`kv ${s}\``, `\`kavach ${l}${short}\`${use[0]}`, `\`${use[1]}\``];
+  });
 
 export const aiToolsDoc: LessonDoc = {
   lead: "AI assistants pay for every token they read. Kavach hands them the part of the code they need, instead of whole files.",
@@ -61,6 +98,28 @@ export const aiToolsDoc: LessonDoc = {
       </P>
       <P>The program they answer about:</P>
       <CodeBlock code={outline.files[0].code} file="src/main.kav" />
+      <H2>Short forms</H2>
+      <P>
+        <C>kv</C> is a short name for <C>kavach</C>, installed beside it. The commands an assistant calls most
+        have short forms too, so <C>kv r orders.total_paid</C> is <C>kavach read orders.total_paid</C>. Those for
+        running, testing, checking and working out an expression also give{" "}
+        <Link href="/docs/tools/tools-for-ai/short-answers/">short answers</Link>:
+      </P>
+      <Table header={["Short form", "Is", "Example"]} rows={shortForms} />
+      <P>
+        On the program of <Link href="/docs/tools/tools-for-ai/places/">Places</Link>, where a short form works
+        after <C>kavach</C> as after <C>kv</C>:
+      </P>
+      <Terminal session={forms.output ?? ""} />
+      <P>
+        Every other command, such as <C>rename</C>, <C>context</C>, <C>fix</C> and <C>fmt</C>, is written in
+        full, after <C>kv</C> as after <C>kavach</C>. <Link href="/docs/tools/tools-for-ai/several-commands/">kavach do</Link>{" "}
+        and <Link href="/docs/tools/tools-for-ai/mcp/">kavach mcp</Link> take the short forms too.
+      </P>
+      <div className="flex flex-wrap gap-2.5">
+        <SrcRef file={CODE_TOOLS} symbol="SHORT" line={11} label="the short forms, in the CLI" />
+        <SrcRef file={SHORT_RS} symbol="COMMANDS" line={19} label="those that mean --short" />
+      </div>
     </>
   ),
 };
