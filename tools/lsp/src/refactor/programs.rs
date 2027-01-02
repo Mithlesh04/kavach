@@ -9,6 +9,7 @@ use super::{NewText, Refused, place};
 use crate::at_once::each;
 use crate::diagnostics::with_method_calls;
 use kavach_driver::{Compiled, Layout, Options, Part, Severity, Source, plain_path};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 /// The files of one program of the workspace, not compiled yet.
@@ -18,6 +19,9 @@ pub(super) struct Found {
     pub options: Options,
     /// Its project's folder.
     pub root: Option<PathBuf>,
+    /// The files of the tests folder that are programs of their own, and
+    /// so no part of this one.
+    pub apart: Vec<String>,
 }
 
 impl Found {
@@ -27,6 +31,7 @@ impl Found {
             sources,
             options: Options::default(),
             root: None,
+            apart: Vec::new(),
         }
     }
 
@@ -35,6 +40,7 @@ impl Found {
         Program {
             sources: self.sources,
             options: self.options,
+            apart: self.apart,
             compiled,
         }
     }
@@ -45,6 +51,8 @@ impl Found {
 pub(super) struct Program {
     pub sources: Vec<Source>,
     pub options: Options,
+    /// As in [`Found`].
+    pub apart: Vec<String>,
     pub compiled: Compiled,
 }
 
@@ -145,6 +153,10 @@ pub(super) fn programs_of(
         };
         let is_test = |s: &Source| s.path.ends_with(".test.kav") || s.module.starts_with("tests/");
         sources.retain(|s| !is_test(s) || keep(s));
+        let is_program = |s: &Source| s.module.starts_with("tests/") && has_main(&s.text);
+        let (apart, sources): (Vec<Source>, Vec<Source>) =
+            sources.into_iter().partition(is_program);
+        let apart = apart.into_iter().map(|s| s.path).collect();
         if !wanted(&sources, &root) {
             skipped = true;
             continue;
@@ -154,6 +166,7 @@ pub(super) fn programs_of(
             sources,
             options,
             root: Some(root),
+            apart,
         });
     }
     if out.is_empty() && !skipped {
@@ -163,6 +176,30 @@ pub(super) fn programs_of(
         )));
     }
     Ok(out)
+}
+
+/// Whether the file with this text is a program. A story has no `main`
+/// (spec 11.8), so one of the tests folder that has is a sample: no part of
+/// the project's tests, its errors its own.
+pub(super) fn has_main(text: &str) -> bool {
+    text.lines().any(|l| l.starts_with("fn main("))
+}
+
+/// What to say of the samples in the tests folder that write `word`, which
+/// a change leaves as they are.
+pub(super) fn left_apart(programs: &[Program], word: &str) -> Option<String> {
+    let all: BTreeSet<&String> = programs.iter().flat_map(|p| &p.apart).collect();
+    let first = all.first()?;
+    let (files, them) = match all.len() {
+        1 => (format!("{first} is a program of its own"), "it"),
+        n => (
+            format!("{first} and {} more files are programs of their own", n - 1),
+            "them",
+        ),
+    };
+    Some(format!(
+        "{files} with the word `{word}`, and nothing changed in {them}"
+    ))
 }
 
 /// How many programs are compiled at once.

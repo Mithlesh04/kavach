@@ -308,6 +308,7 @@ impl Relocation {
                 sources,
                 options: p.options.clone(),
                 root: None,
+                apart: Vec::new(),
             }
         });
         for (p, after) in programs.iter().zip(compiled(after.collect())) {

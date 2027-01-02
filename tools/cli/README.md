@@ -78,6 +78,7 @@ How a command gets from its words to its answer, its exit codes, and how to add 
 | `tests/layout.rs` | Every command that looks for files, in the usual layout and in three others, with spaces in folders' names (spec 10.3) |
 | `tests/layout_rules.rs` | The `[layout]`s refused, what `source = "."` leaves out, and the layouts of dependencies, members and boards (spec 10.3) |
 | `tests/length_limits.rs` | How long a file may be: a lone file, the settings its message names, `include` and `exclude` (spec 12.1) |
+| `tests/samples.rs` | A program of its own in `tests/`: its errors don't stop `callers` and `rename`, which list it apart (spec 13.13) |
 | `tests/workspaces.rs` | A workspace: one lock and `kavach_modules/` at the root, members using each other by path, `check` and `build` per member; a git dependency's `dir`, refused when it leaves the repository (spec 10.14); a package inside a library's folder that uses it is looked at by `callers` and `rename` (13.5) |
 | `tests/packages.rs` | A git dependency: `kavach add`, the commit `kavach.lock` keeps until `kavach update`, and a package using `unsafe` refused until allowed (spec 10.12) |
 | `tests/packages_of_packages.rs` | A fetched package whose own dependencies come from git: the project's entry decides a version, and no `unsafe` code or local folder comes in unseen (spec 10.12) |

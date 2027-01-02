@@ -104,6 +104,6 @@ These rules hold for every command that writes:
 - Commands that save take turns. A file that changed while the change was checked is not overwritten: the command says to read it again.
 - `--dry-run` shows the change and saves nothing: for `rename`, `add-field` and `add-param`, each new line under its file, the first 50.
 
-**Code with errors, or outside its project,** is still answered by `read`, `count`, `outline` and `query find`, from its syntax alone; a last line says so. `query callers` and `move` need every name's meaning, so they show the errors instead. When the file or folder given to `callers` has code that is in no program of the workspace, such as a loose sample that uses one of its packages, the lines there with the same word are listed apart, as it may be another one.
+**Code with errors, or outside its project,** is still answered by `read`, `count`, `outline` and `query find`, from its syntax alone; a last line says so. `query callers` and `move` need every name's meaning, so they show the errors instead. When the file or folder given to `callers` has code that is in no program of the workspace, such as a loose sample that uses one of its packages, the lines there with the same word are listed apart, as it may be another one. A file of `tests/` with a `main` is such a sample too, as a story has none (11.8): its errors don't stop a command, `callers` lists its lines apart also when no folder is given, and `rename` leaves it as it is and says so.
 
 `kavach mcp` offers these commands through one tool (13.8).

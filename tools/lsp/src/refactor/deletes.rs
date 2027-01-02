@@ -91,6 +91,7 @@ pub fn delete_files(path: &str, save: bool) -> Result<Vec<String>, Refused> {
                 .collect(),
             options: p.options.clone(),
             root: None,
+            apart: Vec::new(),
         });
         for (p, after) in programs.iter().zip(compiled(after.collect())) {
             compared(&p.compiled, after.compiled, &[])?;

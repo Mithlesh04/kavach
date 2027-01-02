@@ -161,7 +161,7 @@ fn programs_of(file: Option<&str>, texts: &[NewText]) -> Result<Vec<Found>, Refu
 fn is_part(t: &NewText, sources: &[Source], root: &Path) -> bool {
     match &t.before {
         Some(_) => sources.iter().any(|s| is_of(s, t)),
-        None => module_in(root, &t.path).is_some(),
+        None => module_in(root, t).is_some(),
     }
 }
 
@@ -176,13 +176,14 @@ fn is_of(s: &Source, t: &NewText) -> bool {
     name(&s.path) == name(&t.path) && same_file(&s.path, &t.path)
 }
 
-/// The module a new file at `path` is in the project at `root`, if it is in
-/// its folders.
-fn module_in(root: &Path, path: &str) -> Option<String> {
-    let full = std::path::absolute(path).ok()?;
+/// The module the new file of `t` is in the project at `root`, if it is in
+/// its folders and no program of its own.
+fn module_in(root: &Path, t: &NewText) -> Option<String> {
+    let full = std::path::absolute(&t.path).ok()?;
     let root = std::path::absolute(root).ok()?;
     let layout = Layout::of(&root).ok()?;
-    (layout.holds(&full) || layout.holds_story(&full)).then(|| layout.module_of(&full))
+    let story = layout.holds_story(&full) && !super::programs::has_main(&t.text);
+    (layout.holds(&full) || story).then(|| layout.module_of(&full))
 }
 
 /// The files of `p` with their new texts, new files among them.
@@ -191,7 +192,7 @@ fn with_texts(p: &Found, texts: &[NewText]) -> Vec<Source> {
     for t in texts {
         if let Some(s) = sources.iter_mut().find(|s| is_of(s, t)) {
             s.text.clone_from(&t.text);
-        } else if let Some(module) = p.root.as_ref().and_then(|r| module_in(r, &t.path)) {
+        } else if let Some(module) = p.root.as_ref().and_then(|r| module_in(r, t)) {
             kavach_driver::add_source(
                 &mut sources,
                 Source {

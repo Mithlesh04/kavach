@@ -346,6 +346,7 @@ impl Plan {
                 sources: sources.collect(),
                 options: self.moves.options(&p.options),
                 root: None,
+                apart: Vec::new(),
             }
         });
         let after = compiled(after.collect());

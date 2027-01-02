@@ -195,6 +195,7 @@ pub fn rename(file: Option<&str>, name: &str, new: &str, write: bool) -> Result<
     }
     let c = &programs[home].compiled;
     let mut changed = save(&programs, edits, write)?;
+    changed.notes.extend(programs::left_apart(&programs, &old));
     if target.in_json && c.resolution.modules.iter().any(|m| m.name == "std.json") {
         changed.notes.push(format!(
             "JSON the program reads and writes now has the key `{new}`: write `as \"{old}\"` after its type to keep `{old}` (spec 2.12)"

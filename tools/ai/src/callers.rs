@@ -81,7 +81,17 @@ pub fn callers(given: Option<&str>, name: &str, all: bool) -> Result<String, Str
             hits.push(hit);
         }
     }
-    let by_word = in_no_program(given, word, &found.files)?;
+    let mut paths = Vec::new();
+    match given.map(Path::new) {
+        Some(given) if given.is_dir() => walk(given, &mut paths),
+        Some(given) => paths.push(given.to_path_buf()),
+        // Samples in a tests folder, each a program of its own.
+        None => {
+            let samples = known.iter().filter(|f| f.module.starts_with("tests/"));
+            paths.extend(samples.map(|f| PathBuf::from(&f.path)));
+        }
+    }
+    let by_word = in_no_program(paths, word, &found.files)?;
     let there = given.map_or("", |_| "there ");
     let mut out = match hits.is_empty() && !by_word.is_empty() {
         true => String::new(),
@@ -105,22 +115,14 @@ fn project_folder(given: &str) -> Option<PathBuf> {
     full.parent().map(Path::to_path_buf)
 }
 
-/// The lines with the name `word` in the files at `given` that are in none
-/// of the programs, whose files are `known`: the compiler can't say what
+/// The lines with the name `word` in those of `paths` that are in none of
+/// the programs, whose files are `known`: the compiler can't say what
 /// the name means there.
 fn in_no_program(
-    given: Option<&str>,
+    paths: Vec<PathBuf>,
     word: &str,
     known: &BTreeSet<String>,
 ) -> Result<Vec<String>, String> {
-    let Some(given) = given.map(Path::new) else {
-        return Ok(Vec::new());
-    };
-    let mut paths = Vec::new();
-    match given.is_dir() {
-        true => walk(given, &mut paths),
-        false => paths.push(given.to_path_buf()),
-    }
     let mut hits = Vec::new();
     for path in paths {
         let fetched = path.iter().any(|part| part == "kavach_modules");
