@@ -77,7 +77,7 @@ pub fn write(file: Option<&str>, texts: &[NewText], save: bool) -> Result<usize,
     Ok(left)
 }
 
-/// The folder changes stay in: that of the project, with its workspace, or
+/// The folder changes stay in: that of the project and the packages it goes with, or
 /// in no project the file's own, or the current one.
 pub fn top_folder(file: Option<&str>) -> Result<PathBuf, Refused> {
     let asked = |e: std::io::Error| Refused::Asked(e.to_string());
@@ -91,7 +91,7 @@ pub fn top_folder(file: Option<&str>) -> Result<PathBuf, Refused> {
     };
     let root = from.ancestors().find(|d| d.join("kavach.toml").is_file());
     match root {
-        Some(root) => std::fs::canonicalize(kavach_driver::workspace::home(root)).map_err(asked),
+        Some(root) => std::fs::canonicalize(kavach_driver::nearby::top(root)).map_err(asked),
         None => Ok(from),
     }
 }

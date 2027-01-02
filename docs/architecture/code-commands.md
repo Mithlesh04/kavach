@@ -40,7 +40,7 @@ Everything starts with a **place**: `orders.total`, `orders:12-18#c86b`, `total/
  Place { file, text, from, to, … } ── bytes `from..to` of the file's text
 ```
 
-- **Files.** `files` finds the project, its workspace and all their members. In no project it takes the current folder's `.kav` files. When two packages have the same name, the package you are in wins.
+- **Files.** `files` finds the project, its workspace, all their members, and the packages of the folder a `path` dependency joins to them (`nearby.rs` of the driver). In no project it takes the current folder's `.kav` files. When two packages have the same name, the package you are in wins.
 - **Names.** A name may be as short as it is clear. When it could be several, the command lists them and stops. It never picks one.
 - **A clause that isn't there** is an empty place where the first would go. This is how `edit before total/require` can add the first one. Reading it says that there is none.
 - **Secrets.** Of a `.env` file only the names are shown (`Place::to_show`).

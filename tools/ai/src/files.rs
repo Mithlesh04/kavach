@@ -43,8 +43,8 @@ impl SourceFile {
     }
 }
 
-/// The files of the project of `file`, or of the current folder, and of its
-/// workspace's members; in no project `file` alone, or the current folder's.
+/// The files of the project of `file`, or of the current folder, and of
+/// the packages it goes with (spec 13.5); in no project `file` alone, or the current folder's.
 /// A library's root has its package's name, as in `use shapes`.
 /// `file` may be a folder too: in no project, every file in it.
 pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
@@ -70,12 +70,7 @@ pub fn files(file: Option<&str>) -> Result<Vec<SourceFile>, String> {
         names.sort();
         return Ok(names.iter().map(|n| SourceFile::alone(n)).collect());
     };
-    let home = kavach_driver::workspace::home(root);
-    let mut roots = vec![home.clone()];
-    roots.extend(kavach_driver::workspace::members(&home)?);
-    if !roots.iter().any(|r| r == root) {
-        roots.push(root.to_path_buf());
-    }
+    let roots = kavach_driver::nearby::together(root)?;
     let mut out: Vec<SourceFile> = Vec::new();
     let mine = here.ancestors().find(|d| d.join("kavach.toml").is_file());
     let of_root = |root: &PathBuf| -> Result<Vec<SourceFile>, String> {

@@ -344,3 +344,60 @@ fn fmt_at_the_root_formats_the_members() {
     assert_eq!(tidy, "fn main() {\n    print(1)\n}\n");
     fs::remove_dir_all(&dir).unwrap();
 }
+
+/// A package inside a library's folder that uses it by `path`, with no
+/// `[workspace]` (spec 13.5): its uses are found and changed, from either
+/// folder.
+#[test]
+fn a_package_inside_that_uses_the_library_is_looked_at_too() {
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-inner-package-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let package = |name: &str, more: &str| {
+        format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\nedition = \"2026\"\n{more}")
+    };
+    write(&dir.join("kavach.toml"), &package("shapes", ""));
+    write(
+        &dir.join("src/calls.kav"),
+        "pub(out) fn give_area(w: Int) -> Int {\n    w * w\n}\n",
+    );
+    write(&dir.join("src/lib.kav"), "pub(out) use calls.{give_area}\n");
+    let uses = "\n[dependencies]\nshapes = { path = \"..\" }\n";
+    write(&dir.join("media/kavach.toml"), &package("media", uses));
+    let video = dir.join("media/src/video.kav");
+    write(
+        &video,
+        "use shapes\n\npub(out) fn twice(w: Int) -> Int {\n    shapes.give_area(w) * 2\n}\n",
+    );
+    write(
+        &dir.join("media/src/lib.kav"),
+        "pub(out) use video.{twice}\n",
+    );
+    // It uses nothing of the others, so it is no part of them.
+    write(&dir.join("other/kavach.toml"), &package("other", ""));
+    write(
+        &dir.join("other/src/lib.kav"),
+        "pub(out) fn give_area() -> Int {\n    1\n}\n",
+    );
+
+    for from in [dir.clone(), dir.join("media")] {
+        let out = kavach(&from, &["callers", "give_area"]);
+        let said = text(&out);
+        assert!(out.status.success(), "{said}");
+        assert!(said.contains("shapes.give_area(w) * 2"), "{said}");
+        assert!(said.contains("use calls.{give_area}"), "{said}");
+        assert!(!said.contains("other"), "{said}");
+    }
+    for (from, old, new) in [
+        (dir.join("media"), "give_area", "area_of"),
+        (dir.clone(), "area_of", "area"),
+    ] {
+        let out = kavach(&from, &["rename", old, new]);
+        assert!(out.status.success(), "{}", text(&out));
+        let all = [&video, &dir.join("src/lib.kav"), &dir.join("src/calls.kav")]
+            .map(|f| fs::read_to_string(f).unwrap());
+        assert!(all.iter().all(|t| !t.contains(old)), "{all:?}");
+        assert!(all[0].contains(&format!("shapes.{new}(w) * 2")), "{all:?}");
+    }
+    let _ = fs::remove_dir_all(&dir);
+}

@@ -37,6 +37,7 @@ mod lock_file;
 mod log_levels;
 mod method_fakes;
 mod moves;
+pub mod nearby;
 mod operators;
 mod options;
 pub mod plugins;

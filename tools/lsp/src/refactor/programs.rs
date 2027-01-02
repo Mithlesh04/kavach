@@ -121,18 +121,15 @@ pub(super) fn programs_with(file: Option<&str>, words: &[&str]) -> Result<Vec<Pr
     }
 }
 
-/// As `found_programs`, of the project at `root` and its workspace.
+/// As `found_programs`, of the project at `root` and the packages it goes with
+/// (`kavach_driver::nearby`).
 pub(super) fn programs_of(
     root: &Path,
     keep: impl Fn(&Source) -> bool,
     wanted: impl Fn(&[Source], &Path) -> bool,
 ) -> Result<Vec<Found>, Refused> {
-    let home = kavach_driver::workspace::home(root);
-    let mut roots = vec![home.clone()];
-    roots.extend(kavach_driver::workspace::members(&home).map_err(Refused::Asked)?);
-    if !roots.iter().any(|r| r == root) {
-        roots.push(root.to_path_buf());
-    }
+    let roots = kavach_driver::nearby::together(root).map_err(Refused::Asked)?;
+    let home = roots[0].clone();
     let mut out = Vec::new();
     let mut skipped = false;
     for root in roots {
