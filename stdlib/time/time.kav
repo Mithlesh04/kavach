@@ -157,7 +157,7 @@ pub type Date: Add<Period>, Comparable {
         require patterns.fits(pattern, "date", false)
         example Date(year: 2026, month: 11, day: 4).format("D MMM YYYY") == "4 Nov 2026"
     {
-        patterns.with_pattern(pattern, "date", DateTime(date: self, time: Time(hour: 0, minute: 0, second: 0, ms: 0)))
+        patterns.with_pattern(pattern, DateTime(date: self, time: Time(hour: 0, minute: 0, second: 0, ms: 0)))
     }
 }
 
@@ -207,7 +207,7 @@ pub type Time: Comparable {
         require patterns.fits(pattern, "time", false)
         example Time(hour: 21, minute: 5, second: 0, ms: 0).format("h:mm A") == "9:05 PM"
     {
-        patterns.with_pattern(pattern, "time", DateTime(date: Date(year: 1970, month: 1, day: 1), time: self))
+        patterns.with_pattern(pattern, DateTime(date: Date(year: 1970, month: 1, day: 1), time: self))
     }
 }
 
@@ -239,7 +239,7 @@ pub type DateTime: Add<Period>, Comparable {
         require patterns.fits(pattern, "datetime", false)
         example utc(0).format("DD/MM/YYYY HH:mm") == "01/01/1970 00:00"
     {
-        patterns.with_pattern(pattern, "datetime", self)
+        patterns.with_pattern(pattern, self)
     }
 
     /// `dt + p`: the period's months, then its days, then its duration, on
@@ -314,7 +314,7 @@ pub type Zone {
         example Zone(name: "+05:30").format(0, "D MMM YYYY HH:mm ZZ") == "1 Jan 1970 05:30 +0530"
         example Zone(name: "UTC").format(0, "HH:mm Z") == "00:00 +00:00"
     {
-        patterns.with_pattern(pattern, "moment", self.at(ms), self.offset_seconds(ms))
+        patterns.with_pattern(pattern, self.at(ms), self.offset_seconds(ms))
     }
 
     /// The moment `p` after the moment `ms`: the months and days on the

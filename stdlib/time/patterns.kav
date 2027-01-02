@@ -12,16 +12,15 @@ use std.time.digits
 /// is.
 type Piece = Field(token: String) | Plain(text: String)
 
-/// The text `pattern` makes of `dt`, whose fields `kind` (`date`, `time`,
-/// `datetime` or `moment`) allows; a moment's `offset` is in seconds.
-pub fn with_pattern(pattern: String, kind: String, dt: DateTime, offset: Int = 0) -> String
-    require fits(pattern, kind, false)
+/// The text `pattern` makes of `dt`, which its caller's `fits` allows; a
+/// moment's `offset` is in seconds.
+pub fn with_pattern(pattern: String, dt: DateTime, offset: Int = 0) -> String
     require offset > -86_400 and offset < 86_400
-    example with_pattern("D MMM YYYY", "date", time.utc(1_793_783_130_000)) == "4 Nov 2026"
-    example with_pattern("dddd, MMMM D", "date", time.utc(1_793_783_130_000)) == "Wednesday, November 4"
-    example with_pattern("hh:mm:ss.SSS A", "time", time.utc(1_793_825_130_250)) == "08:45:30.250 PM"
-    example with_pattern("'at' H 'o''clock'", "time", time.utc(0)) == "at 0 o'clock"
-    example with_pattern("HH:mm Z", "moment", time.utc(19_800_000), 19_800) == "05:30 +05:30"
+    example with_pattern("D MMM YYYY", time.utc(1_793_783_130_000)) == "4 Nov 2026"
+    example with_pattern("dddd, MMMM D", time.utc(1_793_783_130_000)) == "Wednesday, November 4"
+    example with_pattern("hh:mm:ss.SSS A", time.utc(1_793_825_130_250)) == "08:45:30.250 PM"
+    example with_pattern("'at' H 'o''clock'", time.utc(0)) == "at 0 o'clock"
+    example with_pattern("HH:mm Z", time.utc(19_800_000), 19_800) == "05:30 +05:30"
 {
     let out = ""
     for piece in pieces(pattern) ?? [] {
@@ -49,44 +48,37 @@ pub fn fits(pattern: String, kind: String, reading: Bool) -> Bool
     example not fits("YYYY-MM-DD HH:mm", "moment", true)
 {
     const all = pieces(pattern) ?? return false
-    let tokens: [String] = []
-    let fields: [String] = []
+    let (seen, twelve, month, minutes) = (0, false, false, false)
     for piece in all {
         const token = match piece {
             Piece.Field(token) => token,
             Piece.Plain(_) => continue,
         }
         const field = field_of(token)
-        if fields.contains(field) {
+        if seen & field != 0 {
             return false
         }
-        const of_date = ["year", "month", "day", "weekday"].contains(field)
-        if (kind == "date" and not of_date) or (kind == "time" and of_date) or (field == "offset" and kind != "moment") {
+        const of_date = field <= field_of("ddd")
+        if (kind == "date" and not of_date) or (kind == "time" and of_date) or (token[0] == 'Z' and kind != "moment") {
             return false
         }
-        tokens.push(token)
-        fields.push(field)
+        seen = seen | field
+        twelve = twelve or token[0] == 'h'
+        month = month or token == "M" or token == "MM"
+        minutes = minutes or token == "mm"
     }
-    const twelve = tokens.contains("h") or tokens.contains("hh")
-    const number_month = tokens.contains("M") or tokens.contains("MM")
-    if (tokens.contains("mm") and not fields.contains("hour")) or twelve != tokens.contains("A") {
+    const has = (token: String) => seen & field_of(token) != 0
+    if (minutes and not has("H")) or twelve != has("A") or (month and not has("D") and not has("YYYY")) {
         return false
     }
-    if number_month and not fields.contains("day") and not fields.contains("year") {
-        return false
+    const needs = match kind {
+        "date" => field_of("YYYY") | field_of("M") | field_of("D"),
+        "time" => field_of("H") | field_of("mm"),
+        "datetime" => field_of("YYYY") | field_of("M") | field_of("D") | field_of("H") | field_of("mm"),
+        "moment" => field_of("YYYY") | field_of("M") | field_of("D") | field_of("H") | field_of("mm") | field_of("Z"),
+        _ => return false,
     }
-    const needs = if kind == "date" {
-        ["year", "month", "day"]
-    } else if kind == "time" {
-        ["hour", "minutes"]
-    } else if kind == "datetime" {
-        ["year", "month", "day", "hour", "minutes"]
-    } else if kind == "moment" {
-        ["year", "month", "day", "hour", "minutes", "offset"]
-    } else {
-        return false
-    }
-    not reading or needs.all(need => fields.contains(need))
+    not reading or seen & needs == needs
 }
 
 /// The pieces of `pattern`: runs of one letter are fields, text in single
@@ -113,7 +105,8 @@ fn pieces(pattern: String) -> [Piece]?
             }
             continue
         }
-        if quoted or not ((c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z')) {
+        const letter = (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z')
+        if quoted or not letter {
             plain += `{c}`
             i += 1
             continue
@@ -123,7 +116,7 @@ fn pieces(pattern: String) -> [Piece]?
             end += 1
         }
         const token = pattern[i:end]
-        if not ["YYYY", "M", "MM", "MMM", "MMMM", "D", "DD", "ddd", "dddd", "H", "HH", "h", "hh", "A", "mm", "ss", "SSS", "Z", "ZZ"].contains(token) {
+        if field_of(token) == 0 {
             return none
         }
         if plain != "" {
@@ -142,20 +135,24 @@ fn pieces(pattern: String) -> [Piece]?
     all
 }
 
-/// The field a token writes.
-fn field_of(token: String) -> String {
-    match token[:1] {
-        "Y" => "year",
-        "M" => "month",
-        "D" => "day",
-        "d" => "weekday",
-        "H" => "hour",
-        "h" => "hour",
-        "A" => "AM or PM",
-        "m" => "minutes",
-        "s" => "seconds",
-        "Z" => "offset",
-        _ => "milliseconds",
+/// The field a token writes, as one bit, those of a date the lowest; 0
+/// for letters that are no field.
+fn field_of(token: String) -> Int
+    example field_of("MMM") == field_of("M")
+    example field_of("yyyy") == 0
+{
+    match token {
+        "YYYY" => 1,
+        "M" | "MM" | "MMM" | "MMMM" => 2,
+        "D" | "DD" => 4,
+        "ddd" | "dddd" => 8,
+        "H" | "HH" | "h" | "hh" => 16,
+        "A" => 32,
+        "mm" => 64,
+        "ss" => 128,
+        "SSS" => 256,
+        "Z" | "ZZ" => 512,
+        _ => 0,
     }
 }
 
@@ -194,9 +191,8 @@ fn field_text(token: String, dt: DateTime, offset: Int) -> String
 
 /// The date and time `text` writes in `pattern`, if it does; for a
 /// `moment`, in UTC. Fields the pattern leaves out are those of
-/// 1970-01-01 00:00.
+/// 1970-01-01 00:00. Its caller's `fits` says that `pattern` may be read.
 pub fn read(text: String, pattern: String, kind: String) -> DateTime?
-    require fits(pattern, kind, true)
     example read("9:05 PM", "h:mm A", "time")?.time == Time(hour: 21, minute: 5, second: 0, ms: 0)
     example read("4 May 2026", "D MMMM YYYY", "date")?.date == Date(year: 2026, month: 5, day: 4)
     example read("4 June 2026", "D MMM YYYY", "date") == none

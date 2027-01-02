@@ -14,6 +14,9 @@ pub fn padded(n: Int, width: Int) -> String
     example padded(-5, 3) == "-005"
 {
     const digits = `{n.abs()}`
+    if digits.len() >= width and n >= 0 {
+        return digits
+    }
     const zeros = "0".repeat((width - digits.len()).max(0))
     if n < 0 {
         return `-{zeros}{digits}`

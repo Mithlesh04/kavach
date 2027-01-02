@@ -16,7 +16,7 @@ use std.time.patterns
 /// `-0005-01-01`, `12345-06-07`, `+12345-06-07`. With a `pattern`, the
 /// date `text` writes that way.
 pub fn parse_date(text: String, pattern: String? = none) -> Date ! DateError
-    require patterns.fits(pattern ?? "YYYY-MM-DD", "date", true)
+    require pattern == none or patterns.fits(pattern ?? "YYYY-MM-DD", "date", true)
     example parse_date("2026-11-04") == Date(year: 2026, month: 11, day: 4)
     example parse_date("-0005-01-01") == Date(year: -5, month: 1, day: 1)
     example parse_date("+12345-06-07") == Date(year: 12_345, month: 6, day: 7)
@@ -54,7 +54,7 @@ pub fn parse_date(text: String, pattern: String? = none) -> Date ! DateError
 /// The time of day `text` writes: `09:05`, `09:05:30`, `09:05:30.250`;
 /// with a `pattern`, the time `text` writes that way.
 pub fn parse_time(text: String, pattern: String? = none) -> Time ! DateError
-    require patterns.fits(pattern ?? "HH:mm", "time", true)
+    require pattern == none or patterns.fits(pattern ?? "HH:mm", "time", true)
     example parse_time("09:05") == Time(hour: 9, minute: 5, second: 0, ms: 0)
     example parse_time("09:05:30.25") == Time(hour: 9, minute: 5, second: 30, ms: 250)
     example parse_time("09:05:30.1239") == Time(hour: 9, minute: 5, second: 30, ms: 123)
@@ -74,7 +74,7 @@ pub fn parse_time(text: String, pattern: String? = none) -> Time ! DateError
 /// The date and time of day `text` writes, with no zone:
 /// `2026-11-04T09:05:30`; with a `pattern`, as `text` writes it that way.
 pub fn parse_datetime(text: String, pattern: String? = none) -> DateTime ! DateError
-    require patterns.fits(pattern ?? "YYYY-MM-DD HH:mm", "datetime", true)
+    require pattern == none or patterns.fits(pattern ?? "YYYY-MM-DD HH:mm", "datetime", true)
     example parse_datetime("2026-11-04T09:05").iso() == "2026-11-04T09:05:00"
     example parse_datetime("2026-11-04T09:05:30Z") fails DateError.Invalid(text: "2026-11-04T09:05:30Z")
     example parse_datetime("2026-11-04") fails DateError.Invalid(text: "2026-11-04")
@@ -97,7 +97,7 @@ pub fn parse_datetime(text: String, pattern: String? = none) -> DateTime ! DateE
 /// `2026-11-04T09:05:30Z`, `2026-11-04T14:35:30+05:30`; with a `pattern`,
 /// as `text` writes it that way, the offset and all.
 pub fn parse_moment(text: String, pattern: String? = none) -> Int ! DateError
-    require patterns.fits(pattern ?? "YYYY-MM-DD HH:mm Z", "moment", true)
+    require pattern == none or patterns.fits(pattern ?? "YYYY-MM-DD HH:mm Z", "moment", true)
     example parse_moment("1970-01-01T05:30:00+05:30") == 0
     example parse_moment("1969-12-31T16:00:00-08:00") == 0
     example parse_moment("1970-01-01T00:00:00.250Z") == 250
