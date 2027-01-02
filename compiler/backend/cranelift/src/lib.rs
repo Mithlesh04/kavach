@@ -13,6 +13,7 @@ mod alloc;
 mod blobs;
 mod bytes;
 mod c_calls;
+mod c_missing;
 mod calls;
 mod cleanup;
 mod codegen;
@@ -54,24 +55,6 @@ use std::collections::HashMap;
 /// What a C variable's import slot is called on Windows: `__imp_` and its
 /// name (spec 10.7).
 pub(crate) const IMPORT_SLOT: &str = "__imp_";
-
-/// The first C variable the program reads (spec 10.7) that no library
-/// loaded here has, which `kavach run --native` can't find.
-fn missing_c_variable(program: &Program) -> Option<String> {
-    let mut missing = None;
-    for f in &program.functions {
-        kavach_kir::walk::any_in_block(&f.body, &mut |e| {
-            if let kavach_kir::ExprKind::Rt(kavach_kir::RtOp::CVariable, args) = &e.kind
-                && let Some(kavach_kir::ExprKind::Str(name)) = args.first().map(|a| &a.kind)
-                && runtime::system_symbol(name).is_none()
-            {
-                missing = Some(name.clone());
-            }
-            missing.is_some()
-        });
-    }
-    missing
-}
 
 pub use hot::{Change, run_hot};
 pub use library::build_library;
@@ -120,30 +103,7 @@ pub(crate) fn jit(
     hot: Option<&'static [std::sync::atomic::AtomicUsize]>,
 ) -> Result<(JITModule, cranelift_module::FuncId, Calls), String> {
     let isa = new_isa(false, true)?;
-    // Each C function of the system's C library must be found here: one
-    // that isn't is an error, not a crash (spec 10.7).
-    for f in program
-        .functions
-        .iter()
-        .filter(|f| f.external.as_deref().is_some_and(|l| l == "c" || l == "m"))
-    {
-        if kavach_runtime_native::system_symbol(&f.name).is_none() {
-            let why = if cfg!(windows) {
-                "Windows' C library has it only in its headers"
-            } else {
-                "the system's C library has no such function"
-            };
-            return Err(format!(
-                "the C function `{}` can't be called by `kavach run --native` here: {why}. `kavach build` links it (spec 10.7)",
-                f.name
-            ));
-        }
-    }
-    if let Some(name) = missing_c_variable(program) {
-        return Err(format!(
-            "the C variable `{name}` isn't in any library `kavach run --native` has loaded; `kavach build` links its library (spec 10.7)"
-        ));
-    }
+    c_missing::check(program)?;
     let mut builder = JITBuilder::with_isa(isa, default_libcall_names());
     for (name, ptr, _, _) in runtime_functions() {
         builder.symbol(name, ptr);

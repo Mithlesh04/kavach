@@ -388,6 +388,36 @@ fn c_functions_take_more_after_dots() {
     }
 }
 
+/// A function of a library that isn't loaded: `kavach run --native` says
+/// which before the program runs, instead of crashing.
+#[test]
+fn a_function_of_a_library_that_is_not_loaded_is_an_error() {
+    let dir = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-c-not-loaded-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(
+        dir.join("kavach.toml"),
+        "[package]\nname = \"far\"\nunsafe = true\n",
+    )
+    .unwrap();
+    let program = "extern c \"kavach_far\" {\n    fn kavach_far_away(n: Int) -> Int\n}\n\nfn main() {\n    print(\"started\")\n    print(unsafe { kavach_far_away(1) })\n}\n";
+    std::fs::write(dir.join("main.kav"), program).unwrap();
+    let out = kavach()
+        .args(["run", "--native", "main.kav"])
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    let said = String::from_utf8_lossy(&out.stderr);
+    assert!(
+        said.contains("the C function `kavach_far_away` can't be called")
+            && said.contains("in the library `kavach_far`, which isn't loaded"),
+        "{said}"
+    );
+    assert!(!said.contains("panicked"), "{said}");
+    assert!(out.stdout.is_empty(), "nothing runs first");
+}
+
 /// Records by value (spec 10.7), through C's own functions: `div_t` comes
 /// back in a register, `lldiv_t` in two (System V) or through a hidden
 /// pointer (Windows), and a complex number goes in two float registers
