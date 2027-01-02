@@ -6,7 +6,11 @@
 // exact, rounded once. Every finite `Float` is a whole number of 2^-1074;
 // each is added into a wide fixed-point number, kept as 32-bit limbs in
 // `Int`s, with 64 more bits below for a division. No order of adding
-// changes the result, so it has the same bits everywhere.
+// changes the result, so it has the same bits everywhere. A list's own
+// `sum` is such a sum, worked out by the runtime: `quick` divides it, and
+// only when its rounding isn't certain is the sum worked out here.
+
+use std.math
 
 /// The limbs: 2^-1138 up to past 2^1100, room for any sum of `Float`s.
 fn limb_count() -> Int {
@@ -207,6 +211,47 @@ pub fn sum<T: Number>(xs: [T], by: Int) -> T
     require by > 0 and by < (1 << 31)
     example sum([1e20, 1.0, -1e20], 1) == 1.0
     example sum([1.0, 2.0], 2) == 1.5
+{
+    if by == 1 {
+        return xs.sum(x => x)
+    }
+    const narrow = T(16_777_217) == T(16_777_216)
+    T(quick(xs.map(x => Float(x)), by, narrow) ?? return slow(xs, by))
+}
+
+/// `sum(xs, by)` from two sums of the runtime: `high`, rounded once, and
+/// `low`, what that left out. The quotient is `high / by` and a small `more`;
+/// `off` is above all that roundings may have moved `more`. When the smallest
+/// and the largest it may be round to one number, that is the result; `none`
+/// when they don't, as halfway between two numbers.
+fn quick(xs: [Float], by: Int, narrow: Bool) -> Float?
+    require by > 0 and by < (1 << 31)
+    example quick([1e20, 1.0, -1e20], 3, false) == 1.0 / 3.0
+{
+    const high = xs.sum(x => x)
+    if high == 0.0 or high != high {
+        return high
+    }
+    if high.abs() > 1e300 or high.abs() < 1e-250 {
+        return none
+    }
+    const low = (xs + [-high]).sum(x => x)
+    const n = Float(by)
+    const q = high / n
+    const left = math.fma(-q, n, high)
+    const more = (left + low) / n
+    // A `Float32` is rounded from a `Float`: the two ends go one further.
+    const again = if narrow { q.abs() * two_to(-51) } else { 0.0 }
+    const off = (left.abs() + low.abs()) / n * two_to(-50) + again
+    const (least, most) = (q + (more - off), q + (more + off))
+    const same = if narrow { Float32(least) == Float32(most) } else { least == most }
+    if same { least } else { none }
+}
+
+/// `sum(xs, by)` worked out limb by limb.
+fn slow<T: Number>(xs: [T], by: Int) -> T
+    require by > 0 and by < (1 << 31)
+    example slow([1.0, 2.0], 2) == 1.5
 {
     let s = start()
     for x in xs {

@@ -140,7 +140,15 @@ fn ratio(total: BigInt, count: Int) -> Float
 }
 
 /// The sum of whole numbers `xs`, with no overflow.
-fn whole_sum<N: Number>(xs: [N]) -> BigInt {
+fn whole_sum<N: Number>(xs: [N]) -> BigInt
+    require not xs.is_empty()
+    example whole_sum([9_223_372_036_854_775_807, 1]) == BigInt(9_223_372_036_854_775_807) + BigInt(1)
+{
+    // None so far from 0 that an `Int` couldn't hold the sum: added as `Int`s.
+    const far = BigInt(1 << 62) / BigInt(xs.len())
+    if BigInt(xs.max() ?? xs[0]) < far and BigInt(xs.min() ?? xs[0]) > -far {
+        return BigInt(xs.sum(x => Int(x)))
+    }
     let s = BigInt(0)
     for x in xs {
         s += BigInt(x)
