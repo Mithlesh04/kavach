@@ -23,6 +23,7 @@ mod methods;
 mod operands;
 mod patterns;
 mod stmts;
+mod tries;
 
 use crate::fast_map::FastMap;
 use crate::interp::Interp;

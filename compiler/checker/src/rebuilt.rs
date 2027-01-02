@@ -26,6 +26,7 @@ pub fn rebuilds_itself(v: &Ident, value: &Expr) -> bool {
 /// the variable may let go of its value for the call, so a function that
 /// ends with a change to it makes that in place (`last_change`).
 pub fn given_once(v: &Ident, value: &Expr) -> Option<u32> {
+    let value = tried_call(value).unwrap_or(value);
     let ExprKind::Call { callee, args, .. } = &value.kind else {
         return None;
     };
@@ -42,6 +43,19 @@ pub fn given_once(v: &Ident, value: &Expr) -> Option<u32> {
         ExprKind::Name(id) if id.name == v.name => Some(id.span.start),
         _ => None,
     })
+}
+
+/// The call of `try call`. When it fails the function ends, and its own
+/// variables with it, so one may let go of its value for that call too;
+/// an `inout` parameter may not, as its value goes back.
+pub fn tried_call(value: &Expr) -> Option<&Expr> {
+    match &value.kind {
+        ExprKind::Try {
+            expr,
+            context: None,
+        } => Some(expr),
+        _ => None,
+    }
 }
 
 /// Whether `value` reads `v` just once, and always comes to its end or

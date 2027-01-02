@@ -153,7 +153,12 @@ impl<'a> Interp<'a> {
     /// `expr` under `try` or `catch`: a record it makes (spec 7.3) fails
     /// on a broken invariant instead of panicking, when the checker typed
     /// it as a call that can fail.
-    pub(crate) fn eval_checked(&mut self, expr: &'a kavach_ast::Expr) -> Eval<'a> {
+    /// `run` works it out.
+    pub(crate) fn checked(
+        &mut self,
+        expr: &'a kavach_ast::Expr,
+        run: impl FnOnce(&mut Self) -> Eval<'a>,
+    ) -> Eval<'a> {
         let failing = matches!(
             self.type_at(&expr.type_key()),
             Some(kavach_checker::Ty::Result(..))
@@ -161,10 +166,10 @@ impl<'a> Interp<'a> {
         let ctor = matches!(&expr.kind, kavach_ast::ExprKind::Call { callee, .. }
             if matches!(&callee.kind, kavach_ast::ExprKind::Name(_)));
         if !(failing && ctor) {
-            return self.eval(expr);
+            return run(self);
         }
         let outer = self.checked_ctor.replace(expr.span);
-        let made = self.eval(expr);
+        let made = run(self);
         self.checked_ctor = outer;
         made
     }

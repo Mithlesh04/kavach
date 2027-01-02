@@ -63,7 +63,7 @@ impl<'a> Interp<'a> {
             } => self.if_let_code(e, (name, value), then, otherwise.as_deref()),
             _ => match self.literal(e) {
                 Some(v) => leaf(e, move |_| Ok(v.clone())),
-                None => walked(e),
+                None => self.part_code(e).unwrap_or_else(|| walked(e)),
             },
         }
     }

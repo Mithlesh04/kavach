@@ -29,9 +29,9 @@ impl<'a> Interp<'a> {
         if let ExprKind::Name(id) = &target.kind
             && op.binary().is_none()
             && self.c.drop_types.is_empty()
-            && self.local(id).is_some()
+            && let Some(def) = self.local(id)
             && let Some(read) = kavach_checker::given_once(id, value)
-            && self.calls_by_value(value)
+            && self.lets_go_for(def, value)
         {
             self.tables.last_reads.borrow_mut().insert(read);
         }
@@ -182,10 +182,16 @@ impl<'a> Interp<'a> {
         })
     }
 
-    /// Whether `call` is of a function of the program's own, by its name,
-    /// that gives no argument back (`inout`), or a method's, whose receiver
+    /// Whether variable `def` may let go of its value for `value`, a call
+    /// or `try` of one: of a function of the program's own, by its name,
+    /// that gives no argument back (`inout`), or of a method, whose receiver
     /// is read as a value when the method doesn't change it in place.
-    fn calls_by_value(&self, call: &Expr) -> bool {
+    fn lets_go_for(&self, def: DefId, value: &Expr) -> bool {
+        let tried = kavach_checker::tried_call(value);
+        if tried.is_some() && self.c.resolution.defs[def].kind == DefKind::Param {
+            return false;
+        }
+        let call = tried.unwrap_or(value);
         let ExprKind::Call { callee, .. } = &call.kind else {
             return false;
         };

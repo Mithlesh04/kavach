@@ -158,6 +158,7 @@ mod text_limits;
 mod text_methods;
 mod text_views;
 mod timeouts;
+mod tries;
 mod type_args;
 #[cfg(feature = "system")]
 mod udp_batch;

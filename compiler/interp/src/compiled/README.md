@@ -14,3 +14,4 @@ Function bodies compiled to closures, once for each body, so `kavach run` doesn'
 | `assigns.rs` | Assignments to a variable and to an item of a list in a variable; a number changed by a number stored where it is |
 | `patterns.rs` | `match` patterns: names, `_` and variants with patterns for their fields, tested with nothing copied, then bound |
 | `stmts.rs` | Blocks and statements: `let`, expressions, `while`, `for` and assignments; the waiting `drop`s run as in `stmts.rs` |
+| `tries.rs` | `try`, `catch` and `with { … }`, whose parts are compiled; the rest is in `../tries.rs`, which the tree walk uses too |

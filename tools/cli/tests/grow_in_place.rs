@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Mithlesh and the Kavach contributors
+// Copyright (c) 2027 Mithlesh and the Kavach contributors
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
@@ -310,6 +310,32 @@ type Bag {
     }
 }
 
+fn few(xs: [Int], x: Int) -> [Int] ! String {
+    if x == 2 {
+        fail \"two\"
+    }
+    xs + [x]
+}
+
+fn through(start: [Int], x: Int) -> [Int] ! String {
+    let ys = start
+    ys = try few(ys, 7)
+    ys = try few(ys, x)
+    ys
+}
+
+fn grow(inout xs: [Int], x: Int) ! String {
+    xs = try few(xs, x)
+}
+
+fn given(xs: [Int], x: Int) -> [Int] {
+    let ys = xs
+    grow(ys, x) catch _ => {
+        ys.push(99)
+    }
+    ys
+}
+
 fn size(xs: [Int]) -> Int {
     xs.len()
 }
@@ -327,6 +353,9 @@ fn size(xs: [Int]) -> Int {
         ("[1]", "checked(v, i)"),
         ("[1]", "count(v)"),
         ("[1]", "outer(v, i)"),
+        ("[1]", "few(v, i) catch _ => [i, i]"),
+        ("[1]", "through(v, i) catch _ => [i]"),
+        ("[1]", "given(v, i)"),
         ("[1]", "add(add(v, i), 7)"),
         ("\"a\"", "said(v, i)"),
         ("{\"a\": 1}", "set(v, `{i}`, i)"),

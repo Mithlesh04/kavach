@@ -4,7 +4,6 @@
 
 //! Evaluating expressions.
 
-use crate::error_values::Wrapped;
 use crate::interp::Interp;
 use crate::map::MapValue;
 use crate::value::{Closure, Eval, Flow, Value};
@@ -267,20 +266,9 @@ impl<'a> Interp<'a> {
                 {
                     return self.with_changes(base, changes, e.span);
                 }
-                let mut v = self.eval(base)?;
-                if let Value::Record { fields: fs, .. } = &mut v {
-                    let fs = Rc::make_mut(fs);
-                    for (name, value) in fields {
-                        let value = self.eval(value)?;
-                        if let Some(f) = fs.iter_mut().find(|f| *f.name == *name.name) {
-                            f.value = value;
-                        }
-                    }
-                    // A new value, with an identity of its own (spec 6.1).
-                    crate::drops::renew(&mut fs.life, &fs.list, true);
-                }
-                self.check_invariants(&v, e.span)?;
-                Ok(v)
+                let base = self.eval(base)?;
+                let values = fields.iter().map(|(name, x)| (&*name.name, x));
+                self.changed_record(base, e.span, values, |me, x| me.eval(x))
             }
             ExprKind::IfLet {
                 name,
@@ -316,54 +304,16 @@ impl<'a> Interp<'a> {
             )),
             ExprKind::DotLambda(body) => Ok(self.closure(Vec::new(), body, true)),
             ExprKind::Try { expr, context } => {
-                match self.in_read_place(e.span, |me| me.eval_checked(expr)) {
-                    Err(Flow::Fail(err)) => {
-                        let err = self.error_joins(err, expr.span);
-                        let err = match context {
-                            Some(c) => {
-                                let text = self.eval(c)?.display();
-                                Value::Context(Rc::from(text), Wrapped::new(err))
-                            }
-                            None => err,
-                        };
-                        self.note_try(&err, e.span);
-                        self.leaving = true;
-                        Err(Flow::Fail(err))
-                    }
-                    other => other,
-                }
+                self.tried(e.span, expr, context.as_deref(), |me| me.eval(expr))
             }
             ExprKind::Catch {
                 expr,
                 binding,
                 handler,
             } => {
-                self.leaving = false;
-                let caught = self.in_read_place(e.span, |me| me.eval_checked(expr));
-                match caught {
-                    // One raised by `fail` or `try` in an argument leaves the
-                    // function instead (spec 5.3).
-                    Err(Flow::Fail(err)) if !self.leaving => {
-                        self.caught(&err);
-                        let def = binding
-                            .as_ref()
-                            .and_then(|b| self.decl.get(&b.span.start).copied());
-                        if let Some(def) = def {
-                            self.frame().vars.insert(def, err);
-                        }
-                        // The name ends with its handler (spec 6.1), and
-                        // what the statement made before waits for its end.
-                        let floor = self.hold_waiting();
-                        let handled = self.eval(handler);
-                        if let Some(def) = def {
-                            self.frame().vars.remove(&def);
-                        }
-                        let handled = self.drops_at_end(handled, e.span);
-                        self.drop_floor = floor;
-                        handled
-                    }
-                    other => other,
-                }
+                let def = self.caught_name(binding.as_ref());
+                let handler = |me: &mut Self| me.eval(handler);
+                self.caught_by(e.span, expr, def, (|me| me.eval(expr), handler))
             }
             ExprKind::Fail(x) => {
                 let v = self.eval_failed(x)?;
