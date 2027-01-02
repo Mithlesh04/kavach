@@ -260,10 +260,56 @@ fn slow<T: Number>(xs: [T], by: Int) -> T
     T(rounded(s, by, if T(16_777_217) == T(16_777_216) { 24 } else { 53 }))
 }
 
+/// `a + b` rounded, and what the rounding left out: the two add up to
+/// `a + b` exactly, when it isn't past the largest `Float`.
+fn two_sum(a: Float, b: Float) -> (Float, Float)
+    example two_sum(1e20, 1.0) == (1e20, 1.0)
+{
+    const high = a + b
+    const of_b = high - a
+    (high, (a - (high - of_b)) + (b - of_b))
+}
+
 /// The exact running sums of `xs`, each rounded once to `T`.
-pub fn running<T: Number>(xs: [T]) -> [T] {
+pub fn running<T: Number>(xs: [T]) -> [T]
+    example running([1e20, 1.0, -1e20]) == [1e20, 1e20, 1.0]
+{
+    const narrow = T(16_777_217) == T(16_777_216)
+    let out: [T] = []
+    // The sum so far is `high + low` exactly, `high` being it rounded.
+    let (high, low) = (-0.0, 0.0)
+    for x in xs {
+        const (sum, left) = two_sum(high, Float(x))
+        const (more, lost) = two_sum(low, left)
+        // Past the largest, infinite or NaN, or too long for two numbers.
+        if lost != 0.0 or not (sum.abs() < 1e300) {
+            return out + running_slow(xs[out.len():], high, low)
+        }
+        if more == 0.0 {
+            (high, low) = (sum, 0.0)
+        } else {
+            (high, low) = two_sum(sum, more)
+        }
+        // Halfway between two `Float32`s, or near their smallest, `low`
+        // decides.
+        const half = high.abs() < 1e-37 or high.bits() % UInt64(1 << 29) == UInt64(1 << 28)
+        out.push(T(if narrow and low != 0.0 and half { rounded(held(high, low), 1, 24) } else { high }))
+    }
+    out
+}
+
+/// The sum `high + low`.
+fn held(high: Float, low: Float) -> Sum
+    ensure fits(result.limbs)
+{
+    const s = add(start(), high)
+    if low == 0.0 { s } else { add(s, low) }
+}
+
+/// The running sums of `xs` after `high + low`, limb by limb.
+fn running_slow<T: Number>(xs: [T], high: Float, low: Float) -> [T] {
     const bits = if T(16_777_217) == T(16_777_216) { 24 } else { 53 }
-    let s = start()
+    let s = held(high, low)
     let out: [T] = []
     for x in xs {
         s = add(s, Float(x))

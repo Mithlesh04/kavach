@@ -1,0 +1,21 @@
+// Rule: each number `cumsum` gives is the exact sum so far, rounded once, also after numbers far apart in size, past the largest `Float` and back, and for `Float32`s whose sum is halfway between two.
+// Spec: 14.33
+// expect output: [1e20, 1e20, 1.0]
+// expect output: [1e300, 1e300, 1e300, 1e300, 1.0, 1e-300]
+// expect output: [1e308, inf, 1e308, 0.0]
+// expect output: [1.0, inf, inf, NaN]
+// expect output: [-0.0, -0.0, 0.0]
+// expect output: [1.0, 1.0, 1.0000001]
+use std.tensor
+
+fn main() {
+    print(tensor.of([1e20, 1.0, -1e20]).cumsum(axis: 0).items)
+    print(tensor.of([1e300, 1.0, 1e-300, 0.0, -1e300, -1.0]).cumsum(axis: 0).items)
+    print(tensor.of([1e308, 1e308, -1e308, -1e308]).cumsum(axis: 0).items)
+    const inf = 1.0 / 0.0
+    print(tensor.of([1.0, inf, 1.0, -inf]).cumsum(axis: 0).items)
+    print(tensor.of([-0.0, -0.0, 0.0]).cumsum(axis: 0).items)
+    // 2^-24 is half the way from 1 to the next `Float32`; a little more is past it.
+    const half = Float32(0.000000059604644775390625)
+    print(tensor.of([Float32(1.0), half, Float32(1e-20)]).cumsum(axis: 0).items)
+}
