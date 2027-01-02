@@ -22,7 +22,7 @@ use kavach_ast::{Stmt, StmtKind, StrPart};
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
 
-pub use ends::{ends, lambda_ends};
+pub use ends::{ends, given_at_ends, lambda_ends, lambda_gives};
 pub use in_place::{Known, grow_in_place};
 use reads::{paths, reads};
 

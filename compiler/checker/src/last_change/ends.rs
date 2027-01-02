@@ -24,6 +24,36 @@ pub fn lambda_ends(body: &Expr) -> Vec<&[Stmt]> {
     found
 }
 
+/// The expressions whose value function body `stmts` gives, one for each
+/// way out at its end: nothing of the function runs after one.
+pub fn given_at_ends(stmts: &[Stmt]) -> Vec<&Expr> {
+    let last = stmts.last().map(|s| &s.kind);
+    match last {
+        Some(StmtKind::Expr(e)) => lambda_gives(e),
+        _ => Vec::new(),
+    }
+}
+
+/// The same for a lambda whose body is `body`.
+pub fn lambda_gives(body: &Expr) -> Vec<&Expr> {
+    match &body.kind {
+        ExprKind::Block(b) => given_at_ends(&b.stmts),
+        ExprKind::If {
+            then, otherwise, ..
+        }
+        | ExprKind::IfLet {
+            then, otherwise, ..
+        } => {
+            let mut found = given_at_ends(&then.stmts);
+            found.extend(otherwise.iter().flat_map(|o| lambda_gives(o)));
+            found
+        }
+        ExprKind::Match { arms, .. } => (arms.iter().flat_map(|a| lambda_gives(&a.body))).collect(),
+        ExprKind::Return(Some(x)) => lambda_gives(x),
+        _ => vec![body],
+    }
+}
+
 /// `last`: the function gives what the block gives.
 fn of_block<'a>(stmts: &'a [Stmt], last: bool, out: &mut Vec<&'a [Stmt]>) {
     let Some((end, before)) = stmts.split_last() else {

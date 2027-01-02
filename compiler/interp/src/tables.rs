@@ -56,8 +56,9 @@ pub(crate) struct Tables<'a> {
     pub(crate) changes: std::cell::RefCell<FastMap<(u32, u32), crate::shared_update::Change>>,
     /// The changes tried before the first of them, by its span.
     pub(crate) tried: std::cell::RefCell<FastMap<(u32, u32), Vec<&'a kavach_ast::Stmt>>>,
-    /// The reads that take a `match` arm's name, by their start: the only
-    /// read of it, in a `match` whose variable takes the result.
+    /// The reads that take a name's value, by their start: the only read of
+    /// a `match` arm's name, in a `match` whose variable takes the result,
+    /// and a parameter's last, where its function ends (`hand_on`).
     pub(crate) last_reads: std::cell::RefCell<std::collections::HashSet<u32>>,
 }
 

@@ -1,0 +1,87 @@
+// Rule: a function or lambda that ends by giving its parameter to another function hands the value on, so what that one adds goes in place and a long loop stays quick; a parameter read twice, one a `match` or an `if` looked at first, and the caller's own value keep what they held.
+// Spec: 6.1, 6.2
+// expect output: fold 20000 20000
+// expect output: function 20000 20000
+// expect output: list 20000 199990000
+// expect output: branches 20000 15000
+// expect output: caller [1, 2] [1, 2, 3]
+// expect output: twice [1, 2, 3, 1, 2]
+// expect output: captured [1, 2, 7] [1, 2, 8] [1, 2]
+// expect output: early [1, 2] [1, 2, 9]
+// expect output: text one, two
+
+type Log {
+    rows: [Int]
+    count: Int
+}
+
+fn added(log: Log, x: Int) -> Log {
+    log with { rows: log.rows + [x], count: log.count + 1 }
+}
+
+fn handed(log: Log, x: Int) -> Log {
+    added(log, x)
+}
+
+fn some(log: Log, x: Int) -> Log {
+    if x % 2 == 0 {
+        return added(log, x)
+    }
+    match x % 4 {
+        1 => handed(log, x),
+        _ => log with { count: log.count + 0 },
+    }
+}
+
+fn more(xs: [Int], x: Int) -> [Int] {
+    xs + [x]
+}
+
+fn joined(xs: [Int], ys: [Int]) -> [Int] {
+    xs + ys
+}
+
+fn both(xs: [Int]) -> [Int] {
+    joined(more(xs, 3), xs)
+}
+
+fn early(xs: [Int], go: Bool) -> [Int] {
+    if not go {
+        return xs
+    }
+    more(xs, 9)
+}
+
+fn line(a: String, b: String) -> String {
+    `{a}, {b}`
+}
+
+fn said(a: String, b: String) -> String {
+    line(a, b)
+}
+
+fn main() {
+    const empty = Log(rows: [], count: 0)
+    const folded = (0..20_000).to_list().fold(empty, (log, x) => added(log, x))
+    print("fold", folded.rows.len(), folded.count)
+    let log = empty
+    for i in 0..20_000 {
+        log = handed(log, i)
+    }
+    print("function", log.rows.len(), log.count)
+    const list = (0..20_000).fold([], (xs, x) => more(xs, x))
+    print("list", list.len(), list.sum(x => x))
+    let picked = empty
+    for i in 0..20_000 {
+        picked = some(picked, i)
+    }
+    print("branches", 20_000, picked.count)
+
+    const own = [1, 2]
+    print("caller", own, more(own, 3))
+    print("twice", both(own))
+    const then = (x: Int) => more(own, x)
+    print("captured", then(7), then(8), own)
+    print("early", early(own, false), early(own, true))
+    print("text", said("one", "two"))
+}

@@ -71,6 +71,7 @@ impl<'a> Interp<'a> {
             Some(code) => code,
             None => {
                 self.ends_with_change(params, body);
+                self.hand_on(params, kavach_checker::lambda_gives(body));
                 self.compile(key, |i| {
                     i.lent_sum(body).unwrap_or_else(|| i.expr_code(body))
                 })

@@ -129,6 +129,23 @@ impl<'a> Interp<'a> {
                 kavach_checker::last_change_of(end, given, &self.c.expr_types, own)
             });
         }
+        self.hand_on(&params, kavach_checker::given_at_ends(&b.stmts));
+    }
+
+    /// Notes the last reads of `params` in `ends`, what a function gives:
+    /// one read once there hands its value on, as in
+    /// `fn add(log: Log, x: Int) -> Log { added(log, x) }`, so what `added`
+    /// does may change it in place (spec 6.1).
+    pub(crate) fn hand_on(&self, params: &[Option<DefId>], ends: Vec<&Expr>) {
+        if !self.c.drop_types.is_empty() {
+            return;
+        }
+        let mut reads = self.tables.last_reads.borrow_mut();
+        for (_, at) in ends.into_iter().flat_map(kavach_checker::read_once) {
+            if self.use_at(at).is_some_and(|d| params.contains(&Some(d))) {
+                reads.insert(at);
+            }
+        }
     }
 
     /// Keeps the change `find` finds to one of `params`, for `lent_code`.
