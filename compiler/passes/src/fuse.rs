@@ -21,9 +21,14 @@
 //! fail.
 
 use kavach_kir::ir::*;
-use kavach_kir::walk::{any_expr, any_in_block, exprs_mut};
+use kavach_kir::walk::{any_expr, any_in_block, exprs_mut, locals_mut};
+use parts::*;
+use std::collections::HashSet;
 
-pub fn fuse_loops(f: &mut Function, shapes: &[Shape]) {
+/// Whether it fused any loops.
+/// `on_cores` has the lines whose loops are spread over cores (`par.rs`),
+/// which reads the steps of an exact sum as they were written.
+pub fn fuse_loops(f: &mut Function, shapes: &[Shape], on_cores: &HashSet<u32>) -> bool {
     let log = std::env::var_os("KAVACH_FUSE_SKELETON").is_some() && f.name == "main";
     if log {
         eprintln!("skeleton of {} before:", f.name);
@@ -41,13 +46,17 @@ pub fn fuse_loops(f: &mut Function, shapes: &[Shape]) {
         reads,
         shapes,
         name: &f.name,
+        on_cores,
+        fused: false,
     };
     cx.block(&mut f.body);
+    let fused = cx.fused;
     f.locals = cx.locals;
     if log {
         eprintln!("skeleton of {} after:", f.name);
         hoist::skeleton(&f.body, 1);
     }
+    fused
 }
 
 struct Cx<'a> {
@@ -56,6 +65,9 @@ struct Cx<'a> {
     reads: Vec<usize>,
     shapes: &'a [Shape],
     name: &'a str,
+    on_cores: &'a HashSet<u32>,
+    /// Some loops were fused.
+    fused: bool,
 }
 
 /// A loop that builds list `acc`: `{ <head>; var acc = []; <each> } acc`,
@@ -129,18 +141,19 @@ impl Cx<'_> {
         let p = producer(made)?;
         let mut next = next.clone();
         let consumer = first_evaluated(&mut next)?;
-        let fast = self.fused(&p, *a, consumer)?;
+        let fast = self.fast(&p, *a, consumer)?;
         let slow = self.slow(&p, checks, &fast, consumer);
         if std::env::var_os("KAVACH_FUSE_LOG").is_some() {
             eprintln!("fuse: {} line {}", self.name, consumer.line);
         }
         consumer.kind = ExprKind::Fallback(fast, slow);
+        self.fused = true;
         Some(next)
     }
 
     /// The fast block: `consumer`'s loop over `a` run inside `p`'s loop,
     /// for each item `p` would push. Its locals are new ones.
-    fn fused(&mut self, p: &Producer, a: Local, consumer: &Expr) -> Option<Block> {
+    fn fast(&mut self, p: &Producer, a: Local, consumer: &Expr) -> Option<Block> {
         let ExprKind::Block(c) = &consumer.kind else {
             return None;
         };
@@ -157,38 +170,68 @@ impl Cx<'_> {
         else {
             return None;
         };
-        let constant = |e: &Expr| match &e.kind {
-            ExprKind::List(items) => items.is_empty(),
-            kind => matches!(
-                kind,
-                ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Bool(_) | ExprKind::None
-            ),
-        };
         if !matches!(from.kind, ExprKind::Local(x) | ExprKind::Move(x) if x == a)
             || list != src2
             || !lets
                 .iter()
-                .all(|s| matches!(s, Stmt::Let(_, e) if constant(e)))
-            || mentions(body2, &[*src2, *index2])
+                .all(|s| matches!(s, Stmt::Let(_, e) if starts(e)))
+            || (sums_exactly(lets) && any_expr(consumer, &mut |e| self.on_cores.contains(&e.line)))
+            || mentions(body2, &[*src2])
             || c.value
                 .as_ref()
                 .is_some_and(|v| mentions_expr(v, &[*src2, *index2, *var2]))
         {
             return None;
         }
+        // The items the consumer has read, when its body asks (`enumerate`).
+        let count = mentions(body2, &[*index2]).then(|| {
+            self.locals.push(Type::I64);
+            self.reads.push(0);
+            (self.locals.len() - 1) as Local
+        });
         // Each push of an item becomes the consumer's loop body for it.
         let mut body = p.body.clone();
         exprs_mut(&mut body, &mut |e| {
             if let ExprKind::Assign(l, value) = &e.kind
                 && let (true, ExprKind::Rt(RtOp::ListPush, args)) = (*l == p.acc, &value.kind)
             {
-                let mut stmts = vec![Stmt::Let(*var2, args[1].clone())];
-                stmts.extend(body2.stmts.iter().cloned());
+                let (item, line) = (&args[1], e.line);
+                let mut stmts = Vec::new();
+                if let Some(count) = count {
+                    stmts.push(Stmt::Let(*index2, read(count, Type::I64, line)));
+                }
+                // A pair passed on as it is needs no name of its own, so
+                // it can be taken apart (`tuple_lets.rs`).
+                match item.kind {
+                    ExprKind::Local(x) | ExprKind::Move(x)
+                        if self.is_tuple(item.ty)
+                            && !assigned(body2, *var2)
+                            && !assigned(p.body, x) =>
+                    {
+                        let mut same = body2.clone();
+                        locals_mut(&mut same, &mut |l| {
+                            if *l == *var2 {
+                                *l = x;
+                            }
+                        });
+                        stmts.extend(same.stmts);
+                    }
+                    _ => {
+                        stmts.push(Stmt::Let(*var2, item.clone()));
+                        stmts.extend(body2.stmts.iter().cloned());
+                    }
+                }
+                if let Some(count) = count {
+                    stmts.push(next(count, line));
+                }
                 e.kind = ExprKind::Block(Block { stmts, value: None });
             }
         });
         let mut stmts = p.head.to_vec();
         stmts.extend(lets.iter().cloned());
+        if let Some(count) = count {
+            stmts.push(Stmt::Let(count, int(0, consumer.line)));
+        }
         stmts.push(slow::with_body(p.each, body));
         let fast = Block {
             stmts,
@@ -201,7 +244,7 @@ impl Cx<'_> {
         if mentions(&fast, &[p.acc])
             || body2.value.is_some()
             || !self.pure(&fast)
-            || (stops && slow::can_panic(p.body))
+            || (stops && self.can_panic(p.body))
             || lets
                 .iter()
                 .any(|s| matches!(s, Stmt::Let(l, _) if self.read_outside(*l, c)))
@@ -209,6 +252,10 @@ impl Cx<'_> {
             return None;
         }
         Some(self.renamed(fast))
+    }
+
+    fn is_tuple(&self, t: Type) -> bool {
+        matches!(t, Type::Ref(id) if matches!(self.shapes.get(id as usize), Some(Shape::Tuple(_))))
     }
 
     /// Whether local `l` is read outside block `c`.
@@ -262,7 +309,11 @@ impl Cx<'_> {
                 ExprKind::Unary(_, x) => x.ty.is_ref(),
                 ExprKind::Binary(_, x, _) => x.ty.is_ref() && !is_text(x.ty),
                 ExprKind::Convert(x, _) => !(e.ty.is_float() && x.ty.is_int()),
-                ExprKind::Index(base, _) => !is_list(base.ty),
+                ExprKind::Index(base, _) => !is_list(base.ty) && !self.is_tuple(base.ty),
+                // An exact sum the block keeps to itself.
+                ExprKind::Rt(RtOp::ExactAddList | RtOp::ExactEnd, args) => {
+                    !matches!(args[0].kind, ExprKind::Local(l) | ExprKind::Move(l) if own.contains(&l))
+                }
                 ExprKind::Rt(op, _) => !matches!(
                     op,
                     RtOp::StrLen
@@ -270,6 +321,8 @@ impl Cx<'_> {
                         | RtOp::ListLen
                         | RtOp::ListIsEmpty
                         | RtOp::ListPush
+                        | RtOp::ListTruncate
+                        | RtOp::ExactNew
                 ),
                 _ => true,
             })
@@ -398,20 +451,8 @@ fn defined(b: &Block, out: &mut Vec<Local>) {
     out.dedup();
 }
 
-/// Whether `b` reads, moves or assigns any of `ls`.
-fn mentions(b: &Block, ls: &[Local]) -> bool {
-    any_in_block(b, &mut |e| touches(e, ls))
-}
-
-fn mentions_expr(e: &Expr, ls: &[Local]) -> bool {
-    any_expr(e, &mut |e| touches(e, ls))
-}
-
-fn touches(e: &Expr, ls: &[Local]) -> bool {
-    matches!(e.kind, ExprKind::Local(l) | ExprKind::Move(l) | ExprKind::Assign(l, _) if ls.contains(&l))
-}
-
 mod hoist;
+mod parts;
 mod slow;
 #[cfg(test)]
 mod tests;

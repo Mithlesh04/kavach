@@ -102,7 +102,7 @@ fn add_up() -> Stmt {
 }
 
 fn fuse(mut f: Function) -> Function {
-    fuse_loops(&mut f, &[Shape::List(Type::I64)]);
+    fuse_loops(&mut f, &[Shape::List(Type::I64)], &Default::default());
     f
 }
 

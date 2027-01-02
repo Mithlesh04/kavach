@@ -1,0 +1,81 @@
+// Rule: a chain through `enumerate`, or one that ends in a sum of floats, gives what its steps give in turn, wherever `enumerate` stands and whatever the items are, and it panics where they would.
+// Spec: 6.1
+// expect output: 40 40
+// expect output: 50 50
+// expect output: 30 30
+// expect output: 4 4
+// expect output: 1 1
+// expect output: 0:b 1:cc 0:b 1:cc
+// expect output: 12 12
+// expect output: 11.25 11.25
+// expect output: 0.1 0.1
+// expect output: true true
+// expect output: (1, 2) (1, 2)
+// expect output: 60 60
+// expect panic: division by zero
+
+type Row {
+    name: String
+    size: Int
+}
+
+fn told(a: String, b: String) {
+    print(`{a} {b}`)
+}
+
+fn main() {
+    const xs = [0, 1, 2, 3, 4]
+    const rows = [Row(name: "a", size: 1), Row(name: "b", size: 2), Row(name: "cc", size: 3)]
+
+    // First, after a `filter`, and after a `map`.
+    const a1 = xs.enumerate()
+    const a2 = a1.map(p => p.0 * p.1 + 2)
+    told(`{xs.enumerate().map(p => p.0 * p.1 + 2).sum(x => x)}`, `{a2.sum(x => x)}`)
+    const b1 = xs.map(x => x * 2)
+    const b2 = b1.enumerate()
+    const b3 = b2.sum(p => p.0 + p.1 + 4)
+    told(`{xs.map(x => x * 2).enumerate().sum(p => p.0 + p.1 + 4)}`, `{b3}`)
+    const c1 = xs.filter(x => x > 1)
+    const c2 = c1.enumerate()
+    const c3 = c2.sum(p => p.0 * 10 + p.1 - p.1)
+    told(`{xs.filter(x => x > 1).enumerate().sum(p => p.0 * 10 + p.1 - p.1)}`, `{c3}`)
+
+    // Pairs passed on as they are, and pairs of pairs.
+    const d = xs.enumerate().filter(p => p.0 % 2 == 0)
+    told(`{xs.enumerate().filter(p => p.0 % 2 == 0).map(p => p.1).filter(x => x > 2).sum(x => x)}`, `{d.sum(p => if p.1 > 2 { p.1 } else { 0 })}`)
+    const e1 = xs.filter(x => x > 2).enumerate()
+    const e2 = e1.enumerate()
+    told(`{xs.filter(x => x > 2).enumerate().enumerate().sum(p => p.0 * (p.1.1 - 3))}`, `{e2.sum(p => p.0 * (p.1.1 - 3))}`)
+
+    // Records and text.
+    const f1 = rows.filter(r => r.size > 1)
+    const f2 = f1.enumerate()
+    told(rows.filter(r => r.size > 1).enumerate().map(p => `{p.0}:{p.1.name}`).join(" "), f2.map(p => `{p.0}:{p.1.name}`).join(" "))
+    const g1 = rows.map(r => r.size * 2)
+    told(`{rows.map(r => r.size * 2).sum(s => s)}`, `{g1.sum(s => s)}`)
+
+    // Sums of floats, rounded once.
+    const h1 = xs.map(x => Float(x) * 1.125)
+    told(`{xs.map(x => Float(x) * 1.125).sum(x => x)}`, `{h1.sum(x => x)}`)
+    const i1 = [1e100, 0.1, -1e100].filter(x => x != 0.0)
+    told(`{[1e100, 0.1, -1e100].filter(x => x != 0.0).sum(x => x)}`, `{i1.sum(x => x)}`)
+
+    // Ends that stop early.
+    const j1 = xs.map(x => x % 3).enumerate()
+    told(`{xs.map(x => x % 3).enumerate().any(p => p.0 == 2 and p.1 == 2)}`, `{j1.any(p => p.0 == 2 and p.1 == 2)}`)
+    const k1 = xs.filter(x => x > 0).enumerate()
+    told(`{xs.filter(x => x > 0).enumerate().find(p => p.1 == 2) ?? (9, 9)}`, `{k1.find(p => p.1 == 2) ?? (9, 9)}`)
+
+    // A chain in a loop starts its count again each round.
+    let (m, n) = (0, 0)
+    for i in 1..=3 {
+        m += xs.filter(x => x >= 1).enumerate().sum(p => p.0 * i) + 8 * (i - 1)
+        const all = xs.filter(x => x >= 1)
+        n += all.enumerate().sum(p => p.0 * i) + 8 * (i - 1)
+    }
+    told(`{m}`, `{n}`)
+
+    // The division fails on the third item, before the sum would overflow.
+    const top = 9_223_372_036_854_775_807
+    print(xs.enumerate().map(p => top / (p.0 - 2)).sum(x => x))
+}

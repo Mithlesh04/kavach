@@ -196,8 +196,11 @@ pub(crate) fn finish(
         if on("jam") {
             kavach_passes::jam::jam_loops(f);
         }
-        if on("fuse") {
-            kavach_passes::fuse::fuse_loops(f, shapes);
+        // The pairs of an `enumerate` are taken apart once its loop is
+        // fused with the one that reads them.
+        if on("fuse") && kavach_passes::fuse::fuse_loops(f, shapes, &l.on_cores) && on("tuple_lets")
+        {
+            kavach_passes::tuple_lets::split_tuple_lets(f, shapes);
         }
         if on("version") {
             kavach_passes::version::version_loops(f);

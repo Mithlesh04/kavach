@@ -6,6 +6,7 @@
 //! is pulled apart into the statement sequence the pairwise fusing
 //! in `fuse.rs` matches, one stage per `let`.
 
+use super::parts::sums_exactly;
 use super::{Cx, defined, first_evaluated};
 use kavach_kir::ir::*;
 use kavach_kir::walk::any_in_block;
@@ -19,11 +20,14 @@ impl Cx<'_> {
         if let ExprKind::Block(inner) = &mut e.kind {
             // A block whose value is a block runs its statements, then
             // the value block: the statements move out in front, and
-            // the value block stays whole, the shape `fuse` matches.
-            while matches!(
-                inner.value.as_deref().map(|v| &v.kind),
-                Some(ExprKind::Block(_))
-            ) {
+            // the value block stays whole, the shape `fuse` matches. An
+            // exact sum's value is a block that ends the sum: it stays.
+            while !sums_exactly(&inner.stmts)
+                && matches!(
+                    inner.value.as_deref().map(|v| &v.kind),
+                    Some(ExprKind::Block(_))
+                )
+            {
                 let ExprKind::Block(vb) = inner.value.take().unwrap().kind else {
                     unreachable!()
                 };

@@ -83,6 +83,38 @@ impl Cx<'_> {
         });
         b
     }
+
+    /// Whether running `b` may fail a check: integer arithmetic that may
+    /// overflow, a division by what may be zero, a checked conversion, an
+    /// index, a call. A producer's push onto its own list is no check.
+    pub(super) fn can_panic(&self, b: &Block) -> bool {
+        any_in_block(b, &mut |e| match &e.kind {
+            ExprKind::Binary(op, _, y) if e.ty.is_int() => match op {
+                BinOp::Add | BinOp::Sub | BinOp::Mul | BinOp::Shl | BinOp::Shr => true,
+                BinOp::Div | BinOp::Rem => !matches!(y.kind, ExprKind::Int(n) if n != 0 && n != -1),
+                _ => false,
+            },
+            ExprKind::Unary(UnOp::Neg, x) => x.ty.is_int(),
+            ExprKind::Convert(_, checked) => *checked,
+            // A part of a tuple is always there.
+            ExprKind::Index(base, _) => !self.is_tuple(base.ty),
+            ExprKind::Unwrap(_)
+            | ExprKind::Panic(_)
+            | ExprKind::Call(..)
+            | ExprKind::CallValue(..)
+            | ExprKind::Fail(_)
+            | ExprKind::Parse(_) => true,
+            ExprKind::Rt(op, _) => !matches!(
+                op,
+                RtOp::StrLen
+                    | RtOp::StrIsEmpty
+                    | RtOp::ListLen
+                    | RtOp::ListIsEmpty
+                    | RtOp::ListPush
+            ),
+            _ => false,
+        })
+    }
 }
 
 /// Loop statement `each` with `body` in place of its own.
@@ -158,31 +190,4 @@ fn expr_ok(e: &mut Expr, nested: bool) -> bool {
     let mut ok = true;
     walk::parts(e, &mut |p| ok &= part_ok(p, nested));
     ok
-}
-
-/// Whether running `b` may fail a check: integer arithmetic that may
-/// overflow, a division by what may be zero, a checked conversion, an
-/// index, a call. A producer's push onto its own list is no check.
-pub(super) fn can_panic(b: &Block) -> bool {
-    any_in_block(b, &mut |e| match &e.kind {
-        ExprKind::Binary(op, _, y) if e.ty.is_int() => match op {
-            BinOp::Add | BinOp::Sub | BinOp::Mul | BinOp::Shl | BinOp::Shr => true,
-            BinOp::Div | BinOp::Rem => !matches!(y.kind, ExprKind::Int(n) if n != 0 && n != -1),
-            _ => false,
-        },
-        ExprKind::Unary(UnOp::Neg, x) => x.ty.is_int(),
-        ExprKind::Convert(_, checked) => *checked,
-        ExprKind::Index(..)
-        | ExprKind::Unwrap(_)
-        | ExprKind::Panic(_)
-        | ExprKind::Call(..)
-        | ExprKind::CallValue(..)
-        | ExprKind::Fail(_)
-        | ExprKind::Parse(_) => true,
-        ExprKind::Rt(op, _) => !matches!(
-            op,
-            RtOp::StrLen | RtOp::StrIsEmpty | RtOp::ListLen | RtOp::ListIsEmpty | RtOp::ListPush
-        ),
-        _ => false,
-    })
 }
