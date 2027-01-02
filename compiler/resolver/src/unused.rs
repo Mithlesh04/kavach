@@ -116,12 +116,19 @@ impl Resolver {
             let kind = self.res.hides.get(id).map(|&o| self.res.defs[o].kind);
             kind == Some(DefKind::Local { mutable: true })
         };
+        // `type P = Point` makes a variant, where the type `Point` was
+        // most likely meant: the error at a use of `P` says so (2.6).
+        let meant: HashSet<&str> = (self.union_variants.values())
+            .filter(|vs| vs.len() == 1)
+            .flat_map(|vs| vs.keys().map(String::as_str))
+            .collect();
         let mut found = Vec::new();
         for (id, d) in self.res.defs.iter().enumerate() {
             let declared = matches!(d.kind, DefKind::Fn | DefKind::Type) && top.contains(&id);
             if !(matches!(d.kind, DefKind::Local { .. }) || declared)
                 || d.name.starts_with('_')
                 || used.contains(&id)
+                || (d.kind == DefKind::Type && meant.contains(d.name.as_str()))
                 || self.modules.out.contains(&id)
                 || (d.kind == DefKind::Fn && d.name == "main")
             {

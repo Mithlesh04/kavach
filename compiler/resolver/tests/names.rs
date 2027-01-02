@@ -231,6 +231,26 @@ fn unused_names_are_a_warning() {
     assert_eq!(named, ["i", "never", "rest"], "{:?}", res.warnings);
 }
 
+#[test]
+fn a_type_meant_by_a_union_of_one_variant_is_no_unused_name() {
+    // `P` is a union (spec 2.6), which its uses are told; `Other` is
+    // named by nothing.
+    let src = "type Point { x: Int }
+type Other { x: Int }
+type P = Point
+fn main() {
+  print(P(x: 3).x)
+}";
+    let parsed = kavach_parser::parse(src);
+    let res = resolve(&parsed.file);
+    let messages: Vec<&str> = res.warnings.iter().map(|w| w.message.as_str()).collect();
+    assert_eq!(messages.len(), 1, "{messages:?}");
+    assert!(
+        messages[0].starts_with("`Other` is never used"),
+        "{messages:?}"
+    );
+}
+
 /// `parts` (module name, source) parsed together as one program, the
 /// first the entry file, and resolved.
 fn resolve_parts(parts: &[(&str, &str)]) -> (String, kavach_resolver::Resolution) {
