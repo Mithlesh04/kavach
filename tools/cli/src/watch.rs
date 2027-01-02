@@ -10,6 +10,7 @@
 use crate::arguments;
 use crate::watched::{Changes, Looker, home};
 use kavach_driver::Compiled;
+use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitCode};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -19,6 +20,35 @@ use std::time::Duration;
 /// The variable naming the file a program run by `--watch` notes the
 /// files it reads in (`kavach_runtime_core::reads`).
 pub(crate) const READS: &str = "KAVACH_WATCH_READS";
+
+/// The variable naming the file a watching process holds locked while it
+/// lives. The program it runs waits for the lock, and ends when it gets it:
+/// the system frees it however the watching process ends, also when it is
+/// killed, and the program would else live on, its port taken.
+pub(crate) const HELD: &str = "KAVACH_WATCH_HELD";
+
+/// A locked file for [`HELD`], and where it is; `None` where the system
+/// gives none.
+pub(crate) fn hold() -> Option<(File, PathBuf)> {
+    let path = std::env::temp_dir().join(format!("kavach-held-{}.txt", std::process::id()));
+    let file = File::create(&path).ok()?;
+    file.lock().ok()?;
+    Some((file, path))
+}
+
+/// Ends this process when the one watching it ends, if one is.
+pub(crate) fn end_with_watcher() {
+    let Some(path) = std::env::var_os(HELD) else {
+        return;
+    };
+    let Ok(file) = File::open(&path) else { return };
+    std::thread::spawn(move || {
+        if file.lock().is_ok() {
+            let _ = std::fs::remove_file(path);
+            std::process::exit(1);
+        }
+    });
+}
 
 /// `kavach run --watch …`; `None` for any other command.
 pub(crate) fn watch(args: &[String]) -> Option<ExitCode> {
@@ -40,7 +70,9 @@ pub(crate) fn watch(args: &[String]) -> Option<ExitCode> {
         .find(|a| a.ends_with(".kav"))
         .map(String::as_str);
     let mut looker = Looker::new(home(file), watched(&once), Some(log.clone()));
-    let mut child = start(&me, &once, &log);
+    let held = hold();
+    let held = held.as_ref().map(|(_, path)| path.as_path());
+    let mut child = start(&me, &once, &log, held);
     loop {
         std::thread::sleep(Duration::from_millis(300));
         let Some(changes) = looker.poll() else {
@@ -53,12 +85,17 @@ pub(crate) fn watch(args: &[String]) -> Option<ExitCode> {
         // The program may embed other files now, and reads them again.
         looker.restart(watched(&once));
         eprintln!("-- running again: {} changed", changes.shown());
-        child = start(&me, &once, &log);
+        child = start(&me, &once, &log, held);
     }
 }
 
-fn start(me: &Path, args: &[String], log: &Path) -> Option<Child> {
-    Command::new(me).args(args).env(READS, log).spawn().ok()
+fn start(me: &Path, args: &[String], log: &Path, held: Option<&Path>) -> Option<Child> {
+    let mut command = Command::new(me);
+    command.args(args).env(READS, log);
+    if let Some(held) = held {
+        command.env(HELD, held);
+    }
+    command.spawn().ok()
 }
 
 /// What to watch: the project's source folder (spec 10.3) and

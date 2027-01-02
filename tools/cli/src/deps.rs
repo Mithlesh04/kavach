@@ -67,12 +67,12 @@ fn update_all(home: &Path) -> Result<BTreeSet<String>, String> {
 }
 
 /// `kavach add <name> --path <folder>` or `kavach add <name> --git <url>
-/// [--tag T | --branch B | --rev C] [--unsafe]`: the entry added to
+/// [--tag T | --branch B | --rev C] [--dir D] [--unsafe]`: the entry added to
 /// `[dependencies]`, then fetched.
 pub fn add(args: &[&str]) -> ExitCode {
     let usage = || {
         eprintln!(
-            "usage: kavach add <name> --path <folder> | --git <url> [--tag T | --branch B | --rev C] [--unsafe]"
+            "usage: kavach add <name> --path <folder> | --git <url> [--tag T | --branch B | --rev C] [--dir <folder in it>] [--unsafe]"
         );
         ExitCode::from(2)
     };
@@ -84,7 +84,7 @@ pub fn add(args: &[&str]) -> ExitCode {
     while let Some(flag) = it.next() {
         match *flag {
             "--unsafe" => parts.push("unsafe = true".to_string()),
-            "--path" | "--git" | "--tag" | "--branch" | "--rev" => match it.next() {
+            "--path" | "--git" | "--tag" | "--branch" | "--rev" | "--dir" => match it.next() {
                 Some(v) => parts.push(format!("{} = \"{}\"", &flag[2..], v.replace('\\', "/"))),
                 None => return usage(),
             },
@@ -97,7 +97,8 @@ pub fn add(args: &[&str]) -> ExitCode {
     };
     // One place to get it from, and at most one version of it.
     let versions = given(&["tag", "branch", "rev"]);
-    if given(&["path", "git"]) != 1 || versions > given(&["git"]) {
+    let git = given(&["git"]);
+    if given(&["path", "git"]) != 1 || versions > git || given(&["dir"]) > git {
         return usage();
     }
     let root = match project_root() {
@@ -158,8 +159,9 @@ pub fn add(args: &[&str]) -> ExitCode {
     }
 }
 
-/// The capabilities the library `lib` (its `src/lib.kav`) uses anywhere,
-/// by name, sorted.
+/// The capabilities the code of the library `lib` (its `src/lib.kav`), and
+/// of the packages it uses, uses anywhere, by name, sorted. What the
+/// standard library's own functions use is no use of the package's.
 fn uses_of(lib: &Path) -> Vec<String> {
     let Ok(options) = kavach_pipeline::options(lib) else {
         return Vec::new();
@@ -169,10 +171,15 @@ fn uses_of(lib: &Path) -> Vec<String> {
     };
     // The front end alone: what it uses is known once it is checked.
     let compiled = kavach_driver::compile_sources(sources, options);
-    let mut caps: Vec<String> = compiled
-        .uses
-        .values()
-        .flatten()
+    let res = &compiled.resolution;
+    let of_std = |def: &usize| {
+        let at = res.defs[*def].span.map(|s| res.module_at(s.start));
+        (at.and_then(|m| res.modules.get(m)))
+            .is_some_and(|m| m.name == "std" || m.name.starts_with("std."))
+    };
+    let uses = compiled.uses.iter().filter(|(def, _)| !of_std(def));
+    let mut caps: Vec<String> = uses
+        .flat_map(|(_, caps)| caps)
         .map(|c| {
             c.split_once('.')
                 .map_or(c.as_str(), |(base, _)| base)

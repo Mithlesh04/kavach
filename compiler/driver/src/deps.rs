@@ -12,9 +12,7 @@
 //! network; compiling reads the lock and the folders.
 
 use crate::dep_asked::{Above, Asked, From};
-use crate::dep_sums;
 use crate::fetch_checks::{is_commit, is_device_name, is_folder, unsafe_url};
-use crate::git_fetch::{checkout, commit_of};
 use crate::layout::Layout;
 use crate::lock_file::{Locked, lock_text, plain, read_lock};
 use crate::project::Source;
@@ -287,37 +285,14 @@ pub fn resolve(top: &Path, fetch: bool) -> Result<Vec<Package>, String> {
                 None,
             ),
             From::Git(url, want, dir) => {
-                let (commit, sum) = match locked.get(&dep.name) {
-                    Some(l) if l.url == *url => (l.commit.clone(), Some(l.sha256.as_str())),
-                    _ if fetch => (commit_of(url, want)?, None),
-                    _ => {
-                        return Err(format!(
-                            "dependency `{}` is not in kavach.lock: run `kavach update`",
-                            dep.name
-                        ));
-                    }
+                let ask = crate::git_fetch::Ask {
+                    home,
+                    name: &dep.name,
+                    url,
+                    want,
+                    dir: dir.as_deref(),
                 };
-                // Not in the lock yet: a copy already there is fetched
-                // again, once, so its sum is the repository's.
-                let fresh = sum.is_none() && !found.iter().any(|p| p.name == dep.name);
-                let fetched = checkout(home, &dep.name, url, &commit, fetch, fresh)?;
-                let sha256 = dep_sums::check(home, &dep.name, &fetched, sum)?;
-                let root = match dir {
-                    Some(d) => fetched.join(d),
-                    None => fetched,
-                };
-                if !root.join("kavach.toml").is_file() {
-                    return Err(format!(
-                        "dependency `{}`: {url} has no package at `{}`",
-                        dep.name,
-                        dir.as_deref().unwrap_or(".")
-                    ));
-                }
-                let lock = Locked {
-                    url: url.clone(),
-                    commit,
-                    sha256,
-                };
+                let (root, lock) = ask.get(&locked, &found, fetch)?;
                 (root, Some(lock))
             }
         };

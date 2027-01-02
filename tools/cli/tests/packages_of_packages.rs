@@ -204,9 +204,9 @@ fn a_fetched_package_names_its_neighbour_by_path() {
     assert_eq!(all.run("app", entry, main), Ok("300\n".to_string()));
     let lock = fs::read_to_string(dir.join("app/kavach.lock")).unwrap();
     assert_eq!(lock.matches("[[package]]").count(), 2, "{lock}");
-    assert!(
-        dir.join("app/kavach_modules/coins/packages/coins/src/lib.kav")
-            .is_file()
-    );
+    // One copy of the repository holds both.
+    let modules = dir.join("app/kavach_modules");
+    let shared = modules.join("router/packages/coins/src/lib.kav");
+    assert!(shared.is_file() && !modules.join("coins").exists());
     let _ = fs::remove_dir_all(&dir);
 }

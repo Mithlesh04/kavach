@@ -147,3 +147,26 @@ fn an_embedded_file_runs_a_hot_program_again_and_says_so() {
     );
     assert!(!said.contains("types changed"), "{said}");
 }
+
+/// Killed, the watching process takes the program it runs with it, so the
+/// program's port is free again (Rath's report, 2027-01-02).
+#[test]
+fn a_program_ends_with_the_watch_that_runs_it() {
+    let dir = scratch("watch-killed");
+    let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let at = free.local_addr().unwrap();
+    drop(free);
+    let src = format!(
+        "use std.net\nuse std.time\n\nfn main() ! Error uses Net, Clock {{\n    const door = try net.listen(\"{at}\")\n    print(\"open\")\n    time.sleep(120.seconds)\n    door.close()\n}}\n"
+    );
+    std::fs::write(dir.join("main.kav"), src).unwrap();
+    let (child, rx) = start(&dir, &["--watch"]);
+    wait_for(&rx, "open");
+    assert!(std::net::TcpListener::bind(at).is_err());
+    stop(child, &dir);
+    let free = || {
+        std::thread::sleep(Duration::from_millis(200));
+        std::net::TcpListener::bind(at).is_ok()
+    };
+    assert!((0..50).any(|_| free()), "the program still holds {at}");
+}

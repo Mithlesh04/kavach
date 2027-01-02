@@ -56,6 +56,10 @@ fn run_hot(mut command: Command, _why: &Path) -> ExitCode {
 /// why in `why`.
 #[cfg(not(unix))]
 fn run_hot(mut command: Command, why: &Path) -> ExitCode {
+    let held = crate::watch::hold();
+    if let Some((_, path)) = &held {
+        command.env(crate::watch::HELD, path);
+    }
     loop {
         let _ = std::fs::remove_file(why);
         let status = command.status();

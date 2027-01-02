@@ -87,6 +87,7 @@ fn cli() -> ExitCode {
     if let Some(log) = std::env::var_os(watch::READS) {
         kavach_runtime_core::reads::start(Some(std::path::Path::new(&log)));
     }
+    watch::end_with_watcher();
     let given: Vec<String> = std::env::args().skip(1).collect();
     let (args, env_flags) = match env::take_flags(given.clone()) {
         Ok(taken) => taken,

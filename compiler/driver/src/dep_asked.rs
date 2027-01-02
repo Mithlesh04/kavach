@@ -105,13 +105,15 @@ pub(crate) fn in_repository(
             path.display()
         )
     };
-    let Some((owner, git)) = (found.iter())
-        .find(|p| p.root == from)
-        .and_then(|p| Some((p, p.git.as_ref()?)))
-    else {
+    let owner = found.iter().find(|p| p.root == from);
+    let Some((git, repository)) = owner.and_then(|p| {
+        Some((
+            p.git.as_ref()?,
+            crate::git_fetch::repository(home, &p.root)?,
+        ))
+    }) else {
         return Err(outside());
     };
-    let repository = home.join("kavach_modules").join(&owner.name);
     // `../core` is read as written: the folder may not be there.
     let mut at = PathBuf::new();
     for part in path.components() {

@@ -61,7 +61,7 @@ usage:
   kavach fmt [files or folders] [--check]   set the layout of these, or of every file
                             of the project and its workspace members; --check only lists what isn't (spec 12.7)
   kavach add <name> --path <folder>   add a dependency from a folder (spec 10.12)
-  kavach add <name> --git <url> [--tag T | --branch B | --rev C] [--unsafe]
+  kavach add <name> --git <url> [--tag T | --branch B | --rev C] [--dir <folder in it>] [--unsafe]
                             add one from git; both fetch it and write kavach.lock
   kavach update             fetch every git dependency again, rewrite kavach.lock (spec 10.12)
   kavach audit [--fail-on-unsafe] [--format json]   list unsafe code, revealed secrets, capability

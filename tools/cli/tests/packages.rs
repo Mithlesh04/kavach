@@ -244,3 +244,100 @@ fn a_changed_copy_of_a_dependency_is_refused() {
 
     let _ = fs::remove_dir_all(&dir);
 }
+
+/// A package in a folder of a repository, added with `--dir`: its `can`
+/// lists what its own code uses, not what the standard library's functions,
+/// its tests or the repository's other packages do. The package beside it
+/// shares its folder, fetched without the history.
+#[test]
+fn a_package_of_a_bigger_repository_is_added_with_only_what_it_uses() {
+    if Command::new("git").arg("--version").output().is_err() {
+        return;
+    }
+    let dir = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("kavach-packages-dir-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    let repo = dir.join("repo");
+    let web = repo.join("packages/web");
+    project(
+        &web,
+        "web",
+        "\n[dependencies]\ncore = { path = \"../core\", can = [\"Clock\"] }\n",
+    );
+    fs::write(
+        web.join("src/lib.kav"),
+        "use core\nuse std.http\nuse std.net\n\npub(out) fn open(at: String) -> net.Listener ! Error uses Net {\n    try net.listen(at)\n}\n\npub(out) fn hello() -> http.Response {\n    http.text(200, core.name())\n}\n",
+    )
+    .unwrap();
+    fs::create_dir_all(web.join("tests")).unwrap();
+    fs::write(
+        web.join("tests/wrong.kav"),
+        "use std.fs\n\nfn main() uses Fs {\n    fs.nothing()\n}\n",
+    )
+    .unwrap();
+    let core = repo.join("packages/core");
+    project(&core, "core", "");
+    fs::write(
+        core.join("src/lib.kav"),
+        "pub(out) fn name() -> String {\n    \"core\"\n}\n",
+    )
+    .unwrap();
+    let other = repo.join("packages/other");
+    project(&other, "other", "");
+    fs::write(
+        other.join("src/lib.kav"),
+        "use std.fs\n\npub(out) fn read() -> String ! Error uses Fs {\n    try fs.read_text(\"a\")\n}\n",
+    )
+    .unwrap();
+    git(&repo, &["init", "-q"]);
+    for more in ["one", "two"] {
+        fs::write(repo.join("README.md"), more).unwrap();
+        git(&repo, &["add", "."]);
+        git(&repo, &["commit", "-qm", more]);
+    }
+    let url = format!("file:///{}", repo.to_string_lossy().replace('\\', "/"))
+        .replace("file:////", "file:///");
+    let app = dir.join("app");
+    project(&app, "app", "");
+    fs::write(
+        app.join("src/main.kav"),
+        "use web\n\nfn main() {\n    print(web.hello().body)\n}\n",
+    )
+    .unwrap();
+
+    let without = kavach(&app, &["add", "web", "--git", &url]);
+    assert!(!without.status.success());
+    let added = kavach(
+        &app,
+        &["add", "web", "--git", &url, "--dir", "packages/web"],
+    );
+    let why = String::from_utf8_lossy(&added.stderr).to_string();
+    assert!(added.status.success(), "{why}");
+    let toml = fs::read_to_string(app.join("kavach.toml")).unwrap();
+    assert!(
+        toml.contains("dir = \"packages/web\", can = [\"Net\"]"),
+        "{toml}"
+    );
+    let checked = kavach(&app, &["check"]);
+    let why = String::from_utf8_lossy(&checked.stderr).to_string();
+    assert!(checked.status.success(), "{why}");
+    // One copy for both, with no history.
+    let copies: Vec<String> = fs::read_dir(app.join("kavach_modules"))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().to_string())
+        .collect();
+    assert_eq!(copies, ["web"]);
+    assert!(app.join("kavach_modules/web/.git/shallow").is_file());
+    let lock = fs::read_to_string(app.join("kavach.lock")).unwrap();
+    assert!(
+        lock.contains("name = \"core\"") && lock.contains("name = \"web\""),
+        "{lock}"
+    );
+    // `--dir` is for a repository only.
+    let refused = kavach(
+        &app,
+        &["add", "core", "--path", "../repo", "--dir", "packages/core"],
+    );
+    assert_eq!(refused.status.code(), Some(2));
+    let _ = fs::remove_dir_all(&dir);
+}
