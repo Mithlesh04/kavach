@@ -145,7 +145,7 @@ impl<'a> Interp<'a> {
             return Err(stop);
         }
         let value = match &f.body {
-            Some(body) => match self.run_body(body) {
+            Some(body) => match self.run_body(f, body) {
                 Ok(v) | Err(Flow::Return(v)) => v,
                 Err(other) => return Err(other),
             },

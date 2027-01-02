@@ -15,6 +15,32 @@ use kavach_ast::{Expr, ExprKind, Ident, Stmt, StmtKind};
 /// always come to their end or panic: nobody can then see `v` without its
 /// value.
 pub fn rebuilds_itself(v: &Ident, value: &Expr) -> bool {
+    let ExprKind::Match { scrutinee, .. } = &value.kind else {
+        return false;
+    };
+    matches!(&scrutinee.kind, ExprKind::Name(id) if id.name == v.name) && read_to_its_end(v, value)
+}
+
+/// Where `v` is read in `v = f(…, v, …)`, when it is given whole to a
+/// function called by its name, and nothing else there reads it or leaves:
+/// the variable may let go of its value for the call, so a function that
+/// ends with a change to it makes that in place (`last_change`).
+pub fn given_once(v: &Ident, value: &Expr) -> Option<u32> {
+    let ExprKind::Call { callee, args, .. } = &value.kind else {
+        return None;
+    };
+    if !matches!(callee.kind, ExprKind::Name(_)) || !read_to_its_end(v, value) {
+        return None;
+    }
+    args.iter().find_map(|a| match &a.value.kind {
+        ExprKind::Name(id) if id.name == v.name => Some(id.span.start),
+        _ => None,
+    })
+}
+
+/// Whether `value` reads `v` just once, and always comes to its end or
+/// panics.
+fn read_to_its_end(v: &Ident, value: &Expr) -> bool {
     struct Look<'a> {
         name: &'a str,
         reads: usize,
@@ -35,12 +61,6 @@ pub fn rebuilds_itself(v: &Ident, value: &Expr) -> bool {
             }
             walk_expr(self, e);
         }
-    }
-    let ExprKind::Match { scrutinee, .. } = &value.kind else {
-        return false;
-    };
-    if !matches!(&scrutinee.kind, ExprKind::Name(id) if id.name == v.name) {
-        return false;
     }
     let mut look = Look {
         name: &v.name,

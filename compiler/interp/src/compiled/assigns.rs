@@ -25,6 +25,16 @@ impl<'a> Interp<'a> {
         value: &'a Expr,
         span: Span,
     ) -> Code<'a> {
+        // `xs = add(xs, x)`: `xs` lets go of its value for the call.
+        if let ExprKind::Name(id) = &target.kind
+            && op.binary().is_none()
+            && self.c.drop_types.is_empty()
+            && self.local(id).is_some()
+            && let Some(read) = kavach_checker::given_once(id, value)
+            && self.calls_by_value(value)
+        {
+            self.tables.last_reads.borrow_mut().insert(read);
+        }
         let code = match (&target.kind, &value.kind) {
             // `s = match s { … }`: `s` lets go of its value (spec 6.1).
             (ExprKind::Name(id), ExprKind::Match { scrutinee, arms })
@@ -170,6 +180,19 @@ impl<'a> Interp<'a> {
                 Err(stop) => Err(stop),
             }
         })
+    }
+
+    /// Whether `call` is of a function of the program's own, by its name,
+    /// that gives no argument back (`inout`).
+    fn calls_by_value(&self, call: &Expr) -> bool {
+        let ExprKind::Call { callee, .. } = &call.kind else {
+            return false;
+        };
+        let ExprKind::Name(f) = &callee.kind else {
+            return false;
+        };
+        (self.use_at(f.span.start).and_then(|d| self.fns.get(&d)))
+            .is_some_and(|f| f.params.iter().all(|p| !p.is_inout))
     }
 
     /// The variable or parameter `id` names, where it is used.

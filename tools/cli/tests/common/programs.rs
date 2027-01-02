@@ -60,8 +60,13 @@ pub fn runnable(path: &Path, src: &str) -> Option<kavach_driver::Compiled> {
         return None;
     }
     // Tagged literals checked too, as `kavach` checks them (spec 10.15).
-    let compiled = kavach_pipeline::check(path, src, Options::default());
-    (!compiled.has_errors()).then_some(compiled)
+    let mut compiled = kavach_pipeline::check(path, src, Options::default());
+    if compiled.has_errors() {
+        return None;
+    }
+    // Made ready to run, as `kavach run` does.
+    compiled.grow_in_place();
+    Some(compiled)
 }
 
 /// The first line of a panic or of `main`'s error, and the line number

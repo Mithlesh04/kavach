@@ -24,6 +24,14 @@ pub trait VisitMut {
     fn stmt(&mut self, s: &mut Stmt) {
         walk_stmt(self, s);
     }
+
+    fn block(&mut self, b: &mut Block) {
+        walk_block(self, b);
+    }
+
+    fn fn_decl(&mut self, f: &mut FnDecl) {
+        walk_fn(self, f);
+    }
 }
 
 pub fn walk_file<V: VisitMut + ?Sized>(v: &mut V, f: &mut File) {
@@ -34,7 +42,7 @@ pub fn walk_file<V: VisitMut + ?Sized>(v: &mut V, f: &mut File) {
 
 pub fn walk_item<V: VisitMut + ?Sized>(v: &mut V, item: &mut Item) {
     match &mut item.kind {
-        ItemKind::Fn(f) => walk_fn(v, f),
+        ItemKind::Fn(f) => v.fn_decl(f),
         ItemKind::Type(t) => {
             walk_generics(v, &mut t.generics);
             t.implements.iter_mut().for_each(|x| v.type_expr(x));
@@ -75,7 +83,7 @@ pub fn walk_item<V: VisitMut + ?Sized>(v: &mut V, item: &mut Item) {
                             v.expr(w);
                         }
                     }
-                    AgentMember::On(f) => walk_fn(v, f),
+                    AgentMember::On(f) => v.fn_decl(f),
                     AgentMember::Model(e) | AgentMember::Settings(e) => v.expr(e),
                 }
             }
@@ -84,7 +92,7 @@ pub fn walk_item<V: VisitMut + ?Sized>(v: &mut V, item: &mut Item) {
         ItemKind::Test(t) => {
             v.expr(&mut t.name);
             t.with.iter_mut().for_each(|(_, x)| v.expr(x));
-            walk_block(v, &mut t.body);
+            v.block(&mut t.body);
         }
         ItemKind::Stmt(s) => v.stmt(s),
     }
@@ -133,7 +141,7 @@ pub fn walk_fn<V: VisitMut + ?Sized>(v: &mut V, f: &mut FnDecl) {
         }
     }
     if let Some(b) = &mut f.body {
-        walk_block(v, b);
+        v.block(b);
     }
 }
 
@@ -168,11 +176,11 @@ pub fn walk_stmt<V: VisitMut + ?Sized>(v: &mut V, s: &mut Stmt) {
             }
             v.pattern(pattern);
             v.expr(iter);
-            walk_block(v, body);
+            v.block(body);
         }
         StmtKind::While { cond, body, .. } => {
             v.expr(cond);
-            walk_block(v, body);
+            v.block(body);
         }
         StmtKind::Assert(e) | StmtKind::Expr(e) => v.expr(e),
     }
@@ -273,7 +281,7 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
         } => {
             v.pattern(pattern);
             v.expr(iter);
-            walk_block(v, body);
+            v.block(body);
         }
         ExprKind::FromEnd(x) => v.expr(x),
         ExprKind::Part { start, end, step } => {
@@ -333,7 +341,7 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
             otherwise,
         } => {
             v.expr(cond);
-            walk_block(v, then);
+            v.block(then);
             if let Some(o) = otherwise {
                 v.expr(o);
             }
@@ -345,7 +353,7 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
             ..
         } => {
             v.expr(value);
-            walk_block(v, then);
+            v.block(then);
             if let Some(o) = otherwise {
                 v.expr(o);
             }
@@ -375,14 +383,14 @@ pub fn walk_expr<V: VisitMut + ?Sized>(v: &mut V, e: &mut Expr) {
                 v.expr(&mut arm.body);
             }
         }
-        ExprKind::Block(b) | ExprKind::Arena(b) | ExprKind::Unsafe(b) => walk_block(v, b),
+        ExprKind::Block(b) | ExprKind::Arena(b) | ExprKind::Unsafe(b) => v.block(b),
         ExprKind::Scoped { call, body } => {
             v.expr(call);
-            walk_block(v, body);
+            v.block(body);
         }
         ExprKind::Provide { value, body, .. } => {
             v.expr(value);
-            walk_block(v, body);
+            v.block(body);
         }
         ExprKind::On { place, value } => {
             if let ValuePlace::Cores(Some(n)) | ValuePlace::Gpu(n) = place {

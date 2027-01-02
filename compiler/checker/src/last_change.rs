@@ -9,6 +9,8 @@
 //! what is added (spec 6.2). The change may be to a field of a record:
 //! `m.names[k] = v`. Both engines read this one answer.
 
+mod in_place;
+
 use crate::catalog::changes_in_place;
 use crate::ty::{Prim, Ty};
 use kavach_ast::visit::{VisitMut, walk_expr};
@@ -16,6 +18,8 @@ use kavach_ast::{AssignOp, BinaryOp, Block, Expr, ExprKind, Ident, PatternKind, 
 use kavach_ast::{Stmt, StmtKind, StrPart};
 use kavach_resolver::DefId;
 use std::collections::{HashMap, HashSet};
+
+pub use in_place::{Known, grow_in_place};
 
 /// The changes an update ends with. The first either leaves the value as it
 /// was, with a panic, or is made whole, the others can't panic once `tried`
@@ -87,10 +91,22 @@ pub fn last_change<'a>(
             tried: Vec::new(),
         });
     }
-    let ExprKind::Block(Block { stmts, .. }) = &body.kind else {
-        return None;
-    };
-    let [body @ .., last] = &stmts[..] else {
+    match &body.kind {
+        ExprKind::Block(Block { stmts, .. }) => last_change_of(stmts, given, types, own),
+        _ => None,
+    }
+}
+
+/// The changes that a function with body `stmts` ends with, as
+/// `last_change` finds them.
+pub fn last_change_of<'a>(
+    stmts: &'a [Stmt],
+    given: &dyn Fn(&Ident) -> bool,
+    types: &HashMap<(u32, u32), Ty>,
+    own: &OwnCode,
+) -> Option<LastChange<'a>> {
+    let ty = |e: &Expr| types.get(&e.type_key());
+    let [body @ .., last] = stmts else {
         return None;
     };
     // The changes are the statements after the last `let`.
@@ -103,7 +119,12 @@ pub fn last_change<'a>(
     let StmtKind::Let { pattern, value, .. } = &copy.kind else {
         return None;
     };
-    let (PatternKind::Binding(m), ExprKind::Name(param)) = (&pattern.kind, &value.kind) else {
+    // Or `let m = p with { … }`: `m` shares what the other fields hold.
+    let (from, again) = match &value.kind {
+        ExprKind::With { base, .. } => (&base.kind, true),
+        kind => (kind, false),
+    };
+    let (PatternKind::Binding(m), ExprKind::Name(param)) = (&pattern.kind, from) else {
         return None;
     };
     let is_m = |e: &Expr| matches!(&e.kind, ExprKind::Name(id) if id.name == m.name);
@@ -238,6 +259,10 @@ pub fn last_change<'a>(
     let mut refused = false;
     for (k, change) in changes.iter().enumerate() {
         let quiet = plain_change(&change.kind)?;
+        // A panic would give back `m`, which isn't the value as it was.
+        if again && !(quiet && never_refused(&change.kind, types)) {
+            return None;
+        }
         still &= quiet;
         if quiet && never_refused(&change.kind, types) {
             continue;
@@ -304,7 +329,7 @@ fn can_try(change: &Stmt, earlier: &[Stmt], m: &str, types: &HashMap<(u32, u32),
 
 /// The fields of variable `m` that `e` reads, each as the names on the way
 /// to it: `m.a.b` is `[a, b]`, and `m` alone is empty.
-fn paths(e: &Expr, m: &str, out: &mut Vec<Vec<String>>) {
+pub(crate) fn paths(e: &Expr, m: &str, out: &mut Vec<Vec<String>>) {
     struct Find<'a>(&'a str, &'a mut Vec<Vec<String>>);
     impl VisitMut for Find<'_> {
         fn expr(&mut self, e: &mut Expr) {
@@ -363,7 +388,7 @@ fn never_refused(change: &StmtKind, types: &HashMap<(u32, u32), Ty>) -> bool {
 }
 
 /// Whether plain expression `e` works a number out, which may overflow.
-fn works_out_a_number(e: &Expr, types: &HashMap<(u32, u32), Ty>) -> bool {
+pub(crate) fn works_out_a_number(e: &Expr, types: &HashMap<(u32, u32), Ty>) -> bool {
     let within = |e: &Expr| works_out_a_number(e, types);
     match &e.kind {
         ExprKind::Binary(_, a, b) => {
@@ -412,7 +437,7 @@ fn grows(t: &Ty, x: &Expr) -> bool {
 
 /// Whether working `e` out only reads names, fields and literals, and
 /// works with numbers and text.
-fn plain(e: &Expr, types: &HashMap<(u32, u32), Ty>) -> bool {
+pub(crate) fn plain(e: &Expr, types: &HashMap<(u32, u32), Ty>) -> bool {
     let simple = |e: &Expr| matches!(types.get(&e.type_key()), Some(Ty::Prim(_)));
     match &e.kind {
         ExprKind::Int(_)

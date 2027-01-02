@@ -180,6 +180,26 @@ impl Compiled {
         (self.messages.iter()).any(|m| m.severity == Severity::Warning && !(lone && of_file(m)))
     }
 
+    /// The program made ready to run: a collection that a record is made
+    /// again with grows where it is (`kavach_checker::grow_in_place`). The
+    /// syntax tree is no longer as written, so no tool that reads or
+    /// changes a program calls this.
+    pub fn grow_in_place(&mut self) {
+        if !self.drop_types.is_empty() {
+            return;
+        }
+        let texts = &self.numbers.texts;
+        let known = kavach_checker::Known {
+            src: &self.src,
+            resolution: &mut self.resolution,
+            expr_types: &mut self.expr_types,
+            local_types: &mut self.local_types,
+            invariants: &self.invariant_records,
+            texts: &|at| texts.contains_key(&(at.start, at.end)),
+        };
+        kavach_checker::grow_in_place(&mut self.file, known);
+    }
+
     /// All messages, rendered for a terminal.
     pub fn render(&self) -> String {
         self.messages

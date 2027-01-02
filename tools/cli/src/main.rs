@@ -363,8 +363,8 @@ pub(crate) fn load(path: &str) -> Result<Compiled, ExitCode> {
     shown(read(path)?)
 }
 
-/// `compiled`'s messages printed; it, unless one is an error.
-pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
+/// `compiled`'s messages printed; it, ready to run, unless one is an error.
+pub(crate) fn shown(mut compiled: Compiled) -> Result<Compiled, ExitCode> {
     let messages = short::messages(&compiled).unwrap_or_else(|| compiled.render());
     eprint!("{messages}");
     if compiled.has_errors() {
@@ -380,6 +380,7 @@ pub(crate) fn shown(compiled: Compiled) -> Result<Compiled, ExitCode> {
         );
         return Err(ExitCode::from(1));
     }
+    compiled.grow_in_place();
     Ok(compiled)
 }
 

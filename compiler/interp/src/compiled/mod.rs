@@ -27,7 +27,7 @@ mod stmts;
 use crate::fast_map::FastMap;
 use crate::interp::Interp;
 use crate::value::Eval;
-use kavach_ast::{Block, Expr};
+use kavach_ast::{Block, Expr, FnDecl};
 use kavach_resolver::DefId;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -39,10 +39,10 @@ pub(crate) type Code<'a> = Box<dyn Fn(&mut Interp<'a>) -> Eval<'a> + 'a>;
 pub(crate) type Bodies<'a> = RefCell<FastMap<usize, Rc<Code<'a>>>>;
 
 impl<'a> Interp<'a> {
-    /// Runs `b`, a function's body: its code, made the first time. A
+    /// Runs `b`, the body of `f`: its code, made the first time. A
     /// program running hot has its functions swapped, so it walks them, as
     /// one whose steps are watched does (`Tables::watch`).
-    pub(crate) fn run_body(&mut self, b: &'a Block) -> Eval<'a> {
+    pub(crate) fn run_body(&mut self, f: &'a FnDecl, b: &'a Block) -> Eval<'a> {
         if self.hot.is_some() || self.tables.watching {
             return self.block(b);
         }
@@ -50,7 +50,10 @@ impl<'a> Interp<'a> {
         let found = self.tables.bodies.borrow().get(&key).cloned();
         let code = match found {
             Some(code) => code,
-            None => self.compile(key, |i| i.block_code(b)),
+            None => {
+                self.lets_go_at_its_end(f, b);
+                self.compile(key, |i| i.block_code(b))
+            }
         };
         code(self)
     }

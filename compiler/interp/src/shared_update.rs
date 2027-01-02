@@ -10,7 +10,8 @@ use crate::compiled::Code;
 use crate::interp::Interp;
 use crate::value::{Eval, Value};
 use kavach_ast::Span;
-use kavach_ast::{BinaryOp, Expr, ExprKind, Stmt, StmtKind};
+use kavach_ast::{BinaryOp, Block, Expr, ExprKind, FnDecl, Ident, Stmt, StmtKind};
+use kavach_checker::{LastChange, OwnCode};
 use kavach_resolver::DefId;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -92,34 +93,60 @@ impl<'a> Interp<'a> {
         if let Some(&known) = self.tables.lending.borrow().get(&key) {
             return known;
         }
-        let param_at = |id: &kavach_ast::Ident| {
-            (self.use_at(id.span.start)).filter(|d| params.contains(&Some(*d)))
-        };
-        let given = |id: &kavach_ast::Ident| param_at(id).is_some();
-        let own = kavach_checker::OwnCode {
+        let known = self.note_change(params, |given, own| {
+            kavach_checker::last_change(body, given, &self.c.expr_types, own)
+        });
+        self.tables.lending.borrow_mut().insert(key, known);
+        known
+    }
+
+    /// Notes the change that `b`, the body of `f`, ends with, if any, before
+    /// its code is made: the parameter lets go of its value for it. Not when
+    /// something reads the parameters after the body.
+    pub(crate) fn lets_go_at_its_end(&mut self, f: &'a FnDecl, b: &'a Block) {
+        if !f.ensures.is_empty() {
+            return;
+        }
+        let params: Vec<Option<DefId>> = (f.params.iter())
+            .filter(|p| !p.is_inout)
+            .map(|p| self.decl.get(&p.name.span.start).copied())
+            .collect();
+        self.note_change(&params, |given, own| {
+            kavach_checker::last_change_of(&b.stmts, given, &self.c.expr_types, own)
+        });
+    }
+
+    /// Keeps the change `find` finds to one of `params`, for `lent_code`.
+    fn note_change(
+        &self,
+        params: &[Option<DefId>],
+        find: impl Fn(&dyn Fn(&Ident) -> bool, &OwnCode) -> Option<LastChange<'a>>,
+    ) -> bool {
+        let param_at =
+            |id: &Ident| (self.use_at(id.span.start)).filter(|d| params.contains(&Some(*d)));
+        let given = |id: &Ident| param_at(id).is_some();
+        let own = OwnCode {
             drops: !self.c.drop_types.is_empty(),
             invariants: &self.c.invariant_records,
         };
-        let change =
-            kavach_checker::last_change(body, &given, &self.c.expr_types, &own).and_then(|l| {
-                let var = match l.var {
-                    Some(id) => Some(self.use_at(id.span.start)?),
-                    None => None,
-                };
-                let param = param_at(l.param)?;
-                let plain = l.plain;
-                if !l.tried.is_empty() {
-                    let mut tried = self.tables.tried.borrow_mut();
-                    tried.insert((l.at.start, l.at.end), l.tried);
-                }
-                Some((l.at, Change { param, var, plain }))
-            });
+        let change = find(&given, &own).and_then(|l| {
+            let var = match l.var {
+                Some(id) => Some(self.use_at(id.span.start)?),
+                None => None,
+            };
+            let param = param_at(l.param)?;
+            let plain = l.plain;
+            if !l.tried.is_empty() {
+                let mut tried = self.tables.tried.borrow_mut();
+                tried.insert((l.at.start, l.at.end), l.tried);
+            }
+            Some((l.at, Change { param, var, plain }))
+        });
         let known = change.is_some();
         if let Some((at, change)) = change {
             let mut changes = self.tables.changes.borrow_mut();
             changes.insert((at.start, at.end), change);
         }
-        self.tables.lending.borrow_mut().insert(key, known);
         known
     }
 

@@ -1,0 +1,67 @@
+// Rule: a record made again with one of its collections longer grows it where it is, in a loop, a `fold`, an `update` and a function given the variable; a copy made before keeps its items.
+// Spec: 6.1, 6.2
+// expect output: 20000 20000 a
+// expect output: 20000 20000
+// expect output: 20000 20000
+// expect output: 20000 20000
+// expect output: 20000
+// expect output: [[1], [1, 1], [1, 1, 2]]
+// expect output: [0, 1, 2]
+
+type Log {
+    items: [Int]
+    count: Int
+    note: String
+}
+
+fn fresh() -> Log {
+    Log(items: [], count: 0, note: "a")
+}
+
+fn logged(log: Log, x: Int) -> Log {
+    log with { items: log.items + [x], count: log.count + 1 }
+}
+
+fn add(xs: [Int], x: Int) -> [Int] {
+    xs + [x]
+}
+
+fn main() {
+    // Quick only when no round copies the whole list.
+    const n = 20_000
+    let a = fresh()
+    for i in 0..n {
+        a = a with { count: a.count + 1, items: a.items + [i] }
+    }
+    print(`{a.items.len()} {a.count} {a.note}`)
+    const b = (0..n).fold(fresh(), (log, i) => log with { items: log.items + [i], count: log.count + 1 })
+    print(`{b.items.len()} {b.count}`)
+    const s = Shared(fresh())
+    for i in 0..n {
+        s.update(log => log with { items: log.items + [i], count: log.count + 1 })
+    }
+    print(`{s.get().items.len()} {s.get().count}`)
+    let c = fresh()
+    for i in 0..n {
+        c = logged(c, i)
+    }
+    print(`{c.items.len()} {c.count}`)
+    let xs: [Int] = []
+    for i in 0..n {
+        xs = add(xs, i)
+    }
+    print(xs.len())
+    // Each copy is its own, and what is added reads the record as it was.
+    let d = Log(items: [1], count: 1, note: "")
+    let kept = [d.items]
+    for _ in 0..2 {
+        d = d with { count: d.count + 1, items: d.items + [d.count] }
+        kept.push(d.items)
+    }
+    print(kept)
+    let e = fresh()
+    for i in 0..3 {
+        e.items = e.items + [i]
+    }
+    print(e.items)
+}

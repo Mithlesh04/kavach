@@ -102,6 +102,8 @@ fn check_file(path: &Path, agents: &Path) -> Option<String> {
     {
         return Some(wrong);
     }
+    // Made ready to run, as `kavach run` does.
+    compiled.grow_in_place();
     if let Some(pass) = e.test {
         // Only `kavach test` gives the interpreter a GPU pipeline's
         // shaders (spec 15.3), as only `kavach run` does for `interpret`.
