@@ -15,6 +15,7 @@
 //! messages, and the tools that read a program, show it as written. What is
 //! moved keeps its span, by which the other tables know it.
 
+use super::calls::leaves_alone;
 use super::ends::{each_end, each_end_in};
 use super::reads::{paths, variable};
 use super::{plain, works_out_a_number};
@@ -166,7 +167,7 @@ impl Rewrite<'_> {
     }
 
     /// Whether `sum`, `l + x`, makes text, bytes or a list longer, and
-    /// working `x` out calls nothing.
+    /// working `x` out leaves the variable that `l` is, or is in, alone.
     fn grows(&self, l: &Expr, x: &Expr, sum: &Expr) -> bool {
         let types = &*self.known.expr_types;
         let of = |e: &Expr| types.get(&e.type_key());
@@ -176,7 +177,15 @@ impl Rewrite<'_> {
             _ => false,
         };
         let limited = |e: &Expr| (self.known.texts)(e.span);
-        grown && of(sum) == of(l) && plain(x, types) && !limited(l) && !limited(sum)
+        let alone = || {
+            let mut root = l;
+            while let ExprKind::Field { base, .. } = &root.kind {
+                root = base;
+            }
+            variable(root).is_some_and(|v| leaves_alone(x, v))
+        };
+        let fits = grown && of(sum) == of(l) && !limited(l) && !limited(sum);
+        fits && (plain(x, types) || alone())
     }
 
     /// `value`, `c with { … }` that makes a field of `c` longer, told apart.
@@ -223,6 +232,10 @@ impl Rewrite<'_> {
                 _ => None,
             })
             .collect();
+        // What calls something keeps its turn among the fields.
+        if fields.len() > 1 && grown.iter().any(|(_, x)| !plain(x, types)) {
+            return None;
+        }
         let set: Vec<&str> = others.iter().map(|(n, _)| n.name.as_str()).collect();
         // One is changed after another, so none may read what another changed.
         let several = longer.len() > 1;

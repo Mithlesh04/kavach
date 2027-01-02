@@ -1,0 +1,91 @@
+// Rule: a collection grows where it is when what is added to it calls something, as `log with { rows: log.rows + [row(n)] }`, `xs + [row(n)]` and `log.rows = log.rows + [row(n)]` do: that is worked out first; when it could change the record itself, the collection is copied, and the result is the same.
+// Spec: 6.1, 6.2
+// expect output: method 20000 19999
+// expect output: call 20000
+// expect output: loop 20000
+// expect output: list 20000
+// expect output: update 20000
+// expect output: fold 20000
+// expect output: field 40000
+// expect output: [0, 1, 2, 3, 4, 5, 6, 8]
+// expect output: [0, 1, 9]
+// expect output: [0, 1, 9, 4]
+// expect output: [1, 1]
+
+type Row {
+    id: Int
+    name: String
+}
+
+type Log {
+    rows: [Row]
+    next: Int
+
+    fn add(self, name: String) -> Log {
+        self with { rows: self.rows + [Row(id: self.rows.len(), name: name)] }
+    }
+}
+
+fn row(n: Int) -> Row { Row(id: n, name: `r{n}`) }
+
+fn made(log: Log, n: Int) -> Log {
+    log with { rows: log.rows + [row(n * 2)] }
+}
+
+fn more(xs: [Row], n: Int) -> [Row] { xs + [row(n)] }
+
+fn checked(log: Log, n: Int) -> Log ! Error {
+    if n < 0 { fail Error("below zero") }
+    log with { rows: log.rows + [try strict(n)] }
+}
+
+fn strict(n: Int) -> Row ! Error {
+    if n == 7 { fail Error("seven") }
+    row(n)
+}
+
+fn grow(inout xs: [Row]) -> Row {
+    xs.push(row(100))
+    row(xs.len())
+}
+
+fn main() {
+    // Quick only when no round copies the whole list.
+    const n = 20_000
+    const empty = Log(rows: [], next: 0)
+    let a = empty
+    for i in 0..n { a = a.add(`{i}`) }
+    print(`method {a.rows.len()} {a.rows[n - 1].id}`)
+    a = empty
+    for i in 0..n { a = made(a, i) }
+    print(`call {a.rows.len()}`)
+    a = empty
+    for i in 0..n { a = a with { rows: a.rows + [row(i)] } }
+    print(`loop {a.rows.len()}`)
+    let xs: [Row] = []
+    for i in 0..n { xs = more(xs, i) }
+    print(`list {xs.len()}`)
+    const s = Shared(empty)
+    for i in 0..n { s.update(log => log with { rows: log.rows + [row(i)] }) }
+    print(`update {s.get().rows.len()}`)
+    const b = (0..n).fold(empty, (log, i) => log with { rows: log.rows + [row(i)] })
+    print(`fold {b.rows.len()}`)
+    for i in 0..n { a.rows = a.rows + [row(i)] }
+    print(`field {a.rows.len()}`)
+    a = empty
+    for i in 0..9 { a = checked(a, i) catch a }
+    print(a.rows.map(r => r.id))
+    a = a with { rows: a.rows[:2] + [grow(a.rows)] }
+    print(a.rows.map(r => r.id))
+    a = a with { rows: a.rows + [grow(a.rows)] }
+    print(a.rows.map(r => r.id))
+    // A panic in what is added leaves the value as it was.
+    const few = Shared([1])
+    const task = spawn {
+        few.update(all => all + [1 / (few.get().len() - 1)])
+        0
+    }
+    const _ = task.wait() catch 1
+    few.update(all => all + [few.get().len()])
+    print(few.get())
+}

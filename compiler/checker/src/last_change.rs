@@ -9,6 +9,7 @@
 //! what is added (spec 6.2). The change may be to a field of a record:
 //! `m.names[k] = v`. Both engines read this one answer.
 
+mod calls;
 mod ends;
 mod in_place;
 mod reads;
