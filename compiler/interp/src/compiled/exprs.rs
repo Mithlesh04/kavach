@@ -61,6 +61,10 @@ impl<'a> Interp<'a> {
                 then,
                 otherwise,
             } => self.if_let_code(e, (name, value), then, otherwise.as_deref()),
+            ExprKind::Str(parts) if parts.iter().any(|p| matches!(p, StrPart::Expr(_))) => {
+                self.text_code(e, parts)
+            }
+            ExprKind::Map(entries) => self.map_code(e, entries),
             _ => match self.literal(e) {
                 Some(v) => leaf(e, move |_| Ok(v.clone())),
                 None => self.part_code(e).unwrap_or_else(|| walked(e)),

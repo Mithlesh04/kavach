@@ -80,9 +80,9 @@ Names, literals, operators and chains of comparisons, `if`, `match`,
 and their parts, lists, `-x` and `not x`; calls of a program's function,
 a built-in function, a record or variant made, a standard module's
 function, a method (a built-in one found once, below); `let`, `while`,
-`for` and assignments. The rest
-(strings with holes, `try`, `catch`, maps, lambdas made, `spawn`, …)
-is the tree walk's.
+`for` and assignments; text with values in it, maps, `try`, `catch` and
+`with { … }`. The rest (lambdas made, `fail`, `spawn`, …) is the tree
+walk's.
 
 Beyond the answers kept, a few reads are done where the value is, with
 no copy made, when that can't change what happens: an operator on two

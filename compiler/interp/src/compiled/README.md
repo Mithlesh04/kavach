@@ -7,7 +7,7 @@ Function bodies compiled to closures, once for each body, so `kavach run` doesn'
 | `mod.rs` | The code type, the function and lambda bodies compiled so far (kept in `Tables`), running a body, and the tree walk's code as the fallback |
 | `exprs.rs` | Expressions: names, literals, operators, chains of comparisons, `if`, blocks, `return` and field reads |
 | `operands.rs` | Operators on variables and literals worked out where the values are, with no copies made |
-| `forms.rs` | More expressions: items read by index, tuples and their parts, lists, `-x` and `not x`, `match` and `if let` |
+| `forms.rs` | More expressions: items read by index, tuples and their parts, lists, maps, text with values in it, `-x` and `not x`, `match` and `if let` |
 | `calls.rs` | Calls by name: a program's function, a built-in function, a record or variant made; every other call as `call_expr` |
 | `methods.rs` | Method calls: a standard module's function, a type's own function, a method that changes its receiver in place, a method on a value |
 | `found.rs` | Built-in methods found once for a call site, by the kind of its receiver: the catalog's op or a number's method |

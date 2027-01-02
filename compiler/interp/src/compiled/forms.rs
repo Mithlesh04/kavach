@@ -3,11 +3,13 @@
 // https://kavachlang.com | https://github.com/Mithlesh04/kavach
 
 //! More expressions compiled, each as `eval_other` works it out: items
-//! read by index, tuples and their parts, lists, `-x` and `not x`,
+//! read by index, tuples and their parts, lists, maps, text with values
+//! in it, `-x` and `not x`,
 //! `match` and `if let`.
 
 use super::{Code, leaf, plain, walked};
 use crate::interp::Interp;
+use crate::map::MapValue;
 use crate::value::Value;
 use kavach_ast::*;
 use kavach_resolver::DefId;
@@ -229,6 +231,58 @@ impl<'a> Interp<'a> {
                 }
                 result
             }
+        })
+    }
+
+    /// Text with values in it, `` `{a} and {b}` ``.
+    pub(super) fn text_code(&self, e: &'a Expr, parts: &'a [StrPart]) -> Code<'a> {
+        enum Part<'a> {
+            Text(&'a str),
+            /// A name, which may be an error with a context to show.
+            Name(&'a Expr),
+            Value(Code<'a>),
+        }
+        let parts: Vec<Part<'a>> = (parts.iter())
+            .map(|p| match p {
+                StrPart::Text(t) => Part::Text(t),
+                StrPart::Expr(x) if matches!(x.kind, ExprKind::Name(_)) => Part::Name(x),
+                StrPart::Expr(x) => Part::Value(self.expr_code(x)),
+            })
+            .collect();
+        let span = e.span;
+        plain(e, move |i| {
+            let mut text = String::new();
+            for part in &parts {
+                let v = match part {
+                    Part::Text(t) => {
+                        text.push_str(t);
+                        continue;
+                    }
+                    Part::Name(x) => i.eval_shown(x)?,
+                    Part::Value(code) => code(i)?,
+                };
+                match &v {
+                    Value::Str(s) => text.push_str(s),
+                    v => text.push_str(&i.shown(v, true, span)?),
+                }
+            }
+            Ok(Value::Str(Rc::from(text)))
+        })
+    }
+
+    /// `{"a": 1, [k]: v}`, its entries in the order written.
+    pub(super) fn map_code(&self, e: &'a Expr, entries: &'a [(Expr, Expr)]) -> Code<'a> {
+        let codes: Vec<(Code<'a>, Code<'a>)> = (entries.iter())
+            .map(|(k, v)| (self.expr_code(k), self.expr_code(v)))
+            .collect();
+        let span = e.span;
+        plain(e, move |i| {
+            let mut map = MapValue::default();
+            for (k, v) in &codes {
+                let (k, v) = (k(i)?, v(i)?);
+                map.insert(k, v);
+            }
+            i.limited(span, Value::Map(Rc::new(map)))
         })
     }
 }
