@@ -12,6 +12,7 @@
 mod calls;
 mod ends;
 mod in_place;
+mod names;
 mod reads;
 
 use crate::catalog::changes_in_place;

@@ -231,6 +231,7 @@ pub use frozen::{FrozenCall, WRONG_KEY};
 pub use grouped_sums::{GroupedSum, PerKey, grouped_sum, per_key};
 pub use hooks::SITE_STEP;
 pub use inline_unions::{TypeTest, UnionFacts};
+pub use inout::InoutPlaces;
 pub use int_numbers::bits_type;
 pub use joined_chains::{
     ChainSteps, QUIET_READS, READS as CHAIN_READS, STEPS as CHAIN_STEPS, Step as ChainStep,
@@ -432,10 +433,11 @@ pub fn check(file: &mut File, resolution: &Resolution, src: &str, options: Optio
     let table_columns = (checker.table_columns.iter())
         .map(|(at, (n, r, f))| (*at, (n.clone(), checker.defaulted(r), checker.defaulted(f))))
         .collect();
-    let mut errors = checker.errors;
+    let mut errors = std::mem::take(&mut checker.errors);
     errors.sort_by_key(|e| e.span.start);
     errors.dedup_by_key(|e| e.span.start);
     Checked {
+        inout: checker.inout_places(),
         script_consts: std::mem::take(&mut checker.script_consts),
         reflect_texts: std::mem::take(&mut checker.reflect_texts),
         reflect_bools: std::mem::take(&mut checker.reflect_bools),
@@ -469,8 +471,6 @@ pub fn check(file: &mut File, resolution: &Resolution, src: &str, options: Optio
         table_columns,
         chosen: std::mem::take(&mut checker.chosen),
         method_calls: std::mem::take(&mut checker.method_calls),
-        inout_receivers: std::mem::take(&mut checker.inout_receivers),
-        unread_on_failure: std::mem::take(&mut checker.spawns.unread_on_failure),
         tensor_casts: std::mem::take(&mut checker.tensor_casts),
         as_tensors,
         drop_locals,

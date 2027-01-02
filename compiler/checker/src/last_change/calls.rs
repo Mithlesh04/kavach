@@ -6,26 +6,37 @@
 //! `c.items + [row(x)]`. The collection may still grow where it is when
 //! nothing in that could change it first.
 
+use super::in_place::Known;
 use super::reads::{reads, variable};
 use kavach_ast::visit::{VisitMut, walk_expr, walk_stmt};
 use kavach_ast::{Expr, ExprKind, Stmt, StmtKind};
 
 /// Whether working `x` out leaves variable `v` (`self` for `None`) as it
-/// is: `x` assigns nothing, calls no method of `v` or of a part of it but
-/// `len` and `is_empty`, and gives no function `v` or a part of it as it
-/// stands, which an `inout` parameter could change.
-pub(super) fn leaves_alone(x: &Expr, v: Option<&str>) -> bool {
-    let mut look = Look { v, alone: true };
+/// is: `x` assigns nothing, and neither `v` nor a part of it is `inout` in a
+/// call or has a built-in method called on it but `len` and `is_empty`.
+pub(super) fn leaves_alone(x: &Expr, v: Option<&str>, known: &Known) -> bool {
+    let mut look = Look {
+        v,
+        known,
+        alone: true,
+    };
     look.expr(&mut x.clone());
     look.alone
 }
 
 struct Look<'a> {
     v: Option<&'a str>,
+    known: &'a Known<'a>,
     alone: bool,
 }
 
 impl Look<'_> {
+    /// Whether a call changes `e`, which is `v` or a part of it.
+    fn may_change(&self, e: &Expr) -> bool {
+        let at = (e.span.start, e.span.end);
+        self.known.inout_args.contains(&at) && self.part(e)
+    }
+
     /// Whether `e` is `v`, or a field or an item in it.
     fn part(&self, e: &Expr) -> bool {
         let mut at = e;
@@ -47,9 +58,13 @@ impl VisitMut for Look<'_> {
                 if let ExprKind::Field { base, name, .. } = &callee.kind
                     && self.part(base)
                 {
-                    self.alone &= matches!(name.name.as_str(), "len" | "is_empty");
+                    let own = self.known.method_calls.contains_key(&name.span.start);
+                    self.alone &= match own {
+                        true => !self.may_change(base),
+                        false => matches!(name.name.as_str(), "len" | "is_empty"),
+                    };
                 }
-                self.alone &= !args.iter().any(|a| self.part(&a.value));
+                self.alone &= !args.iter().any(|a| self.may_change(&a.value));
             }
             // Run later, or beside what runs now.
             ExprKind::Lambda { .. } | ExprKind::DotLambda(_) | ExprKind::Spawn(..) => {

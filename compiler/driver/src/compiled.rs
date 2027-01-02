@@ -54,10 +54,12 @@ pub struct Compiled {
     /// method name starts (`kavach_checker::Checked::method_calls`).
     pub method_calls: HashMap<u32, kavach_resolver::DefId>,
     /// The values `inout self` methods are called on, by span
-    /// (`kavach_checker::Checked::inout_receivers`, spec 2.5).
+    /// (`kavach_checker::InoutPlaces`, spec 2.5).
     pub inout_receivers: std::collections::HashSet<(u32, u32)>,
+    /// Every `inout` argument, and those values.
+    pub inout_args: std::collections::HashSet<(u32, u32)>,
     /// The `inout` places nothing reads once their call has failed
-    /// (`kavach_checker::Checked::unread_on_failure`, spec 3.9).
+    /// (`kavach_checker::InoutPlaces`, spec 3.9).
     pub unread_on_failure: std::collections::HashSet<(u32, u32)>,
     /// `std.reflect`'s lists as JSON, and `has_member`'s answers, by call
     /// span (spec 14.32).
@@ -195,6 +197,8 @@ impl Compiled {
             expr_types: &mut self.expr_types,
             local_types: &mut self.local_types,
             invariants: &self.invariant_records,
+            method_calls: &self.method_calls,
+            inout_args: &self.inout_args,
             texts: &|at| texts.contains_key(&(at.start, at.end)),
         };
         kavach_checker::grow_in_place(&mut self.file, known);
