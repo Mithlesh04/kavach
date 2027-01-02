@@ -76,7 +76,7 @@ pub(crate) fn save(top: &Path, change: &Change) -> std::result::Result<(), Strin
             .iter()
             .map(|(from, to)| json!({"from": from, "to": to}));
         let all: Vec<Value> = swaps.chain(moves).collect();
-        write_whole(&undo, &Value::from(all).to_string()).map_err(said)?;
+        write_whole(top, &undo, &Value::from(all).to_string()).map_err(said)?;
     }
     let undone = |path: &Path, e: Error| {
         for (from, to) in moves.iter().rev() {
@@ -84,7 +84,7 @@ pub(crate) fn save(top: &Path, change: &Change) -> std::result::Result<(), Strin
         }
         for s in swaps {
             // What this can't put back, the next command tries again.
-            let _ = put(&s.path, s.before.as_deref());
+            let _ = put(top, &s.path, s.before.as_deref());
         }
         let back = swaps.iter().all(|s| now(&s.path) == s.before);
         if back && moves.iter().all(|(from, _)| from.exists()) {
@@ -93,7 +93,7 @@ pub(crate) fn save(top: &Path, change: &Change) -> std::result::Result<(), Strin
         Err(format!("can't write {}: {e}", path.display()))
     };
     for s in swaps {
-        if let Err(e) = put(&s.path, s.after.as_deref()) {
+        if let Err(e) = put(top, &s.path, s.after.as_deref()) {
             return undone(&s.path, e);
         }
     }
@@ -167,7 +167,7 @@ fn put_back(top: &Path) -> Option<String> {
         let (before, after) = (s["before"].as_str(), s["after"].as_str());
         let is = now(path);
         // One changed by somebody since keeps that change.
-        if is.as_deref() != before && (is.as_deref() != after || put(path, before).is_err()) {
+        if is.as_deref() != before && (is.as_deref() != after || put(top, path, before).is_err()) {
             left.push(path.display().to_string());
         }
     }
@@ -181,9 +181,9 @@ fn put_back(top: &Path) -> Option<String> {
 }
 
 /// Makes the file at `path` hold `text`, or takes it away.
-fn put(path: &Path, text: Option<&str>) -> Result<()> {
+fn put(top: &Path, path: &Path, text: Option<&str>) -> Result<()> {
     match text {
-        Some(text) => write_whole(path, text),
+        Some(text) => write_whole(top, path, text),
         None if path.exists() => {
             fs::remove_file(path)?;
             // A folder made for it, or left empty by it, goes too.
@@ -194,13 +194,14 @@ fn put(path: &Path, text: Option<&str>) -> Result<()> {
     }
 }
 
-/// Writes `text` beside `path` and swaps it in, so `path` holds the old
-/// text or the new one, never a part.
-fn write_whole(path: &Path, text: &str) -> Result<()> {
-    let folder = path.parent().unwrap_or(Path::new("."));
-    fs::create_dir_all(folder)?;
-    let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let beside = folder.join(format!(".{name}.{}.new", std::process::id()));
+/// Writes `text` beside the project's other kept files and swaps it in, so
+/// `path` holds the old text or the new one, never a part. The lock is held,
+/// so one name does: what a command that was stopped left there is written
+/// over by the next.
+fn write_whole(top: &Path, path: &Path, text: &str) -> Result<()> {
+    fs::create_dir_all(path.parent().unwrap_or(Path::new(".")))?;
+    let beside = top.join(".kavach").join("saving");
+    fs::create_dir_all(top.join(".kavach"))?;
     let written = (|| {
         let mut file = File::create(&beside)?;
         file.write_all(text.as_bytes())?;
@@ -235,6 +236,25 @@ mod tests {
         }
     }
 
+    /// What a command killed while it wrote a file leaves is in `.kavach`,
+    /// not among the sources, and doesn't get into the next one's file.
+    #[test]
+    fn nothing_is_left_beside_the_sources() {
+        let top = folder("beside");
+        fs::create_dir_all(top.join(".kavach")).unwrap();
+        fs::write(top.join(".kavach/saving"), "half of a much longer text").unwrap();
+        let change = Change {
+            swaps: vec![swap(&top, "a.kav", None, Some("A"))],
+            ..Default::default()
+        };
+        save(&top, &change).unwrap();
+        assert_eq!(now(&top.join("a.kav")).unwrap(), "A");
+        assert!(!top.join(".kavach/saving").exists());
+        let names = fs::read_dir(&top).unwrap();
+        assert_eq!(names.count(), 2, "a.kav and .kavach");
+        let _ = fs::remove_dir_all(&top);
+    }
+
     /// Killed after any number of the files were written, the next command
     /// puts every one back.
     #[test]
@@ -247,14 +267,14 @@ mod tests {
         ];
         for done in 0..=swaps.len() {
             for s in &swaps {
-                put(&s.path, s.before.as_deref()).unwrap();
+                put(&top, &s.path, s.before.as_deref()).unwrap();
             }
             let all: Vec<Value> = (swaps.iter())
                 .map(|s| json!({"path": s.path, "before": s.before, "after": s.after}))
                 .collect();
-            write_whole(&undo_file(&top), &Value::from(all).to_string()).unwrap();
+            write_whole(&top, &undo_file(&top), &Value::from(all).to_string()).unwrap();
             for s in &swaps[..done] {
-                put(&s.path, s.after.as_deref()).unwrap();
+                put(&top, &s.path, s.after.as_deref()).unwrap();
             }
             let said = undo_interrupted(&top).unwrap();
             assert!(said.ends_with("put back"), "{said}");
@@ -285,7 +305,7 @@ mod tests {
             let moved = (moves.iter()).map(|(from, to)| json!({"from": from, "to": to}));
             let swap = json!({"path": at("c.kav"), "before": "c", "after": "C"});
             let all: Vec<Value> = std::iter::once(swap).chain(moved).collect();
-            write_whole(&undo_file(&top), &Value::from(all).to_string()).unwrap();
+            write_whole(&top, &undo_file(&top), &Value::from(all).to_string()).unwrap();
         };
         for done in 0..=moves.len() {
             note();
@@ -321,7 +341,7 @@ mod tests {
         fs::write(top.join("b.kav"), "B").unwrap();
         let a = json!({"path": top.join("a.kav"), "before": "a", "after": "A"});
         let b = json!({"path": top.join("b.kav"), "before": "b", "after": "B"});
-        write_whole(&undo_file(&top), &json!([a, b]).to_string()).unwrap();
+        write_whole(&top, &undo_file(&top), &json!([a, b]).to_string()).unwrap();
         let said = undo_interrupted(&top).unwrap();
         assert!(
             said.contains("changed since") && said.contains("a.kav"),
