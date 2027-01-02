@@ -75,6 +75,8 @@ Four digits are enough: the mark guards against a mistake about one known place,
 
 `edit -` takes several changes at once, in this same way: they are checked together, so a function and its callers can change in one call. `--dry-run` stops before step 5 and shows the lines that would go and come.
 
+`edit text` (`swap.rs`) finds the old text in its place, looking at every position, so that `a, a` counts twice in `a, a, a`. When it is there exactly once, as whole words, the lines that hold it become a `replace` of those lines, with their mark, and go the same way.
+
 ## Changes that reach every use
 
 `rename`, `edit add-param`, `move` and `delete` find the other places themselves. All are in `tools/lsp/src/refactor/`.
@@ -135,7 +137,7 @@ Either one refuses the change, with what stands in the way.
 1. **Take turns.** A lock on `.kavach/edit.lock`, held while saving.
 2. **Look again.** If a file isn't as it was when the change was worked out, nothing is saved.
 3. **Write down what was.** With more than one file, `.kavach/undo.json` gets each file's old and new text, and each move. What is deleted is first moved to `.kavach/gone`.
-4. **Write each file whole.** The new text goes to a file beside it, is flushed to the disk, and is renamed over the old one. A file always holds the old text or the new, never a part.
+4. **Write each file whole.** The new text goes to `.kavach/saving`, is flushed to the disk, and is renamed over the old one. A file always holds the old text or the new, never a part.
 5. **Done.** `undo.json` is deleted. From here on the change counts.
 
 If a write fails, the old texts are put back at once. If the command was killed, `undo.json` is still there, and **the next `kavach` command of any kind** puts the files back before it does anything else, and says so. A file that somebody changed since keeps that change, and is named.

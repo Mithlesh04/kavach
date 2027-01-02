@@ -286,3 +286,48 @@ fn edits_at_the_same_time_lose_nothing() {
         assert_eq!(main.matches(&format!("_new{i}()")).count(), 1, "{main}");
     }
 }
+
+#[test]
+fn a_text_of_a_place_changes_in_one_call() {
+    let shop = Project::new("text");
+    // No code is waited for on standard input, and no mark is needed.
+    let (done, said) = shop.run(&["edit", "text", "orders.total", ".amount", ".amounts"], "");
+    assert!(!done, "the program would not compile: {said}");
+    assert_eq!(shop.read("src/orders.kav"), ORDERS);
+    let new = "o => o.amount * 2";
+    let (done, said) = shop.run(
+        &["edit", "text", "orders.total", ".amount", new, "--dry-run"],
+        "",
+    );
+    assert!(done && said.starts_with("would save orders:7#"), "{said}");
+    assert_eq!(shop.read("src/orders.kav"), ORDERS);
+    let (done, said) = shop.run(&["e", "text", "orders.total", ".amount", new], "");
+    assert!(done && said.starts_with("saved orders:7#"), "{said}");
+    let want = ORDERS.replace("sum(.amount)", "sum(o => o.amount * 2)");
+    assert_eq!(shop.read("src/orders.kav"), want);
+
+    let (done, said) = shop.run(&["r", "orders", "--find", "amount"], "");
+    assert!(done, "{said}");
+    assert_eq!(said.lines().count(), 3, "{said}");
+    assert!(
+        said.contains("\n2:     pub amount: Int\n7:     orders.sum(o"),
+        "{said}"
+    );
+
+    // In one line with others, its quotes as a shell reads them.
+    let line = "e text total '* 2' '* 3' && r total --find \"\\* 3\" ; e text total '9' '8'";
+    let (done, said) = shop.run(&["do", line], "");
+    assert!(
+        !done && said.contains("7:     orders.sum(o => o.amount * 3)"),
+        "{said}"
+    );
+    assert!(said.contains("has no `9`"), "{said}");
+    // Not a program's own file, and a use that is wrong.
+    assert!(
+        !shop
+            .run(&["edit", "text", "kavach.toml", "shop", "store"], "")
+            .0
+    );
+    assert!(!shop.run(&["edit", "text", "orders.total", "x"], "").0);
+    assert!(shop.read("kavach.toml").contains("shop"));
+}

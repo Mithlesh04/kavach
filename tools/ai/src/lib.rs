@@ -31,6 +31,7 @@ mod read;
 mod sections;
 mod short;
 mod store;
+mod swap;
 mod types;
 
 pub use callers::callers;
@@ -50,6 +51,7 @@ pub use part_tests::tests_of;
 pub use pattern::Wanted;
 pub use places::{Place, mark, places};
 pub use query::query;
-pub use read::{count, read};
+pub use read::{count, read, read_lines};
 pub use store::{NoIndex, index_for};
+pub use swap::swap;
 pub use types::type_answer;

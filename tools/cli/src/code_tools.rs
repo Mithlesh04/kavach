@@ -41,6 +41,13 @@ pub(crate) fn run(name: &str, args: &[&str]) -> ExitCode {
         ("output", _) => context::answer(crate::short::output(args)),
         ("do", [line]) => several(line),
         ("do", _) | (_, []) => crate::help::wrong(&[name.to_string()]),
+        ("read", [asked @ .., "--find", text]) | ("read", ["--find", text, asked @ ..])
+            if !asked.is_empty() =>
+        {
+            places(asked, |files, asked| {
+                kavach_ai::read_lines(files, asked, text)
+            })
+        }
         ("read", _) => places(args, kavach_ai::read),
         _ => {
             let (kinds, asked): (Vec<&str>, Vec<&str>) =
@@ -79,8 +86,10 @@ fn several(line: &str) -> ExitCode {
     }
 }
 
-type OfPlaces = fn(&[kavach_ai::SourceFile], &[&str]) -> Result<String, String>;
-
-fn places(asked: &[&str], answer: OfPlaces) -> ExitCode {
+/// What `answer` says of the places `asked` names.
+fn places(
+    asked: &[&str],
+    answer: impl FnOnce(&[kavach_ai::SourceFile], &[&str]) -> Result<String, String>,
+) -> ExitCode {
     context::answer(kavach_ai::files(None).and_then(|files| answer(&files, asked)))
 }

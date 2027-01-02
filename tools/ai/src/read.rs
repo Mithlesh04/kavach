@@ -5,6 +5,7 @@
 //! `kavach read` and `kavach count` (spec 13.13).
 
 use crate::files::SourceFile;
+use crate::pattern::Wanted;
 use crate::places::{Place, places};
 use kavach_lexer::TokenKind;
 
@@ -28,6 +29,30 @@ pub fn read(files: &[SourceFile], asked: &[&str]) -> Result<String, String> {
         out += BROKEN;
     }
     Ok(out)
+}
+
+/// `kavach read <place>… --find <text>`: the lines of each place that have
+/// the text, under the place's own mark.
+pub fn read_lines(files: &[SourceFile], asked: &[&str], text: &str) -> Result<String, String> {
+    let wanted = Wanted::new(text);
+    let mut out = String::new();
+    for place in every(files, asked)? {
+        let first = place.lines().0;
+        let shown = place.to_show();
+        let mut hits = (shown.lines().enumerate())
+            .filter(|(_, line)| wanted.is_in(line))
+            .peekable();
+        if hits.peek().is_some() {
+            out += &format!("{}\n", place.shown());
+        }
+        for (i, line) in hits {
+            out += &format!("{}: {line}\n", first + i);
+        }
+    }
+    match out.is_empty() {
+        true => Err(format!("no line there has `{text}` in it")),
+        false => Ok(out),
+    }
 }
 
 /// `kavach count <place>…`: the lines of code, of comments and the blank

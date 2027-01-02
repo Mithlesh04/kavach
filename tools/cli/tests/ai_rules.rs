@@ -138,8 +138,9 @@ fn commands(rules: &str) -> Vec<String> {
     parts.map(|c| c.replace("\\|", "|")).collect()
 }
 
-/// A command's arguments: `"…"` is one.
+/// A command's arguments: `"…"` is one, and so is `'…'`.
 fn words(command: &str) -> Vec<String> {
+    let command = command.replace('\'', "\"");
     let mut words = Vec::new();
     for (i, part) in command.split('"').enumerate() {
         if i % 2 == 1 {
@@ -167,6 +168,9 @@ fn every_command_the_rules_name_works() {
         let mut input = String::new();
         if command.starts_with("edit replace orders.total") {
             input = orders.split("\n\npub fn spare").next().unwrap().into();
+        } else if command.starts_with("edit text") {
+            args[3] = "price % 1000".into();
+            args[4] = "price % 1001".into();
         } else if command.starts_with("edit after") {
             input = "fn added() -> Int {\n    1\n}\n".into();
         } else if let Some(at) = args.iter_mut().find(|a| a.contains('#')) {

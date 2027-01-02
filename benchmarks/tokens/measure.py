@@ -9,6 +9,7 @@ Needs the package `tiktoken`. What each side does is in README.md.
 import os
 import random
 import re
+import shlex
 import statistics
 import subprocess
 import sys
@@ -28,7 +29,7 @@ def size(text):
 
 def kavach(line, code=""):
     """What `kv <line>` costs, with its answer; None when it fails."""
-    done = subprocess.run([tool, *line.split(" ")], cwd=root, input=code.encode(),
+    done = subprocess.run([tool, *shlex.split(line)], cwd=root, input=code.encode(),
                           capture_output=True, timeout=600)
     answer = (done.stdout + done.stderr).decode("utf8", "replace").replace("\r\n", "\n")
     return None if done.returncode else size(f"kv {line}\n{code}") + size(answer)
@@ -115,14 +116,24 @@ for path, module, name, first, end in declared[:most]:
         line = files[path][first]
         space = line[:len(line) - len(line.lstrip())]
         read = look + window(path, first, WINDOW)
+        code = f"{space}// Checked again.\n"
         answer = subprocess.run([tool, "read", place], cwd=root, capture_output=True).stdout.decode()
         at = re.match(r"(.*):(\d+)-(\d+)#(\w+)", answer)
         if at:
             mark = answer.split("\n")[0].strip()
-            edit = kavach(f"edit before {mark}/{first + 1}", f"{space}// Checked again.\n")
-            code = f"{space}// Checked again.\n"
+            edit = kavach(f"edit before {mark}/{first + 1}", code)
             row("Read it, change one line", read + swap(path, line, code + line),
                 None if edit is None else kavach(f"read {place}") + edit)
+            put_back()
+
+        # The same line, found by its longest word, and that word changed.
+        words = re.findall(r"[A-Za-z_]\w{2,}", line)
+        if words and "'" not in line and '"' not in line:
+            word = max(words, key=len)
+            found = kavach(f"read {place} --find {word}")
+            edit = kavach(f"edit text {place} '{line.strip()}' '// Checked again.\n{space}{line.strip()}'")
+            row("Find one line of it, change it", read + swap(path, line, code + line),
+                None if None in (found, edit) else found + edit)
             put_back()
 
 for path in sorted({d[0] for d in declared[:most]}):

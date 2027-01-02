@@ -52,6 +52,7 @@ Messages carry their fix where the compiler knows one (13.6). Every tool that ta
 | `src/edit.rs` | `edit`: changes by place |
 | `src/marks.rs` | The mark that lines need to be changed |
 | `src/moves.rs` | `move` and `delete` of files, folders and declarations |
+| `src/swap.rs` | `edit text`: one text of a place for another |
 | `src/find.rs`, `src/callers.rs` | `find` and `callers` |
 | `src/query.rs` | `query`: uses, fails, type |
 | `src/types.rs` | `query type` for a built-in type and for a variable at a line (`total:12`) |
@@ -63,7 +64,7 @@ Messages carry their fix where the compiler knows one (13.6). Every tool that ta
 | `src/part_tests.rs` | Which tests a place has, for `kavach test <place>` (13.14) |
 | `src/mcp.rs` | `serve`: the MCP server (JSON-RPC over stdin/stdout) |
 | `tests/tools.rs` | Exact expected answers for each tool |
-| `tests/places.rs`, `tests/edit.rs`, `tests/find.rs` | Every declaration of the standard library, examples and tests read, changed and looked up; one file in 40 unless `KAVACH_EVERY` is set |
+| `tests/places.rs`, `tests/edit.rs`, `tests/find.rs`, `tests/swap.rs` | Every declaration of the standard library, examples and tests read, changed and looked up; one file in 40 unless `KAVACH_EVERY` is set |
 | `tests/index.rs` | The index is saved, used, rebuilt; names with their module |
 | `tests/mcp.rs` | The MCP protocol; the tool itself runs in `tools/cli/tests/mcp.rs` |
 | `tests/llms.rs` | `llms.txt` stays small, and its code parses |

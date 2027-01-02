@@ -94,7 +94,8 @@ pub fn needs_code(line: &str) -> bool {
 
 fn takes_code(words: &[String]) -> bool {
     let op = words.get(1).map_or("", String::as_str);
-    matches!(words[0].as_str(), "e" | "edit") && !matches!(op, "delete" | "add-field" | "add-param")
+    matches!(words[0].as_str(), "e" | "edit")
+        && !matches!(op, "delete" | "text" | "add-field" | "add-param")
 }
 
 /// Runs `words`, a command after a `|`, on what the one before `said`.

@@ -10,6 +10,8 @@ Ask `kavach`; don't open whole files or search them as text.
 | Find a name, by text or pattern | `kavach find "^total"` |
 | See every use of a name | `kavach callers orders.total` |
 | Read one declaration, or lines | `kavach read orders.total`, `kavach read orders:4-12` |
+| Find a line in one | `kavach read orders.total --find sum` |
+| Change a text in one, without reading it first | `kavach edit text orders.total '<old>' '<new>'` |
 | Replace one; the new code is on standard input | `kavach edit replace orders.total` |
 | Add code after one (or `before`) | `kavach edit after orders.total` |
 | Replace lines, with the mark `read` gave | `kavach edit replace orders:4-12#a3f1` |

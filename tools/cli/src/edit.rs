@@ -53,6 +53,15 @@ pub(crate) fn edit(args: &[&str]) -> ExitCode {
             };
             changed(made(file.first().copied(), &[change], save))
         }
+        (None, ["text", place, old, new, file @ ..]) if file.len() < 2 && !options(&[place]) => {
+            let file = file.first().copied();
+            let files = kavach_ai::files(file).map_err(|e| format!("error: {e}\n"));
+            changed(files.and_then(|files| {
+                let change = kavach_ai::swap(&files, place, old, new);
+                let change = change.map_err(|e| format!("error: {e}\n"))?;
+                kavach_ai::edit(&files, file, &[change], save)
+            }))
+        }
         (None, ["add-field", name, field, file @ ..]) if file.len() < 2 && !options(&[name]) => {
             let file = file.first().copied();
             said(kavach_lsp::add_field(file, name, field, save))

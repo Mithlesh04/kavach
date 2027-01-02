@@ -46,6 +46,14 @@ kavach outline README.md
 kavach read README.md/install kavach.toml/dependencies
 ```
 
+**`kavach read <place>… --find <text or pattern>`** prints only the lines of each place that have the text, or that the pattern fits, as `kavach find` takes them (13.2), with their numbers. The mark above them is the whole place's, so any of its lines may be changed with it:
+
+```
+kavach read orders.total_paid --find sum
+orders:12-14#a3f1
+13:     orders.filter(.is_paid()).sum(.amount)
+```
+
 They, and other files that aren't `.kav`, are read and counted but not edited: an AI's own tools do that, and git's commands are short already.
 
 Of a `.env` file only the names are shown, `API_KEY=…`, as its values may be secret.
@@ -70,6 +78,7 @@ shop: 4 fns, 1 method, 2 types, 5 fields, 1 test, 3 examples, 2 require, 1 modul
 - **The top and the bottom:** `before` and `after` a file put code at its start and its end; `before` and `after` a `/body`, first and last inside its braces.
 - **`before` and `after`** put the code on lines of its own, with a blank line where declarations need one. A comment put before a declaration goes right above it.
 - **It is checked as in 13.5:** a change that adds an error to the program isn't saved. Mending a syntax error may uncover others that it hid: they don't stop the change, and the answer says how many errors are left.
+- **`kavach edit text <place> <old> <new>`** changes a part of a line, or of several, in a place: `kavach edit text orders.total_paid ".amount" ".paid"`. It needs no mark and no reading before it, as the old text says what was there. That text must be in the place exactly once, its case and spaces too: when it isn't, nothing is changed, and the answer lists the lines that have it. It is never found inside a longer name or number: `n = 1` isn't in `n = 10` or `n = 1.5`. An empty new text takes the old one out, and a line that is then blank goes with it. To rename, use `kavach rename`, which finds every use.
 - **The answer is one line** with the new place and mark: `saved orders:40-83#91bc`.
 - **Several changes in one call:** `kavach edit -` reads them from standard input, each after a line `>>> replace orders.total_paid`. The last line is `>>> end`: without it the input may be cut off, and nothing is saved. Lines are counted as they were before the call. All are saved, or none.
 
