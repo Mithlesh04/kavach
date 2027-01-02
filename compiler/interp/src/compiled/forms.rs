@@ -171,7 +171,7 @@ impl<'a> Interp<'a> {
                         if given.is_some() {
                             value = None;
                         }
-                        Some(body(i))
+                        Some(i.holding(|i| body(i)))
                     }
                     Ok(false) => None,
                     Err(stop) => Some(Err(stop)),
@@ -217,14 +217,14 @@ impl<'a> Interp<'a> {
         let otherwise = otherwise.map(|o| self.expr_code(o));
         plain(e, move |i| match value(i)? {
             Value::None => match &otherwise {
-                Some(o) => o(i),
+                Some(o) => i.holding(|i| o(i)),
                 None => Ok(Value::Unit),
             },
             v => {
                 if let Some(def) = def {
                     i.frame().vars.insert(def, v);
                 }
-                let result = then(i);
+                let result = i.holding(|i| then(i));
                 // The bound value ends with its block (spec 6.1).
                 if let Some(def) = def {
                     i.frame().vars.remove(&def);

@@ -27,6 +27,30 @@ impl<'a> Lowerer<'a> {
         steps.iter().any(|s| on_gpu(s.0))
     }
 
+    /// Whether a step makes values that may be or hold `Drop` ones: in the
+    /// list they'd be in, they live to its end, not to their round's.
+    fn makes_drops(&mut self, steps: &Steps<'a>) -> Lowered<bool> {
+        for (call, name, _) in steps {
+            if matches!(*name, "map" | "flat_map") {
+                let list = self.ty_of(call)?;
+                if self.kept_may_hold_drop(list) {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    /// The same for a chain read by a method or a slice, whose list may be
+    /// made there without a name too: it lives to the statement's end, not
+    /// to the loop's (`kept_receiver`).
+    fn reads_made_drops(&mut self, steps: &Steps<'a>, root: &'a ast::Expr) -> Lowered<bool> {
+        use ast::ExprKind::{Field, Index, Name, SelfValue};
+        let named = matches!(root.kind, Name(_) | SelfValue | Field { .. } | Index { .. });
+        let list = self.ty_of(root)?;
+        Ok((!named && self.kept_may_hold_drop(list)) || self.makes_drops(steps)?)
+    }
+
     /// A `for` loop. With `whole`, one spread over cores or threads, what
     /// it goes over is a list built first.
     pub(crate) fn for_items(
@@ -58,6 +82,9 @@ impl<'a> Lowerer<'a> {
         if let ([(_, "enumerate", _)], ast::PatternKind::Tuple(_)) = (&steps[..], &pattern.kind) {
             return Ok(false);
         }
+        if self.makes_drops(&steps)? {
+            return Ok(false);
+        }
         let item = self.stream_item(&steps, root)?;
         let (var, b) = self.each_item(pattern, item, body)?;
         let line = self.line(iter.span);
@@ -79,6 +106,9 @@ impl<'a> Lowerer<'a> {
         let Some((mut steps, root)) = self.quiet_chain(base) else {
             return Ok(None);
         };
+        if self.reads_made_drops(&steps, root)? {
+            return Ok(None);
+        }
         // A slice gives items of the type it is given.
         steps.insert(0, (base, STREAM_SLICE, Some(index)));
         let item = self.stream_item(&steps, root)?;
@@ -107,6 +137,9 @@ impl<'a> Lowerer<'a> {
         else {
             return Ok(None);
         };
+        if self.reads_made_drops(&steps, root)? {
+            return Ok(None);
+        }
         let item = self.stream_item(&steps, root)?;
         match name {
             "len" => return self.quiet_len(&steps, root, item, ty, line).map(Some),

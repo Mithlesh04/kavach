@@ -165,6 +165,16 @@ impl<'a> Interp<'a> {
         std::mem::replace(&mut self.drop_floor, self.drops.len())
     }
 
+    /// A `match` arm's or an `if let`'s body: what its statement made
+    /// before it, the value it looks at too, waits for the statement's end.
+    #[inline]
+    pub(crate) fn holding(&mut self, body: impl FnOnce(&mut Self) -> Eval<'a>) -> Eval<'a> {
+        let floor = self.hold_waiting();
+        let made = body(self);
+        self.drop_floor = floor;
+        made
+    }
+
     /// `if cond { then } else { otherwise }`. What its statement made
     /// before it waits for the statement's end, as in a call; what the
     /// condition made drops as the block starts.

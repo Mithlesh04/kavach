@@ -109,6 +109,7 @@ For running programs:
 | `KAVACH_TEST_APPROVALS` | answers `yes` or `no` split by `,`, in `[` and `]` | Set by `kavach test` for each native test it runs that scripts them (11.2): the test block's `approvals:` (11.8); not for setting by hand | 11.2 |
 | `KAVACH_TEST_REAL_AI` | any value | Set by `kavach test --real-ai` for each native test it runs that says `with Ai = real` (11.8): its `ask`s reach the real model; not for setting by hand | 11.2 |
 | `KAVACH_SHORT` | a command's name | Set by `--short` for the command it runs, so its errors are one line each; not for setting by hand | 13.14 |
+| `KAVACH_WATCH_HELD` | a file's path | Set by `kavach run --watch` for the program it runs: the file the watch keeps locked, so the program ends when the watch does; not for setting by hand | 10.5 |
 | `KAVACH_WATCH_READS` | a file's path | Set by `kavach run --watch` for the program it runs: where the program notes the files it reads, so a change to one runs it again; not for setting by hand | 10.5 |
 | `KAVACH_HOT_AGAIN` | a file's path | Set by `kavach run --hot --native` for the program it runs: it runs hot, and writes there why it must run again; not for setting by hand | 10.5 |
 | `KAVACH_PLUGIN_HOST` | a file's path | Where a program that loads plugins finds `kavach-plugin-host`, instead of beside itself (where `kavach build` puts it; `kavach run` looks beside `kavach`) | 8.10 |

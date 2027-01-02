@@ -1,0 +1,70 @@
+// Rule: A chain that reads values with `drop` made without a name, or makes them in a step, keeps them to the statement's end, as the list they'd be in does: `doors().map(f).max()`, `first`, `index_of`, `contains`, `len` and slices.
+// Spec: 6.1
+// expect output: made len 2
+// expect output: closed a
+// expect output: closed b
+// expect output: made filter 2
+// expect output: closed a
+// expect output: closed b
+// expect output: size 1
+// expect output: closed a
+// expect output: closed b
+// expect output: first 1
+// expect output: closed c
+// expect output: closed d
+// expect output: index 0
+// expect output: closed c
+// expect output: closed d
+// expect output: closed c
+// expect output: closed d
+// expect output: has 1
+// expect output: closed c
+// expect output: closed d
+// expect output: empty 1
+// expect output: sum 2
+// expect output: closed c
+// expect output: closed d
+// expect output: max 1
+// expect output: closed c
+// expect output: closed d
+// expect output: best 1
+// expect output: closed c
+// expect output: closed d
+// expect output: round 1
+// expect output: round 1
+// expect output: closed e
+// expect output: closed f
+// expect output: made round 1
+// expect output: made round 1
+// expect output: closed g
+// expect output: closed h
+// expect output: slice 1
+// expect output: closed c
+// expect output: closed d
+
+type Door: Drop {
+    name: String
+    size: Int
+
+    fn drop(self) { print(`closed {self.name}`) }
+}
+
+fn door(n: String) -> Door { Door(name: n, size: n.len()) }
+
+fn show(what: String, v: Int) { print(`{what} {v}`) }
+
+fn main() {
+    show("made len", ["a", "b"].map(n => door(n)).len())
+    show("made filter", ["a", "b"].map(n => door(n)).filter(d => d.size > 0).len())
+    show("size", ["a", "b"].map(n => door(n)).map(d => d.size).max() ?? 0)
+    show("first", [door("c"), door("d")].map(d => d.size).first() ?? 0)
+    show("index", [door("c"), door("d")].map(d => d.size).index_of(1) ?? 0)
+    show("has", if [door("c"), door("d")].map(d => d.size).contains(1) { 1 } else { 0 })
+    show("empty", if [door("c"), door("d")].filter(d => d.size > 5).is_empty() { 1 } else { 0 })
+    show("sum", [door("c"), door("d")].map(d => d.size).sum(x => x))
+    show("max", [door("c"), door("d")].map(d => d.size).max() ?? 0)
+    show("best", [door("c"), door("d")].map(d => d.name).max()?.len() ?? 0)
+    for s in [door("e"), door("f")].map(d => d.size) { show("round", s) }
+    for d in ["g", "h"].map(n => door(n)) { show("made round", d.size) }
+    show("slice", [door("c"), door("d")].map(d => d.size)[0:1].len())
+}

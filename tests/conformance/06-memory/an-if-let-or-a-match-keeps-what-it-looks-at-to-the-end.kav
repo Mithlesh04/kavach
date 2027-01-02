@@ -1,0 +1,69 @@
+// Rule: What an `if let`, a `match` or `?.` looks at, made without a name, drops at the end of the statement, after the block or arm that ran and the calls around it; what an `if`'s condition made drops as its block starts.
+// Spec: 6.1
+// expect output: A 1 3
+// expect output: closed <a>
+// expect output: closed <bb>
+// expect output: B 1 5
+// expect output: closed <a>
+// expect output: closed <>
+// expect output: closed <bb>
+// expect output: C 1 1
+// expect output: closed <a>
+// expect output: D 1 2
+// expect output: closed <a>
+// expect output: closed <bb>
+// expect output: E 1 2
+// expect output: closed <a>
+// expect output: closed <bb>
+// expect output: F 1 2
+// expect output: closed <a>
+// expect output: closed <bb>
+// expect output: in G 2
+// expect output: closed <bb>
+// expect output: in H 2
+// expect output: end H
+// expect output: closed <bb>
+// expect output: else
+// expect output: closed <>
+// expect output: in I
+// expect output: I 1 2
+// expect output: closed <a>
+// expect output: closed <bb>
+
+type Door: Drop {
+    name: String
+    size: Int
+
+    fn drop(self) { print(`closed {self.name}`) }
+}
+
+fn door(n: String) -> Door { Door(name: `<{n}>`, size: n.len()) }
+
+fn show(what: String, a: Int, b: Int) { print(`{what} {a} {b}`) }
+
+fn some(n: Int) -> Int? { if n > 0 { n } else { none } }
+
+fn main() {
+    show("A", door("a").size, if let x = some(door("bb").size) { x + 1 } else { 0 })
+    show("B", door("a").size, if let x = some(door("").size) { x + 1 } else { 5 })
+    show("C", door("a").size, if door("bb").size > 1 { 1 } else { 0 })
+    show("D", door("a").size, match some(door("bb").size) { none => 0, x => x })
+    show("E", door("a").size, some(door("bb").size)?.abs() ?? 0)
+    show("F", door("a").size, some(door("bb").size) ?? 0)
+    if let x = some(door("bb").size) { print("in G", x) }
+    match some(door("bb").size) {
+        none => print("none")
+        x => {
+            print("in H", x)
+            print("end H")
+        }
+    }
+    if let x = some(door("").size) { print(x) } else { print("else") }
+    show("I", door("a").size, match some(door("bb").size) {
+        none => 0
+        x => {
+            print("in I")
+            x
+        }
+    })
+}

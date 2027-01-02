@@ -276,13 +276,15 @@ impl<'a> Interp<'a> {
                 then,
                 otherwise,
             } => match self.eval(value)? {
-                Value::None => otherwise.as_ref().map_or(Ok(Value::Unit), |o| self.eval(o)),
+                Value::None => {
+                    (otherwise.as_ref()).map_or(Ok(Value::Unit), |o| self.holding(|me| me.eval(o)))
+                }
                 v => {
                     let def = self.decl.get(&name.span.start).copied();
                     if let Some(def) = def {
                         self.frame().vars.insert(def, v);
                     }
-                    let result = self.block(then);
+                    let result = self.holding(|me| me.block(then));
                     // The bound value ends with its block (spec 6.1).
                     if let Some(def) = def {
                         self.frame().vars.remove(&def);

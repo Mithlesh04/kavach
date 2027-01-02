@@ -185,7 +185,7 @@ impl<'a> Interp<'a> {
                 None => Ok(true),
             };
             let ran = match guarded {
-                Ok(true) => Some(self.eval(&arm.body)),
+                Ok(true) => Some(self.holding(|me| me.eval(&arm.body))),
                 Ok(false) => None,
                 Err(stop) => Some(Err(stop)),
             };
