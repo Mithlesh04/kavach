@@ -60,7 +60,7 @@ Of a `.env` file only the names are shown, `API_KEY=…`, as its values may be s
 
 A place that starts or ends inside a line has no mark: those lines hold more than was shown.
 
-**`kavach count <place>…`** (`kv n`) prints lines of code, of comments and blank, one row for each place. A folder gives a row for each file and one for the whole. A line with code and a comment is code.
+**`kavach count <place>…`** (`kv n`) prints lines of code, of comments and blank, one row for each place. A folder gives a row for each file and one for the whole, and with no place it is the folder you are in. A line with code and a comment is code.
 
 `--kinds` counts what is declared instead: a summary of a file or a folder, for a few tokens. Kinds it has none of are left out, and `uses` lists the capabilities its functions use:
 

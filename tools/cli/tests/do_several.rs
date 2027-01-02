@@ -106,3 +106,17 @@ fn only_what_can_be_undone_is_offered() {
     let now = std::fs::read_to_string(dir.join("src/main.kav")).unwrap();
     assert_eq!(now, SHOP);
 }
+
+/// With no place, `count` counts the folder it runs in (spec 13.13).
+#[test]
+fn count_with_no_place_counts_the_folder() {
+    let dir = project("do-count");
+    let more = "// Nothing here yet.\nfn empty() {\n}\n";
+    std::fs::write(dir.join("src/more.kav"), more).unwrap();
+    let (said, worked) = run(&dir, "n", "");
+    assert!(worked && said.ends_with(" total\n"), "{said}");
+    assert!(said.contains("\n2 1 0 more\n"), "{said}");
+    assert_eq!(run(&dir, "n .", ""), (said, true));
+    let (kinds, worked) = run(&dir, "n --kinds", "");
+    assert!(worked && kinds.contains("more: 1 fn"), "{kinds}");
+}

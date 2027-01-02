@@ -40,6 +40,7 @@ pub(crate) fn run(name: &str, args: &[&str]) -> ExitCode {
         ("delete", _) => edit::delete(args),
         ("output", _) => context::answer(crate::short::output(args)),
         ("do", [line]) => several(line),
+        ("count", []) => places(&["."], kavach_ai::count),
         ("do", _) | (_, []) => crate::help::wrong(&[name.to_string()]),
         ("read", [asked @ .., "--find", text]) | ("read", ["--find", text, asked @ ..])
             if !asked.is_empty() =>
@@ -53,7 +54,7 @@ pub(crate) fn run(name: &str, args: &[&str]) -> ExitCode {
             let (kinds, asked): (Vec<&str>, Vec<&str>) =
                 args.iter().partition(|a| **a == "--kinds");
             match (kinds.is_empty(), asked.is_empty()) {
-                (_, true) => crate::help::wrong(&[name.to_string()]),
+                (_, true) => places(&["."], kavach_ai::kinds),
                 (true, _) => places(&asked, kavach_ai::count),
                 (false, _) => places(&asked, kavach_ai::kinds),
             }

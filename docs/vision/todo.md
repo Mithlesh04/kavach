@@ -15,7 +15,6 @@ Kavach 1.3.0 is out (2027-01-02). What a version may hold is in [version-1.md](v
 **Built 2027-01-01, in 1.3.0** (spec [13.13](../spec/13-ai-tooling/13-places.md), [13.14](../spec/13-ai-tooling/14-run-a-part.md) and [13.8](../spec/13-ai-tooling/08-guide-and-server.md)): `read`, `count`, `find`, `callers`, `edit` by place, `move`, `delete`, tests and expressions by place, `--short` and `output`, several changes in one call, clauses and the top or bottom of a body as places, patterns in `find`, a summary of a file, Markdown and TOML sections, variables renamed by name, parameters added and removed with their arguments, several commands in one call ([13.15](../spec/13-ai-tooling/15-several-commands.md)), files put back after a command that was stopped, and one MCP tool. Tokens and generated checks: [benchmarks/tokens](../../benchmarks/tokens/README.md). What is left:
 
 - **`--format json` for the answers of `read`, `find` and `callers`,** if a tool needs it: one line each today, which costs fewer tokens than JSON. (Who passes a named argument is `kavach callers App.get.access`.)
-- **`kavach count` with no place** could count the whole project; today it prints its usage (the Postgres package's session, 2027-01-02).
 
 ### Faults still to look at
 
