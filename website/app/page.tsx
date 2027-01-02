@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeAgent } from "@/components/home-agent";
 import { HomeChallenge } from "@/components/home-challenge";
+import { HomePackages } from "@/components/home-packages";
 import { HomeSpeed } from "@/components/home-speed";
 import { Logo } from "@/components/logo";
 import { SiteFooter } from "@/components/site-footer";
@@ -146,6 +147,8 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      <HomePackages />
 
       <HomeSpeed />
       </main>
