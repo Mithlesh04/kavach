@@ -1,0 +1,43 @@
+// Rule: A record that holds a stream is given away with it: after the whole record goes to a variable, a function or another record, the stream can't be read through its field under the old name. Its other fields can. A new value in the field, or in the variable, can be read, and an `inout` argument comes back.
+// Spec: 2.22
+// expect compile error
+
+type Feed {
+    name: String
+    items: Stream<Int>
+}
+
+type Page {
+    title: String
+    feed: Feed
+}
+
+fn total(feed: Feed) -> Int { feed.items.sum(n => n) }
+
+fn rename(inout feed: Feed) { feed.name = "renamed" }
+
+fn main() {
+    const news = Feed(name: "news", items: [1, 2])
+    const same = news
+    print(news.name, same.items.sum(n => n))
+    print(news.items.sum(n => n))   // error: `news.items` was given away with `news` before
+
+    let sport = Feed(name: "sport", items: [3])
+    print(sport)
+    print(total(sport), sport.name)
+    sport.items = [4]
+    print(sport.items.sum(n => n))
+    sport = Feed(name: "sport", items: [5])
+    rename(sport)
+    print(sport.name, sport.items.sum(n => n))
+
+    const late = Feed(name: "late", items: [6])
+    const page = Page(title: "one", feed: late)
+    if late.name == "late" {
+        print(total(page.feed))
+    } else {
+        print(page.feed.items.sum(n => n))
+    }
+    print(page.title, late.items.sum(n => n))   // error: `late.items` was given away with `late` before
+    print(page.feed.items.count(n => n > 0))   // error: `page.feed.items` was
+}

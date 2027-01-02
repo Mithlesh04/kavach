@@ -5,7 +5,8 @@
 //! A stream is read once (spec 2.22): each use of a variable that holds
 //! one, or of a record's field that does (`feed.items`), reads it or
 //! gives it away, and a second use is an error, as is a use in a loop
-//! that comes round again. Only paths that can run one after the other
+//! that comes round again, and as is reading the field after the whole
+//! record was given away. Only paths that can run one after the other
 //! count: a use in each arm of an `if` is one use. A lambda or a task
 //! can't use one, and a list, dict, set or tuple can't hold one, for now.
 
@@ -48,11 +49,16 @@ impl Checker<'_> {
 /// of the field in it, `.all`, empty for the variable itself.
 type Place = (Option<DefId>, String);
 
+/// Ends the path of a field given a new value, in `Once::read`: the
+/// record around it may have been given away before.
+const NEW: &str = "!";
+
 struct Once<'c, 'r> {
     checker: &'c Checker<'r>,
     /// The spans of the expressions whose value is a stream.
     streams: HashSet<(u32, u32)>,
-    /// The streams read so far on this path.
+    /// The streams read so far on this path, and the whole records given
+    /// away, which a stream in them goes with.
     read: HashMap<Place, Span>,
     /// The loops around what is visited: what each runs again.
     loops: Vec<Span>,
@@ -99,6 +105,12 @@ impl Once<'_, '_> {
         } else if self.read.contains_key(&place) {
             let why = "was read before, and a stream is read once";
             (Code::ReadOnce, why)
+        } else if let Some(record) = self.given(&place, shown) {
+            let message = format!(
+                "`{shown}` was given away with `{record}` before, and a stream is read once: {keep} first (spec 2.22)"
+            );
+            self.errors.push((at, Code::ReadOnce, message));
+            return;
         } else if (self.loops.last()).is_some_and(|l| !self.declared_in(place.0, *l)) {
             let why = "is read in a loop that comes round again, and a stream is read once";
             (Code::ReadOnce, why)
@@ -111,6 +123,56 @@ impl Once<'_, '_> {
         self.errors.push((at, code, message));
     }
 
+    /// The record around `place`, as it is written, that was given away
+    /// whole; `None` when the field got a new value since.
+    fn given(&self, place: &Place, shown: &str) -> Option<String> {
+        let (def, mut path) = (place.0, place.1.as_str());
+        let mut record = shown;
+        while let Some((around, _)) = path.rsplit_once('.') {
+            if self.read.contains_key(&(def, format!("{path}{NEW}"))) {
+                return None;
+            }
+            (path, record) = (around, record.rsplit_once('.')?.0);
+            if self.read.contains_key(&(def, path.to_string())) {
+                return Some(record.to_string());
+            }
+        }
+        None
+    }
+
+    /// `e` gets a name of its own, or goes to a function or a record: if
+    /// it is a variable or a field, the streams in it go with it.
+    fn give(&mut self, e: &Expr) {
+        if !self.is_stream(e)
+            && let Some((place, _)) = self.place(e)
+        {
+            self.renewed(e);
+            self.read.insert(place, e.span);
+        }
+    }
+
+    /// Whether the caller of `callee` keeps its arguments: `print`,
+    /// `debug` and a standard library module's functions, as `json.of`,
+    /// only show a record, and an `inout` argument comes back.
+    fn keeps(&self, callee: &Expr) -> bool {
+        let (f, in_module) = match &callee.kind {
+            ExprKind::Name(f) => (f, false),
+            ExprKind::Field { base, .. } => match &base.kind {
+                ExprKind::Name(m) => (m, true),
+                _ => return false,
+            },
+            _ => return false,
+        };
+        let Some(def) = self.checker.res.uses.get(&f.span.start) else {
+            return false;
+        };
+        if in_module {
+            return self.checker.std_modules.contains_key(def);
+        }
+        matches!(f.name.as_str(), "print" | "debug")
+            || (self.checker.fns.get(def)).is_some_and(|sig| sig.params.iter().any(|p| p.inout))
+    }
+
     /// `target` is given a new value: the streams in it can be read
     /// again.
     fn renewed(&mut self, target: &Expr) {
@@ -118,6 +180,9 @@ impl Once<'_, '_> {
             let inside = format!("{path}.");
             self.read
                 .retain(|(d, p), _| *d != def || (*p != path && !p.starts_with(&inside)));
+            if !path.is_empty() {
+                self.read.insert((def, format!("{path}{NEW}")), target.span);
+            }
         }
     }
 
@@ -180,7 +245,14 @@ impl VisitMut for Once<'_, '_> {
                 if self.place(target).is_none() {
                     self.expr(target);
                 }
+                self.give(value);
                 self.renewed(target);
+            }
+            StmtKind::Let { .. } => {
+                walk_stmt(self, s);
+                if let StmtKind::Let { value, .. } = &s.kind {
+                    self.give(value);
+                }
             }
             _ => walk_stmt(self, s),
         }
@@ -242,6 +314,14 @@ impl VisitMut for Once<'_, '_> {
                 walk_expr(self, e);
                 if let Some(at) = held {
                     self.errors.push((at, Code::WrongPlace, "a dict can't hold a stream for now (spec 2.22): keep its items with `.to_list()`".to_string()));
+                }
+            }
+            ExprKind::Call { .. } => {
+                walk_expr(self, e);
+                if let ExprKind::Call { callee, args, .. } = &e.kind
+                    && !self.keeps(callee)
+                {
+                    args.iter().for_each(|a| self.give(&a.value));
                 }
             }
             _ => walk_expr(self, e),

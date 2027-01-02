@@ -91,7 +91,7 @@ const errors = lines.count(l => l.contains("ERROR"))
 const warnings = lines.count(l => l.contains("WARN"))   // error: `lines` was read on line 2, and a stream is read once: keep it with `const kept = lines.to_list()`
 ```
 
-Giving a stream to a variable, a parameter or a field gives it away: the old name can't be read after that. A record that holds a stream, as a `Response` does (14.11), is given away the same way. A stream in a record's field is read once too: a second `feed.items` is a compile error, until `feed.items` or `feed` is given a new value. Only paths that can run one after the other count: reading a stream in each arm of an `if` reads it once.
+Giving a stream to a variable, a parameter or a field gives it away: the old name can't be read after that. A record that holds a stream, as a `Response` does (14.11), is given away the same way. After `const same = feed` or `total(feed)`, `feed.items` is a compile error, while `feed.name` can still be read; `print(feed)`, a standard library function such as `json.of(feed)` and an `inout` argument give nothing away. A stream in a record's field is read once too: a second `feed.items` is a compile error, until `feed.items` or `feed` is given a new value. Only paths that can run one after the other count: reading a stream in each arm of an `if` reads it once.
 
 A stream can be held by a variable, a parameter, a function's result and a record's field. In a list, dict, set or tuple, or used by a lambda or a task, it is a compile error for now (Open questions), as is a type that says so: `[Stream<Int>]`, `(Int, Stream<Int>)`.
 
