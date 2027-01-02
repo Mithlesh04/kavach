@@ -12,7 +12,7 @@
     {
       "name": "Roop",
       "what": "Desktop apps",
-      "text": "A UI framework for Windows, Linux and macOS apps, written the way the web is written: HTML-shaped elements, CSS and React-style hooks, compiled to native code and drawn by the GPU. No browser and no JavaScript.",
+      "text": "A UI framework for desktop apps, written the way the web is written: HTML-shaped elements, CSS and React-style hooks, compiled to native code. No browser and no JavaScript. It works on Windows today, drawn by the GPU; Linux is not tried yet, and macOS is not supported yet.",
       "early": true,
       "docs": "https://mithlesh04.github.io/Kavach-Roop/",
       "repo": "https://github.com/Mithlesh04/Kavach-Roop"
