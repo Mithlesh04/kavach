@@ -147,6 +147,12 @@ pub(crate) fn runtime_functions() -> Vec<RuntimeFn> {
             &[I64],
         ),
         (
+            "kv_str_same",
+            rt_data::kv_str_same as *const u8,
+            &[I64, I64, I64],
+            &[I8],
+        ),
+        (
             "kv_bytes_data",
             rt_bytes::kv_bytes_data as *const u8,
             &[I64],

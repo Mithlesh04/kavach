@@ -1,0 +1,48 @@
+// Rule: a text compared with a constant, by `match`, `==` or `!=` and either way round, gives the same answer for a whole text, a part of one, an item, a field, an optional and one made only to be compared, and none of them is changed or let go of too early.
+// Spec: 1.8, 6.1
+// expect output: one 1
+// expect output: two 1
+// expect output: 日本語 2
+// expect output: a text of more than fifteen bytes 3
+// expect output: (nothing) 4
+// expect output: one! 5
+// expect output: 7 of 1000
+// expect output: true false true true
+// expect output: true false
+// expect output: false true true
+// expect output: one kept
+
+type Named {
+    name: String
+}
+
+fn kind(s: String) -> Int {
+    match s {
+        "one" | "two" => 1,
+        "日本語" => 2,
+        "a text of more than fifteen bytes" => 3,
+        "" => 4,
+        _ => 5,
+    }
+}
+
+fn main() {
+    for s in ["one", "two", "日本語", "a text of more than fifteen bytes", "", "one!"] {
+        print(`{if s == "" { "(nothing)" } else { s }} {kind(s)}`)
+    }
+    let sevens = 0
+    for i in 0..1000 {
+        if `{i % 143}` == "7" {
+            sevens += 1
+        }
+    }
+    print(`{sevens} of 1000`)
+    const line = "one, two"
+    print(line[:3] == "one", "two" != line[5:], "one" == line[:3], line[3:5] != "one")
+    const n = Named(name: line[:3])
+    print(n.name == "one", "one" != n.name)
+    const found: String? = ["one"].first()
+    const missing: String? = none
+    print(missing == "one", found == "one", missing != "one")
+    print(n.name, if n.name == "one" { "kept" } else { "lost" })
+}

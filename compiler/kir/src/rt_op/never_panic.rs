@@ -26,6 +26,7 @@ impl RtOp {
         "kv_is_some",
         "kv_map_new",
         "kv_str_new",
+        "kv_str_same",
         "kv_take_error",
         "kv_variant_of",
         "kv_field_of",

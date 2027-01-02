@@ -25,6 +25,19 @@ pub unsafe extern "C-unwind" fn kv_str_new(ptr: *const u8, len: usize, code: i64
     crate::heap::new_text(unsafe { text(ptr, len) }, type_of(code))
 }
 
+/// Whether the text `p`, which the caller keeps, is a text constant: no
+/// object is made for the constant.
+///
+/// # Safety
+/// As for `kv_str_new`.
+#[unsafe(no_mangle)]
+#[allow(unsafe_code)]
+pub unsafe extern "C-unwind" fn kv_str_same(p: i64, ptr: *const u8, len: usize) -> i8 {
+    // SAFETY: the caller's promise above.
+    let constant = unsafe { text(ptr, len) };
+    with_str(p, |s| s == constant) as i8
+}
+
 /// Appends the printed form of a value to the text `acc` (0 starts new
 /// text), for the template at `line`.
 #[unsafe(no_mangle)]

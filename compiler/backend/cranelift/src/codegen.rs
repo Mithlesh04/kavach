@@ -367,6 +367,9 @@ impl FnGen<'_, '_> {
                 Some(self.unary(*op, x.ty, v, e.line))
             }
             ExprKind::Binary(op, l, r) => {
+                if let Some((text, constant, yes)) = kavach_kir::against_text(*op, l, r) {
+                    return self.same_as_text(text, constant, yes);
+                }
                 let (a, b) = (self.expr(l)?, self.expr(r)?);
                 Some(self.binary(*op, l.ty, a, b, e.line))
             }

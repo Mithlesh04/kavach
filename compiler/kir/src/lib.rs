@@ -24,6 +24,23 @@ pub use encode::{decode_shapes, encode_shapes};
 pub use ir::*;
 pub use rt_op::RtOp;
 
+/// The text, the constant and whether it asks for equality, when `l op r`
+/// is `text == "constant"` or `!=`, either way round: native code reads
+/// the constant where it is, with no text object made for it.
+pub fn against_text<'e>(op: BinOp, l: &'e Expr, r: &'e Expr) -> Option<(&'e Expr, &'e str, bool)> {
+    let yes = match op {
+        BinOp::Eq => true,
+        BinOp::Ne => false,
+        _ => return None,
+    };
+    match (&l.kind, &r.kind) {
+        _ if l.ty != r.ty => None,
+        (_, ExprKind::Str(s)) => Some((l, s, yes)),
+        (ExprKind::Str(s), _) => Some((r, s, yes)),
+        _ => None,
+    }
+}
+
 /// Whether a union shape named `name` is an inline union (spec 2.6): a
 /// name no declared union has.
 pub fn is_inline_union(name: &str) -> bool {

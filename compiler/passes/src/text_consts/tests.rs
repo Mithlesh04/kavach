@@ -88,3 +88,17 @@ fn constants_read_in_place_stay() {
     assert_eq!(constants(&f), (2, true));
     assert_eq!(f.locals.len(), 2);
 }
+
+#[test]
+fn a_compared_constant_stays() {
+    // `let b = t == "a"` in the loop, `t` a text made before it.
+    let t = e(ExprKind::Local(1), TEXT);
+    let same = e(
+        ExprKind::Binary(BinOp::Eq, Box::new(t), Box::new(text("a"))),
+        Type::Bool,
+    );
+    let mut f = looping(vec![Stmt::Let(1, text("b"))], vec![Stmt::Expr(same)]);
+    hoist_text_consts(&mut f);
+    assert_eq!(constants(&f), (2, true));
+    assert_eq!(f.locals.len(), 2);
+}

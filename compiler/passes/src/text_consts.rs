@@ -12,7 +12,8 @@
 //!
 //! Only constants given as plain values are replaced: a `let`'s or an
 //! assignment's value, a call's argument, a field, an item of a list or
-//! tuple, an operand of an operator. An operand of a built-in method
+//! tuple, an operand of an operator. One that `==` or `!=` compares with
+//! stays, as it is read in place, and an operand of a built-in method
 //! stays as it is: native code reads many in place (a part of
 //! `` `…{x}…` ``, a map or JSON key, a short item pushed into a list of
 //! text, a C name, a GPU module's text), and so does the value of a
@@ -103,6 +104,8 @@ fn loop_part(p: Part<'_>, made: &mut Made, locals: &mut Vec<Type>) {
 fn operands(e: &mut Expr) -> Option<Vec<&mut Expr>> {
     Some(match &mut e.kind {
         ExprKind::Assign(_, x) | ExprKind::Some(x) => vec![&mut **x],
+        // Compared where it is (`kavach_kir::against_text`).
+        ExprKind::Binary(BinOp::Eq | BinOp::Ne, ..) => return None,
         ExprKind::Binary(_, a, b) => vec![&mut **a, &mut **b],
         ExprKind::List(items)
         | ExprKind::Tuple(items)

@@ -38,6 +38,7 @@ pub extern "C-unwind" fn kv_eq(a: i64, b: i64, code: i64) -> i8 {
 pub(crate) use crate::rt_strings::format_into;
 pub use crate::rt_strings::{
     kv_cmp, kv_concat, kv_format, kv_format_text, kv_print_value, kv_str_len, kv_str_new,
+    kv_str_same,
 };
 
 #[unsafe(no_mangle)]

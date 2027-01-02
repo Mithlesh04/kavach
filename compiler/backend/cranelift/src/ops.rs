@@ -9,7 +9,7 @@ use crate::abi::cl_type;
 use crate::codegen::FnGen;
 use cranelift_codegen::ir::condcodes::{FloatCC, IntCC};
 use cranelift_codegen::ir::{InstBuilder, InstructionData, Opcode, Value, types};
-use kavach_kir::{BinOp, FastOp, Shape, Type, UnOp};
+use kavach_kir::{BinOp, Expr, FastOp, Shape, Type, UnOp};
 use kavach_runtime_native::rt::type_code;
 
 impl FnGen<'_, '_> {
@@ -364,6 +364,22 @@ impl FnGen<'_, '_> {
 }
 
 impl FnGen<'_, '_> {
+    /// `text == "constant"`, or `!=` when not `yes`: the constant is read
+    /// where it is, and no text object is made for it.
+    pub(crate) fn same_as_text(&mut self, text: &Expr, constant: &str, yes: bool) -> Option<Value> {
+        let (text, owned) = self.borrow(text, true)?;
+        let (ptr, len) = self.constant_text(constant);
+        let same = self.call_rt("kv_str_same", &[text, ptr, len])[0];
+        if owned {
+            self.release_held(text);
+        }
+        Some(if yes {
+            same
+        } else {
+            self.b.ins().bxor_imm(same, 1)
+        })
+    }
+
     /// Operators on heap values: `==`, `!=`, text `+`, ordering of text
     /// and decimals, and decimal arithmetic.
     pub(crate) fn ref_binary(

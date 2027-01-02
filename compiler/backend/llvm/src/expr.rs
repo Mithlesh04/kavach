@@ -71,6 +71,9 @@ impl FnEmit<'_> {
             ExprKind::Str(text) => Some(self.new_text(text, e.ty)),
             ExprKind::Format(parts) => Some(self.format(parts, e.ty)),
             ExprKind::Binary(op, l, r) if l.ty.is_ref() => {
+                if let Some((text, constant, yes)) = kavach_kir::against_text(*op, l, r) {
+                    return self.same_as_text(text, constant, yes);
+                }
                 let (a, b) = (self.expr(l)?, self.expr(r)?);
                 Some(self.ref_binary(*op, l.ty, &a, &b))
             }

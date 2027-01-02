@@ -275,3 +275,12 @@ fn a_written_separator_makes_no_text_object() {
     assert!(called_in_loop(&ir, "kv_str_split_text"), "{ir}");
     assert!(!called_in_loop(&ir, "kv_str_new"), "{ir}");
 }
+
+/// Nor is a constant a text is compared with, by `==` or by `match`.
+#[test]
+fn a_compared_constant_makes_no_text_object() {
+    let src = "fn kind(s: String) -> Int {\n    match s {\n        \"one\" | \"two\" => 1,\n        _ => if s != \"three\" { 2 } else { 3 },\n    }\n}\n\nfn main() {\n    let n = 0\n    for i in 0..1000 {\n        n += kind(`{i}`)\n    }\n    print(n)\n}\n";
+    let Some(ir) = optimized(src) else { return };
+    assert!(called_in_loop(&ir, "kv_str_same"), "{ir}");
+    assert!(!called_in_loop(&ir, "kv_str_new"), "{ir}");
+}

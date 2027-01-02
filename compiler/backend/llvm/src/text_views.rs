@@ -85,6 +85,29 @@ impl FnEmit<'_> {
         }
     }
 
+    /// `text == "constant"`, or `!=` when not `yes`: the constant is read
+    /// where it is, and no text object is made for it.
+    pub(crate) fn same_as_text(
+        &mut self,
+        text: &Expr,
+        constant: &str,
+        yes: bool,
+    ) -> Option<String> {
+        let (text, owned) = self.borrow(text, true)?;
+        let (ptr, len) = self.m.text(constant);
+        let args = [
+            ("i64", text.clone()),
+            ("i64", ptr),
+            ("i64", len.to_string()),
+        ];
+        let same = self.call_rt("kv_str_same", "i8", &args, false);
+        if owned {
+            self.release(&text);
+        }
+        let cc = if yes { "ne" } else { "eq" };
+        Some(self.val(format!("icmp {cc} i8 {same}, 0")))
+    }
+
     /// Whether the item `view` holds passes test `kind` (`kv_item_test`)
     /// with text `other`, or fails it when not `yes`. A constant is read
     /// where it is; another view is boxed.
