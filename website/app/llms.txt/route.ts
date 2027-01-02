@@ -4,6 +4,7 @@ import { lessons } from "@/content/lessons";
 import { winsAgainstCpp } from "@/components/ratio";
 import { RELEASES, SITE_URL, VERSION, visibleNodes } from "@/lib/site";
 import { course } from "@/lib/course";
+import packages from "@/data/packages.json";
 import project from "@/data/project.json";
 
 export const dynamic = "force-static";
@@ -61,6 +62,7 @@ export function GET() {
   lines.push("", "## Benchmarks", "", `- [Benchmarks](${SITE_URL}/docs/benchmarks/): every suite against C++ and Python, wins and losses, each with one command to reproduce it.`);
   lines.push("", "## Quizzes", "", `- [Every quiz, with answers](${SITE_URL}/quizzes.txt): each page's "check yourself" questions, its correct answer and why, to quiz a learner or check an answer.`);
   lines.push("", "## Explainers", "", `- [Every animation, as text](${SITE_URL}/explainers.txt): how code runs on the machine (CPU, RAM, stack, heap, OS), each step with the line it runs and what happens, and a very short summary.`);
+  lines.push("", "## Packages and frameworks", "", ...packages.packages.map((p) => `- [${p.name}](${p.docs}): ${p.what}${p.early ? " (early)" : ""}. ${p.text} Source: ${p.repo}`));
   lines.push("", "## Source", "", "- [Repository](https://github.com/Mithlesh04/kavach)");
   lines.push("", "## Official channels", "", ...project.social.map((s) => `- [Kavach on ${s.name}](${s.url})`), "");
   return new Response(lines.join("\n"), {

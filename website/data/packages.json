@@ -1,0 +1,37 @@
+{
+  "_how": "Kavach's own packages and frameworks, each in a repository of its own, for the home page and llms.txt. One place: change it here. Every highlight comes from the package's README; 'early' marks one not yet at 1.0.",
+  "packages": [
+    {
+      "name": "Rath",
+      "what": "Web services",
+      "text": "A backend framework in the family of FastAPI, NestJS and Express. A handler is a plain function: its input type is the validation, and its types are the API docs, served as OpenAPI and Swagger UI. Every route needs sign-in unless it says it is public.",
+      "early": false,
+      "docs": "https://mithlesh04.github.io/kavach-rath/",
+      "repo": "https://github.com/Mithlesh04/kavach-rath"
+    },
+    {
+      "name": "Roop",
+      "what": "Desktop apps",
+      "text": "A UI framework for Windows, Linux and macOS apps, written the way the web is written: HTML-shaped elements, CSS and React-style hooks, compiled to native code and drawn by the GPU. No browser and no JavaScript.",
+      "early": true,
+      "docs": "https://mithlesh04.github.io/Kavach-Roop/",
+      "repo": "https://github.com/Mithlesh04/Kavach-Roop"
+    },
+    {
+      "name": "pg",
+      "what": "PostgreSQL",
+      "text": "A PostgreSQL client written in Kavach. Rows come back as your record types, queries are checked before they run, and errors point at the SQL.",
+      "early": false,
+      "docs": "https://mithlesh04.github.io/kavach-postgres/",
+      "repo": "https://github.com/Mithlesh04/kavach-postgres"
+    },
+    {
+      "name": "sql and sqlite",
+      "what": "SQL and SQLite",
+      "text": "What every SQL driver shares: problems shown under the SQL, checking a result against a record, and migration plans. With it, the SQLite driver, through SQLite's C library.",
+      "early": false,
+      "docs": "https://mithlesh04.github.io/kavach-sql/",
+      "repo": "https://github.com/Mithlesh04/kavach-sql"
+    }
+  ]
+}
