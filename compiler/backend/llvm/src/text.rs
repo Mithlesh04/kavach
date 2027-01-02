@@ -54,7 +54,7 @@ impl FnEmit<'_> {
                 acc = self.call_rt("kv_format_text", "i64", &args, false);
                 continue;
             }
-            let slot = self.slot_of(p);
+            let slot = self.slot_holding(&acc, p);
             let args = [
                 ("i64", acc),
                 ("i64", slot),
@@ -231,8 +231,11 @@ impl FnEmit<'_> {
         for (i, word) in start.iter().enumerate() {
             self.store_item_at(&(*word as i64).to_string(), &addr, 8 * i as i32);
         }
-        let skip = usize::from(start != empty);
-        for p in &parts[skip..] {
+        let parts = &parts[usize::from(start != empty)..];
+        // The values first: a panic in one would leave a half-made item.
+        let values = (parts.iter()).filter(|p| !matches!(p.kind, ExprKind::Str(_)));
+        let mut slots = self.operands(values).into_iter();
+        for p in parts {
             if let ExprKind::Str(s) = &p.kind {
                 let (ptr, len) = self.m.text(s);
                 let args = [
@@ -244,7 +247,7 @@ impl FnEmit<'_> {
                 self.call_rt("kv_item_text", "void", &args, false);
                 continue;
             }
-            let slot = self.slot_of(p);
+            let slot = slots.next().expect("each value's slot");
             let args = [
                 ("i64", addr.clone()),
                 ("i64", slot),

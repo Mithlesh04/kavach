@@ -112,7 +112,7 @@ impl FnEmit<'_> {
             }
             ExprKind::Rt(kavach_kir::RtOp::ListPush, args) if self.text_list(e.ty) => {
                 let list = self.slot_of(&args[0]);
-                let text = self.pushed_text(&args[1]);
+                let text = self.holding(&list, |g| g.pushed_text(&args[1]));
                 Some(self.text_push(&list, text, e.ty, e.line))
             }
             // A flat list's items are stored by the runtime, field by field;
@@ -122,14 +122,14 @@ impl FnEmit<'_> {
                 let args = [("i64", Self::code(e.ty)), ("i64", n)];
                 let list = self.call_rt("kv_list", "i64", &args, false);
                 for (i, item) in items.iter().enumerate() {
-                    let slot = self.slot_of(item);
+                    let slot = self.slot_holding(&list, item);
                     let args = [("i64", list.clone()), ("i64", i.to_string()), ("i64", slot)];
                     self.call_rt("kv_init", "void", &args, false);
                 }
                 Some(list)
             }
             ExprKind::Record { fields, .. } | ExprKind::Tuple(fields) => {
-                let slots: Vec<String> = fields.iter().map(|f| self.slot_of(f)).collect();
+                let slots = self.operands(fields);
                 Some(self.new_fixed(e.ty, &slots))
             }
             ExprKind::GetField(x, f) => self.get_field(x, *f, e.ty),
@@ -158,7 +158,7 @@ impl FnEmit<'_> {
             }
             ExprKind::SetField(x, i, value) => {
                 let obj = self.expr(x)?;
-                let slot = self.slot_of(value);
+                let slot = self.slot_holding(&obj, value);
                 let args = [("i64", obj), ("i64", i.to_string()), ("i64", slot)];
                 Some(self.call_rt("kv_set", "i64", &args, false))
             }
@@ -172,7 +172,7 @@ impl FnEmit<'_> {
                 );
                 let packed = self.item_bytes_of(e.ty) > 0;
                 for (i, item) in items.iter().enumerate() {
-                    let slot = self.slot_of(item);
+                    let slot = self.slot_holding(&list, item);
                     if packed {
                         // The runtime packs the items (0030, 0045).
                         let args = [("i64", list.clone()), ("i64", i.to_string()), ("i64", slot)];
@@ -252,7 +252,14 @@ impl FnEmit<'_> {
                 let code = Self::code(e.ty);
                 let mut map = self.call_rt("kv_map_new", "i64", &[("i64", code)], false);
                 for (k, v) in pairs {
-                    let (ks, vs) = (self.slot_of(k), self.slot_of(v));
+                    let (ks, vs) = self.holding(&map, |g| {
+                        let ks = g.slot_of(k);
+                        let vs = match k.ty.is_ref() {
+                            true => g.slot_holding(&ks, v),
+                            false => g.slot_of(v),
+                        };
+                        (ks, vs)
+                    });
                     let op = kavach_kir::RtOp::MapInsert;
                     map = self.rt_op(op, &map, &ks, &vs, e.ty, e.line);
                 }
@@ -265,20 +272,17 @@ impl FnEmit<'_> {
             }
             ExprKind::Rt(kavach_kir::RtOp::ListPush, args) if self.flat_width(e.ty) > 0 => {
                 let list = self.slot_of(&args[0]);
-                let fields = self.flat_fields(&args[1], self.flat_width(e.ty));
+                let width = self.flat_width(e.ty);
+                let fields = self.holding(&list, |g| g.flat_fields(&args[1], width));
                 Some(self.flat_push(&list, &fields, e.ty, e.line))
             }
             ExprKind::Rt(kavach_kir::RtOp::ListPush, args) => {
-                let (list, item) = (self.slot_of(&args[0]), self.slot_of(&args[1]));
-                Some(self.list_push(&list, &item, e.ty, e.line))
+                let slots = self.operands(args);
+                Some(self.list_push(&slots[0], &slots[1], e.ty, e.line))
             }
             ExprKind::Rt(kavach_kir::RtOp::ListSet, args) if self.plain_list(args[0].ty) => {
-                let (list, index, item) = (
-                    self.slot_of(&args[0]),
-                    self.slot_of(&args[1]),
-                    self.slot_of(&args[2]),
-                );
-                Some(self.list_set(&list, &index, &item, e.ty, e.line))
+                let slots = self.operands(args);
+                Some(self.list_set(&slots[0], &slots[1], &slots[2], e.ty, e.line))
             }
             // `math.sqrt` and friends: one exactly rounded instruction,
             // not a runtime call (the runtime's Rust calls round the

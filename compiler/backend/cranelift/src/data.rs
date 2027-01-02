@@ -64,7 +64,7 @@ impl FnGen<'_, '_> {
                         acc = self.call_rt("kv_format_text", &[acc, ptr, len, str_code])[0];
                         continue;
                     }
-                    let slot = self.slot_of(p);
+                    let slot = self.slot_holding(acc, p);
                     let (code, line) = (self.code(p.ty), self.i32(p.line as i64));
                     acc = self.call_rt("kv_format", &[acc, slot, code, str_code, line])[0];
                 }
@@ -102,6 +102,8 @@ impl FnGen<'_, '_> {
                 self.unpack(slot, e.ty)
             }
             ExprKind::Record { variant, fields } => {
+                // The fields first: a panic in one lets go of the others.
+                let slots = self.operands(fields);
                 let obj = match self.alloc_fixed(e.ty, *variant, fields.len()) {
                     Some(obj) => obj,
                     None => {
@@ -113,25 +115,25 @@ impl FnGen<'_, '_> {
                         self.call_rt("kv_record", &[code, variant, n])[0]
                     }
                 };
-                self.fill(obj, fields, false);
+                self.fill(obj, &slots);
                 obj
             }
             // Each item of a list of text is stored by the runtime.
             ExprKind::List(items) if self.text_list(e.ty) => {
                 let (code, n) = (self.code(e.ty), self.int(types::I64, items.len() as i64));
                 let obj = self.call_rt("kv_list", &[code, n])[0];
-                for (i, item) in items.iter().enumerate() {
-                    let (index, slot) = (self.int(types::I64, i as i64), self.slot_of(item));
-                    self.call_rt("kv_init", &[obj, index, slot]);
-                }
+                self.init_items(obj, items);
                 obj
             }
             ExprKind::List(items) if self.flat_width(e.ty) > 0 => {
                 let (code, n) = (self.code(e.ty), self.int(types::I64, items.len() as i64));
                 let obj = self.call_rt("kv_list", &[code, n])[0];
+                let on_way = self.on_way.len();
+                self.hold(obj);
                 for (i, item) in items.iter().enumerate() {
                     self.flat_init(obj, i, item, e.ty);
                 }
+                self.on_way.truncate(on_way);
                 obj
             }
             ExprKind::List(items) | ExprKind::Tuple(items) => {
@@ -141,21 +143,30 @@ impl FnGen<'_, '_> {
                 if self.item_bytes_of(e.ty) > 0 {
                     let (code, n) = (self.code(e.ty), self.int(types::I64, items.len() as i64));
                     let obj = self.call_rt("kv_list", &[code, n])[0];
-                    for (i, item) in items.iter().enumerate() {
-                        let slot = self.slot_of(item);
-                        let at = self.int(types::I64, i as i64);
-                        self.call_rt("kv_init", &[obj, at, slot]);
-                    }
+                    self.init_items(obj, items);
                     return Some(obj);
                 }
-                let obj = match self.alloc_fixed(e.ty, 0, items.len()) {
-                    Some(obj) => obj,
-                    None => {
-                        let (code, n) = (self.code(e.ty), self.int(types::I64, items.len() as i64));
-                        self.call_rt("kv_list", &[code, n])[0]
-                    }
-                };
-                self.fill(obj, items, list);
+                if !list {
+                    let slots = self.operands(items);
+                    let obj = match self.alloc_fixed(e.ty, 0, items.len()) {
+                        Some(obj) => obj,
+                        None => {
+                            let (code, n) =
+                                (self.code(e.ty), self.int(types::I64, items.len() as i64));
+                            self.call_rt("kv_list", &[code, n])[0]
+                        }
+                    };
+                    self.fill(obj, &slots);
+                    return Some(obj);
+                }
+                let (code, n) = (self.code(e.ty), self.int(types::I64, items.len() as i64));
+                let obj = self.call_rt("kv_list", &[code, n])[0];
+                for (i, item) in items.iter().enumerate() {
+                    let slot = self.slot_holding(obj, item);
+                    let slots = self.load(obj, PTR);
+                    let offset = 8 * i as i32;
+                    self.b.ins().store(MemFlags::trusted(), slot, slots, offset);
+                }
                 obj
             }
             ExprKind::GetField(x, i) => {
@@ -164,7 +175,7 @@ impl FnGen<'_, '_> {
             }
             ExprKind::SetField(x, i, value) => {
                 let obj = self.expr(x)?;
-                let slot = self.slot_of(value);
+                let slot = self.slot_holding(obj, value);
                 let index = self.int(types::I64, *i as i64);
                 self.call_rt("kv_set", &[obj, index, slot])[0]
             }
@@ -224,7 +235,7 @@ impl FnGen<'_, '_> {
             }
             ExprKind::Index(x, i) => {
                 let obj = self.expr(x)?;
-                let index = self.slot_of(i);
+                let index = self.slot_holding(obj, i);
                 let slot = self.call_rt("kv_index", &[obj, index, line])[0];
                 self.unpack(slot, e.ty)
             }
@@ -270,20 +281,26 @@ impl FnGen<'_, '_> {
             ExprKind::Rt(RtOp::ListPush, args) if self.text_list(args[0].ty) => {
                 use crate::text_lists::Pushed;
                 let list = self.slot_of(&args[0]);
+                let on_way = self.on_way.len();
+                self.hold(list);
                 let item = match self.pushed_words(&args[1]) {
                     Some((low, high)) => Pushed::Words(low, high, args[1].ty),
                     None => Pushed::Object(self.slot_of(&args[1])),
                 };
+                self.on_way.truncate(on_way);
                 self.text_push(list, item, e.ty, e.line)
             }
             ExprKind::Rt(RtOp::ListPush, args) if self.flat_width(args[0].ty) > 0 => {
                 let list = self.slot_of(&args[0]);
+                let on_way = self.on_way.len();
+                self.hold(list);
                 let item = self.flat_item(&args[1]);
+                self.on_way.truncate(on_way);
                 self.flat_push(list, item, e.ty, e.line)
             }
             ExprKind::Rt(RtOp::ListPush, args) if self.is_list(args[0].ty) => {
-                let (list, item) = (self.slot_of(&args[0]), self.slot_of(&args[1]));
-                self.list_push(list, item, e.ty, e.line)
+                let slots = self.operands(args);
+                self.list_push(slots[0], slots[1], e.ty, e.line)
             }
             ExprKind::Rt(op, args) if op.is_ptr_access() => {
                 return self.ptr_access(*op, e.ty, args);
@@ -354,7 +371,14 @@ impl FnGen<'_, '_> {
                 let code = self.code(e.ty);
                 let mut map = self.call_rt("kv_map_new", &[code])[0];
                 for (k, v) in pairs {
-                    let (ks, vs) = (self.slot_of(k), self.slot_of(v));
+                    let on_way = self.on_way.len();
+                    self.hold(map);
+                    let ks = self.slot_of(k);
+                    if k.ty.is_ref() {
+                        self.hold(ks);
+                    }
+                    let vs = self.slot_of(v);
+                    self.on_way.truncate(on_way);
                     map = self.rt_slots(RtOp::MapInsert, map, ks, vs, e.ty, e.line);
                 }
                 map
@@ -380,14 +404,7 @@ impl FnGen<'_, '_> {
         if a_ty.is_ref() {
             self.hold(a);
         }
-        let mut slots = Vec::new();
-        for x in rest {
-            let slot = self.slot_of(x);
-            if x.ty.is_ref() {
-                self.hold(slot);
-            }
-            slots.push(slot);
-        }
+        let mut slots = self.operands(rest);
         self.on_way.truncate(on_way);
         while slots.len() < 2 {
             slots.push(self.int(types::I64, 0));
@@ -420,17 +437,19 @@ impl FnGen<'_, '_> {
         self.unpack(slot, ty)
     }
 
-    /// Fills the slots of a new list or fixed object, in order.
-    fn fill(&mut self, obj: Value, items: &[Expr], list: bool) {
+    /// Fills the slots of a new fixed object, in order.
+    fn fill(&mut self, obj: Value, slots: &[Value]) {
+        for (i, slot) in slots.iter().enumerate() {
+            self.init_field(obj, i, *slot);
+        }
+    }
+
+    /// Fills a new list whose items the runtime stores, in order.
+    fn init_items(&mut self, list: Value, items: &[Expr]) {
         for (i, item) in items.iter().enumerate() {
-            let slot = self.slot_of(item);
-            if list {
-                let slots = self.load(obj, PTR);
-                let offset = 8 * i as i32;
-                self.b.ins().store(MemFlags::trusted(), slot, slots, offset);
-            } else {
-                self.init_field(obj, i, slot);
-            }
+            let slot = self.slot_holding(list, item);
+            let at = self.int(types::I64, i as i64);
+            self.call_rt("kv_init", &[list, at, slot]);
         }
     }
 }

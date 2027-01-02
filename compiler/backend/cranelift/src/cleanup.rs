@@ -24,7 +24,7 @@ use cranelift_codegen::cursor::{Cursor, FuncCursor};
 use cranelift_codegen::ir::{
     Block as CBlock, InstBuilder, StackSlot, StackSlotData, StackSlotKind, Value, types,
 };
-use kavach_kir::{Local, RtOp};
+use kavach_kir::{Expr, Local, RtOp};
 
 /// The runtime functions that never unwind and are no op's entry: as the
 /// LLVM backend marks them.
@@ -114,6 +114,31 @@ impl FnGen<'_, '_> {
             self.on_way.remove(i);
         }
         self.release(v);
+    }
+
+    /// The slot of `e`, worked out while `v` (owned) is on its way.
+    pub(crate) fn slot_holding(&mut self, v: Value, e: &Expr) -> Value {
+        let on_way = self.on_way.len();
+        self.hold(v);
+        let slot = self.slot_of(e);
+        self.on_way.truncate(on_way);
+        slot
+    }
+
+    /// The slots of `args` (owned), each heap value on its way until the
+    /// last is worked out.
+    pub(crate) fn operands(&mut self, args: &[Expr]) -> Vec<Value> {
+        let on_way = self.on_way.len();
+        let mut slots = Vec::with_capacity(args.len());
+        for a in args {
+            let slot = self.slot_of(a);
+            if a.ty.is_ref() {
+                self.hold(slot);
+            }
+            slots.push(slot);
+        }
+        self.on_way.truncate(on_way);
+        slots
     }
 
     /// Before a call that may panic: writes down the values on their way,

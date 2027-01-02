@@ -1,0 +1,74 @@
+// Rule: when working out one item of a list, a tuple, a record, a dict or a text panics in a task, the items made before it are freed with the rest of what the task held.
+// Spec: 6.1, 9.2
+// expect output: 14 tasks panicked
+
+type Row {
+    xs: [Int]
+    n: Int
+}
+
+type Shape = Dot | Line(points: [Int], width: Int)
+
+fn bad(n: Int) -> Int { if n > 100 { bad(n - 1) } else { 10 / n } }
+
+fn long(n: Int) -> String { `a text longer than sixteen bytes, number {bad(n)}` }
+
+fn nested(n: Int) -> Int { [[1, n], [bad(n)]].len() }
+
+fn flat(n: Int) -> Int { [(1, 2), (n, bad(n))].len() }
+
+fn texts(n: Int) -> Int { [long(5), long(n)].len() }
+
+fn bits(n: Int) -> Int { [n == 0, bad(n) == 1].len() }
+
+fn record(n: Int) -> Int { Row(xs: [1, n], n: bad(n)).xs.len() }
+
+fn variant(n: Int) -> Int {
+    match Shape.Line(points: [1, n], width: bad(n)) {
+        Shape.Line(points, width) => points.len() + width
+        Shape.Dot => 0
+    }
+}
+
+fn pair(n: Int) -> Int {
+    const p = ([1, n], long(5), bad(n))
+    p.0.len() + p.1.len()
+}
+
+fn dict(n: Int) -> Int { { [long(5)]: [1], [long(6)]: [bad(n)] }.len() }
+
+fn key(n: Int) -> Int { { [long(5)]: 1, [long(n)]: 2 }.len() }
+
+fn added(n: Int) -> Int { ([1, n] + [bad(n)]).len() }
+
+fn changed(n: Int) -> Int {
+    const row = Row(xs: [1, n], n: 1)
+    (row with { xs: [2, n], n: bad(n) }).xs.len()
+}
+
+fn pushed(n: Int) -> Int {
+    let all = [long(5)]
+    all.push(`{long(6)} and {long(n)}`)
+    all.len()
+}
+
+fn set(n: Int) -> Int {
+    let ages = { [long(5)]: [1] }
+    ages[long(6)] = [n, bad(n)]
+    ages.len()
+}
+
+fn joined(n: Int) -> Int { `{long(5)}, {[1, n]}, {bad(n)}`.len() }
+
+fn main() {
+    const works: [fn(Int) -> Int] = [
+        nested, flat, texts, bits, record, variant, pair, dict, key, added, changed, pushed, set, joined,
+    ]
+    let panicked = 0
+    for work in works {
+        const task = spawn { work(0) }
+        const n = task.wait() catch -1
+        if n == -1 { panicked += 1 }
+    }
+    print(`{panicked} tasks panicked`)
+}
