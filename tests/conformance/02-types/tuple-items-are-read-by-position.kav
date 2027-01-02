@@ -1,9 +1,11 @@
-// Rule: A tuple's items are read by position, `t.0`, `t.1`, …, each with its own type; tuples are values compared by `==` item by item.
+// Rule: A tuple's items are read by position, `t.0`, `t.1`, …, each with its own type; tuples are values compared by `==` item by item. A tuple in a tuple is read the same way, `t.1.0`.
 // Spec: 2.3
 // expect output: 200 OK
 // expect output: 201
 // expect output: true false
 // expect output: [(1, "a"), (2, "b")]
+// expect output: 2 3 2.5 7
+// expect output: 9 a
 
 fn main() {
     const pair = (200, "OK")
@@ -12,4 +14,9 @@ fn main() {
     print(`{pair == (200, "OK")} {pair != (200, "OK")}`)
     const pairs = [(2, "b"), (1, "a")]
     print(pairs.sort())
+    let deep = (1, (2, 3), ((2.5, "a"), 0))
+    const maybe: (Int, (Int, Int))? = (6, (7, 8))
+    print(`{deep.1.0} {deep.1.1} {deep.2.0.0} {maybe?.1.0 ?? 0}`)
+    deep.1.0 = 9
+    print(`{deep.1.0} {deep.2.0.1}`)
 }

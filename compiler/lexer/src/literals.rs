@@ -49,7 +49,13 @@ impl Lexer<'_> {
         let digits = |c: char| c.is_ascii_digit() || c == '_';
         self.eat_while(digits);
         let mut float = false;
-        if self.peek() == Some('.') && self.peek_nth(1).is_some_and(|c| c.is_ascii_digit()) {
+        // `p.1.0`, a part of a tuple in a tuple (spec 2.3): no `1.0`.
+        let part = self.tokens.last().is_some_and(|t| {
+            matches!(t.kind, TokenKind::Dot | TokenKind::QuestionDot)
+                && t.span.end as usize == start
+        });
+        if !part && self.peek() == Some('.') && self.peek_nth(1).is_some_and(|c| c.is_ascii_digit())
+        {
             float = true;
             self.pos += 1;
             self.eat_while(digits);
