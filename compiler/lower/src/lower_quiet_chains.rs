@@ -5,24 +5,26 @@
 //! Chains whose steps are all quiet and can't fail or panic (spec 6.1)
 //! as one loop with no list between the steps: `for x in xs.map(f)`, a
 //! slice of a chain, `min` and `max` over numbers, `contains` and
-//! `index_of` over numbers, `Bool`, `Char` and text, and `first` and
-//! `is_empty`. The steps run as a stream's do (`lower_stream_loop.rs`),
+//! `index_of` over numbers, `Bool`, `Char` and text, and `first`,
+//! `is_empty` and `len`. The steps run as a stream's do (`lower_stream_loop.rs`),
 //! with a list or a range in place of the reader.
 
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_streams::Steps;
 use kavach_ast as ast;
-use kavach_checker::{QUIET_READS, STREAM_SLICE, quiet_chain, written_slice};
+use kavach_checker::{QUIET_READS, STREAM_SLICE, quiet_chain, quiet_read_chain, written_slice};
 use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// The steps of such a chain and what they read. A step on the GPU
-    /// runs over its whole list. With `all`, one step may panic
-    /// (`kavach_checker::quiet_chain`).
-    fn quiet_chain(&self, e: &'a ast::Expr, all: bool) -> Option<(Steps<'a>, &'a ast::Expr)> {
+    /// runs over its whole list. No step may panic.
+    fn quiet_chain(&self, e: &'a ast::Expr) -> Option<(Steps<'a>, &'a ast::Expr)> {
+        quiet_chain(e, &self.c.chain_steps, false).filter(|(steps, _)| !self.on_gpu(steps))
+    }
+
+    fn on_gpu(&self, steps: &Steps<'a>) -> bool {
         let on_gpu = |s: &ast::Expr| (self.c.gpu_maps).contains(&(s.span.start, s.span.end));
-        quiet_chain(e, &self.c.chain_steps, all)
-            .filter(|(steps, _)| !steps.iter().any(|s| on_gpu(s.0)))
+        steps.iter().any(|s| on_gpu(s.0))
     }
 
     /// A `for` loop. With `whole`, one spread over cores or threads, what
@@ -49,7 +51,7 @@ impl<'a> Lowerer<'a> {
         body: &'a ast::Block,
         out: &mut Vec<Stmt>,
     ) -> Lowered<bool> {
-        let Some((steps, root)) = self.quiet_chain(iter, false) else {
+        let Some((steps, root)) = self.quiet_chain(iter) else {
             return Ok(false);
         };
         // `for (i, x) in xs.enumerate()` walks the list with its index.
@@ -74,7 +76,7 @@ impl<'a> Lowerer<'a> {
         if !written_slice(index) {
             return Ok(None);
         }
-        let Some((mut steps, root)) = self.quiet_chain(base, false) else {
+        let Some((mut steps, root)) = self.quiet_chain(base) else {
             return Ok(None);
         };
         // A slice gives items of the type it is given.
@@ -100,12 +102,18 @@ impl<'a> Lowerer<'a> {
         if !QUIET_READS.contains(&name) {
             return Ok(None);
         }
-        let Some((steps, root)) = self.quiet_chain(base, matches!(name, "min" | "max")) else {
+        let Some((steps, root, goes_on)) =
+            quiet_read_chain(base, name, args, &self.c.chain_steps).filter(|c| !self.on_gpu(&c.0))
+        else {
             return Ok(None);
         };
         let item = self.stream_item(&steps, root)?;
-        if matches!(name, "first" | "is_empty") {
-            return self.quiet_first(&steps, root, item, name, ty, line);
+        match name {
+            "len" => return self.quiet_len(&steps, root, item, ty, line).map(Some),
+            "first" | "is_empty" => {
+                return self.quiet_first(&steps, root, item, name, goes_on, ty, line);
+            }
+            _ => {}
         }
         let plain = match name {
             "min" | "max" => item.is_int() || item.is_float(),
@@ -116,7 +124,7 @@ impl<'a> Lowerer<'a> {
         }
         let read = match args {
             [] => self.stream_whole(&steps, root, item, name, None, ty, line)?,
-            [v, ..] => self.stream_find(&steps, root, item, name, &v.value, ty, line)?,
+            [v, ..] => self.stream_find(&steps, root, item, name, &v.value, goes_on, ty, line)?,
         };
         Ok(Some(read))
     }
@@ -208,14 +216,36 @@ impl<'a> Lowerer<'a> {
         self.at(K::Or(Box::new(past), Box::new(by_nan)), Type::Bool, line)
     }
 
+    /// `len()` of such a chain: how many items come out of it.
+    fn quiet_len(
+        &mut self,
+        steps: &Steps<'a>,
+        root: &'a ast::Expr,
+        item: Type,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        let (n, var) = (self.new_local(ty), self.new_local(item));
+        let int = |n| Box::new(self.at(K::Int(n), ty, line));
+        let (zero, one) = (int(0), int(1));
+        let next = K::Binary(BinOp::Add, Box::new(self.local_expr(n, line)), one);
+        let round = self.assign(n, self.at(next, ty, line));
+        let mut stmts = vec![Stmt::Let(n, *zero)];
+        stmts.extend(self.quiet_loop(steps, root, var, round, line)?);
+        let value = Some(Box::new(self.local_expr(n, line)));
+        Ok(self.at(K::Block(Block { stmts, value }), ty, line))
+    }
+
     /// `first()` or `is_empty()` of such a chain: a loop its first item
-    /// ends.
+    /// ends, unless it `goes_on`.
+    #[allow(clippy::too_many_arguments)]
     fn quiet_first(
         &mut self,
         steps: &Steps<'a>,
         root: &'a ast::Expr,
         item: Type,
         name: &str,
+        goes_on: bool,
         ty: Type,
         line: u32,
     ) -> Lowered<Option<ir::Expr>> {
@@ -229,11 +259,26 @@ impl<'a> Lowerer<'a> {
             _ => (K::None, K::Some(Box::new(self.local_expr(var, line)))),
         };
         let mut round = self.assign(acc, self.at(found, ty, line));
-        round.stmts.push(Stmt::Break);
+        if !goes_on {
+            round.stmts.push(Stmt::Break);
+        } else if name == "first" {
+            round = self.unless_found(acc, round, line);
+        }
         let mut stmts = vec![Stmt::Let(acc, self.at(start, ty, line))];
         stmts.extend(self.quiet_loop(steps, root, var, round, line)?);
         let value = Some(Box::new(self.local_expr(acc, line)));
         Ok(Some(self.at(K::Block(Block { stmts, value }), ty, line)))
+    }
+
+    /// `body`, run while the optional in `acc` is still `none`.
+    pub(crate) fn unless_found(&self, acc: Local, body: Block, line: u32) -> Block {
+        let held = K::IsSome(Box::new(self.local_expr(acc, line)));
+        let held = self.at(held, Type::Bool, line);
+        let first = K::If(Box::new(held), Block::default(), body);
+        Block {
+            stmts: vec![Stmt::Expr(self.at(first, Type::Unit, line))],
+            value: None,
+        }
     }
 
     /// A loop that takes each item of list or range `root`, runs it

@@ -166,7 +166,8 @@ impl<'a> Lowerer<'a> {
                     .map(Some);
             }
             ("contains" | "index_of", [v]) => {
-                return (self.stream_find(&steps, root, item, name, &v.value, ty, line)).map(Some);
+                return (self.stream_find(&steps, root, item, name, &v.value, false, ty, line))
+                    .map(Some);
             }
             (m, [.., _]) if ends(m) => {
                 let Some(f) = self.loop_fn(m, args) else {
@@ -369,7 +370,8 @@ impl<'a> Lowerer<'a> {
     }
 
     /// `contains(v)` or `index_of(v)` at the end of a stream's steps: the
-    /// first item equal to `v` ends the loop, as on a list.
+    /// first item equal to `v` ends the loop, as on a list, unless it
+    /// `goes_on`.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn stream_find(
         &mut self,
@@ -378,6 +380,7 @@ impl<'a> Lowerer<'a> {
         item: Type,
         name: &str,
         wanted: &'a ast::Expr,
+        goes_on: bool,
         ty: Type,
         line: u32,
     ) -> Lowered<ir::Expr> {
@@ -404,7 +407,11 @@ impl<'a> Lowerer<'a> {
         };
         let equal = self.at(equal, Type::Bool, line);
         let mut set = self.assign(acc, self.at(found, ty, line));
-        set.stmts.push(Stmt::Break);
+        if !goes_on {
+            set.stmts.push(Stmt::Break);
+        } else if name == "index_of" {
+            set = self.unless_found(acc, set, line);
+        }
         let step = K::Binary(
             BinOp::Add,
             Box::new(self.local_expr(count, line)),

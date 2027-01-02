@@ -12,17 +12,12 @@ use crate::interp::Interp;
 use crate::streams::Stream;
 use crate::value::{Eval, Flow, Value};
 use kavach_ast::{Arg, Expr, Span};
-use kavach_checker::{STREAM_SLICE, quiet_chain, written_slice};
+use kavach_checker::{Prim, STREAM_SLICE, quiet_chain, quiet_read_chain, written_slice};
 
 impl<'a> Interp<'a> {
-    /// Chain `e` as a stream; `None` when it isn't such a chain. With
-    /// `reads_all`, one step may panic (`kavach_checker::quiet_chain`).
-    pub(crate) fn quiet_stream(
-        &mut self,
-        e: &'a Expr,
-        reads_all: bool,
-    ) -> Option<Result<Stream<'a>, Flow<'a>>> {
-        let (steps, root) = quiet_chain(e, &self.c.chain_steps, reads_all)?;
+    /// Chain `e` as a stream; `None` when it isn't such a chain.
+    pub(crate) fn quiet_stream(&mut self, e: &'a Expr) -> Option<Result<Stream<'a>, Flow<'a>>> {
+        let (steps, root) = quiet_chain(e, &self.c.chain_steps, false)?;
         Some(self.stream_through(&steps, root))
     }
 
@@ -57,7 +52,7 @@ impl<'a> Interp<'a> {
         if !written_slice(index) {
             return None;
         }
-        let s = match self.quiet_stream(base, false)? {
+        let s = match self.quiet_stream(base)? {
             Ok(s) => s,
             Err(stop) => return Some(Err(stop)),
         };
@@ -77,22 +72,31 @@ impl<'a> Interp<'a> {
         args: &'a [Arg],
         span: Span,
     ) -> Option<Eval<'a>> {
-        let s = match self.quiet_stream(base, matches!(name, "min" | "max"))? {
+        let (steps, root, goes_on) = quiet_read_chain(base, name, args, &self.c.chain_steps)?;
+        let s = match self.stream_through(&steps, root) {
             Ok(s) => s,
             Err(stop) => return Some(Err(stop)),
         };
         let read = |me: &mut Self| {
-            // The first item answers: the rest aren't read.
-            if matches!(name, "first" | "is_empty") {
-                let first = me.pull(&s, span)?;
-                return Ok(match name {
-                    "first" => first.unwrap_or(Value::None),
-                    _ => Value::Bool(first.is_none()),
-                });
-            }
-            let args = args.iter().map(|a| me.eval(&a.value));
-            let args = args.collect::<Result<Vec<_>, _>>()?;
-            me.stream_method(Value::Stream(s), name, args, span)
+            let found = match name {
+                "len" => {
+                    let mut n = 0;
+                    while me.pull(&s, span)?.is_some() {
+                        n += 1;
+                    }
+                    Value::Int(n, Prim::Int)
+                }
+                "first" => me.pull(&s, span)?.unwrap_or(Value::None),
+                "is_empty" => Value::Bool(me.pull(&s, span)?.is_none()),
+                _ => {
+                    let args = args.iter().map(|a| me.eval(&a.value));
+                    let args = args.collect::<Result<Vec<_>, _>>()?;
+                    me.stream_method(Value::Stream(s.clone()), name, args, span)?
+                }
+            };
+            // A later item may make a step panic.
+            while goes_on && me.pull(&s, span)?.is_some() {}
+            Ok(found)
         };
         Some(read(self))
     }

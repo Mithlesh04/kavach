@@ -234,7 +234,7 @@ pub use inline_unions::{TypeTest, UnionFacts};
 pub use int_numbers::bits_type;
 pub use joined_chains::{
     ChainSteps, QUIET_READS, READS as CHAIN_READS, STEPS as CHAIN_STEPS, Step as ChainStep,
-    quiet_chain, written_slice,
+    quiet_chain, quiet_read_chain, still, written_slice,
 };
 pub use json::json_literal_kind;
 use kavach_ast::File;

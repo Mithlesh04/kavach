@@ -173,11 +173,7 @@ impl<'a> Interp<'a> {
                 }
             }
             // A chain nothing can tell the order of, item by item (6.1).
-            _ => match place
-                .is_none()
-                .then(|| self.quiet_stream(iter, false))
-                .flatten()
-            {
+            _ => match place.is_none().then(|| self.quiet_stream(iter)).flatten() {
                 Some(s) => Value::Stream(s?),
                 None => self.eval(iter)?,
             },

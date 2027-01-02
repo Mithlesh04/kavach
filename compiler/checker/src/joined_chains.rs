@@ -16,7 +16,7 @@ use crate::capabilities::NeedAt;
 use crate::checker::Checker;
 use crate::streams::STREAM_SLICE;
 use crate::ty::Ty;
-use kavach_ast::{Arg, Expr, ExprKind};
+use kavach_ast::{Arg, Expr, ExprKind, StrPart};
 use kavach_resolver::{DefId, DefKind};
 use std::collections::{BTreeSet, HashMap, HashSet};
 
@@ -50,10 +50,49 @@ pub const READS: [&str; 9] = [
 ];
 
 /// The methods that read a chain whose steps are all quiet and safe as one
-/// loop too ([`quiet_chain`]): the first two one of numbers, the next two
-/// one of items `==` compares at once, the others, which stop at the first
-/// item, any.
-pub const QUIET_READS: [&str; 6] = ["min", "max", "contains", "index_of", "first", "is_empty"];
+/// loop too ([`quiet_chain`]): `min` and `max` one of numbers, `contains` and
+/// `index_of` one of items `==` compares at once, the others any.
+pub const QUIET_READS: [&str; 7] = [
+    "min", "max", "contains", "index_of", "first", "is_empty", "len",
+];
+
+/// The chain that the method `name` of [`QUIET_READS`], called on `base`
+/// with `args`, reads as one loop. Last, whether the loop goes on once the
+/// answer is known: a step may panic on a later item, as it would when each
+/// step ran over the whole list.
+pub fn quiet_read_chain<'a>(
+    base: &'a Expr,
+    name: &str,
+    args: &[Arg],
+    noted: &HashMap<(u32, u32), Step>,
+) -> Option<(ChainSteps<'a>, &'a Expr, bool)> {
+    let all = quiet_chain(base, noted, true);
+    if matches!(name, "min" | "max" | "len") {
+        return all.map(|(steps, root)| (steps, root, false));
+    }
+    let short = quiet_chain(base, noted, false);
+    let taken = |c: &Option<(ChainSteps, _)>| c.as_ref().map_or(0, |c| c.0.len());
+    // What `args` do comes after the chain's panic, so they do nothing.
+    let goes_on = taken(&all) > taken(&short) && args.iter().all(|a| still(&a.value));
+    let (steps, root) = if goes_on { all? } else { short? };
+    Some((steps, root, goes_on))
+}
+
+/// Whether working `e` out does nothing but make its value: a literal, a
+/// name, or a list or tuple of them.
+pub fn still(e: &Expr) -> bool {
+    match &e.kind {
+        ExprKind::Int(_)
+        | ExprKind::Float(_)
+        | ExprKind::Char(_)
+        | ExprKind::Bool(_)
+        | ExprKind::None
+        | ExprKind::Name(_) => true,
+        ExprKind::Str(parts) => parts.iter().all(|p| matches!(p, StrPart::Text(_))),
+        ExprKind::List(xs) | ExprKind::Tuple(xs) => xs.iter().all(still),
+        _ => false,
+    }
+}
 
 /// A chain's steps, the last written first: each its call, its name and
 /// its function, or for a slice `STREAM_SLICE` and its parts.
@@ -110,6 +149,17 @@ pub fn quiet_chain<'a>(
     (!steps.is_empty()).then_some((steps, e))
 }
 
+/// Whether the receiver of method call `e` may be a chain.
+fn after_a_step(e: &Expr) -> bool {
+    let ExprKind::Call { callee, .. } = &e.kind else {
+        return false;
+    };
+    let ExprKind::Field { base, .. } = &callee.kind else {
+        return false;
+    };
+    matches!(base.kind, ExprKind::Call { .. } | ExprKind::Index { .. })
+}
+
 /// Whether slice `index` is one a loop can take as it goes: its ends are
 /// written numbers from 0 up, and its step one from 1 up.
 pub fn written_slice(index: &Expr) -> bool {
@@ -153,7 +203,7 @@ impl Checker<'_> {
         let f = match (name, args) {
             // Marked so that the chain before it is looked at.
             ("min" | "max", []) | ("contains" | "index_of", [_]) if built_in() => StepFn::Other,
-            ("first" | "is_empty", []) => StepFn::Other,
+            ("first" | "is_empty" | "len", []) if after_a_step(e) => StepFn::Other,
             ("enumerate", []) => StepFn::Nothing,
             ("fold", [_, a]) => self.step_fn(&a.value),
             (n, [a]) if STEPS.contains(&n) || READS.contains(&n) => self.step_fn(&a.value),

@@ -14,8 +14,8 @@
 use crate::interp::Interp;
 use crate::items::Items;
 use crate::value::{Eval, Flow, Value};
-use kavach_ast::{BinaryOp, Expr, ExprKind, Span, StrPart};
-use kavach_checker::{CHAIN_READS, CHAIN_STEPS, ChainStep, Prim, QUIET_READS};
+use kavach_ast::{BinaryOp, Expr, ExprKind, Span};
+use kavach_checker::{CHAIN_READS, CHAIN_STEPS, ChainStep, Prim, QUIET_READS, still};
 use kavach_runtime_core::math::exact::ExactSum;
 use std::rc::Rc;
 
@@ -68,22 +68,6 @@ enum Sink<'a> {
     /// The index found, the items seen, and whether the last is wanted.
     Index(Option<i128>, i128, bool),
     Unit,
-}
-
-/// Whether working `e` out does nothing but make its value: a literal, a
-/// name, or a list or tuple of them.
-fn still(e: &Expr) -> bool {
-    match &e.kind {
-        ExprKind::Int(_)
-        | ExprKind::Float(_)
-        | ExprKind::Char(_)
-        | ExprKind::Bool(_)
-        | ExprKind::None
-        | ExprKind::Name(_) => true,
-        ExprKind::Str(parts) => parts.iter().all(|p| matches!(p, StrPart::Text(_))),
-        ExprKind::List(xs) | ExprKind::Tuple(xs) => xs.iter().all(still),
-        _ => false,
-    }
 }
 
 /// A step that stopped the chain, and how.
