@@ -928,6 +928,13 @@ version's git tag; benchmarks carry one command to reproduce them.
 
 - [Every animation, as text](https://kavachlang.com/explainers.txt): how code runs on the machine (CPU, RAM, stack, heap, OS), each step with the line it runs and what happens, and a very short summary.
 
+## Packages and frameworks
+
+- [Rath](https://mithlesh04.github.io/kavach-rath/): Web services. A backend framework in the family of FastAPI, NestJS and Express. A handler is a plain function: its input type is the validation, and its types are the API docs, served as OpenAPI and Swagger UI. Every route needs sign-in unless it says it is public. Source: https://github.com/Mithlesh04/kavach-rath
+- [Roop](https://mithlesh04.github.io/Kavach-Roop/): Desktop apps (early). A UI framework for desktop apps, written the way the web is written: HTML-shaped elements, CSS and React-style hooks, compiled to native code. No browser and no JavaScript. It works on Windows today, drawn by the GPU; Linux is not tried yet, and macOS is not supported yet. Source: https://github.com/Mithlesh04/Kavach-Roop
+- [pg](https://mithlesh04.github.io/kavach-postgres/): PostgreSQL. A PostgreSQL client written in Kavach. Rows come back as your record types, queries are checked before they run, and errors point at the SQL. Source: https://github.com/Mithlesh04/kavach-postgres
+- [sql and sqlite](https://mithlesh04.github.io/kavach-sql/): SQL and SQLite. What every SQL driver shares: problems shown under the SQL, checking a result against a record, and migration plans. With it, the SQLite driver, through SQLite's C library. Source: https://github.com/Mithlesh04/kavach-sql
+
 ## Source
 
 - [Repository](https://github.com/Mithlesh04/kavach)
