@@ -4,15 +4,16 @@
 
 //! Chains whose steps are all quiet and can't fail or panic (spec 6.1)
 //! as one loop with no list between the steps: `for x in xs.map(f)`, a
-//! slice of a chain, `min`, `max`, `contains` and `index_of` over whole
-//! numbers, and `first` and `is_empty`. The steps run as a stream's do (`lower_stream_loop.rs`),
+//! slice of a chain, `min` and `max` over numbers, `contains` and
+//! `index_of` over numbers, `Bool`, `Char` and text, and `first` and
+//! `is_empty`. The steps run as a stream's do (`lower_stream_loop.rs`),
 //! with a list or a range in place of the reader.
 
 use crate::lower::{Lowered, Lowerer};
 use crate::lower_streams::Steps;
 use kavach_ast as ast;
 use kavach_checker::{QUIET_READS, STREAM_SLICE, quiet_chain, written_slice};
-use kavach_kir::ir::{self, Block, ExprKind as K, Local, Shape, Stmt, Type};
+use kavach_kir::ir::{self, BinOp, Block, ExprKind as K, Local, Shape, Stmt, Type};
 
 impl<'a> Lowerer<'a> {
     /// The steps of such a chain and what they read. A step on the GPU
@@ -106,7 +107,11 @@ impl<'a> Lowerer<'a> {
         if matches!(name, "first" | "is_empty") {
             return self.quiet_first(&steps, root, item, name, ty, line);
         }
-        if !item.is_int() {
+        let plain = match name {
+            "min" | "max" => item.is_int() || item.is_float(),
+            _ => self.compares_plainly(item),
+        };
+        if !plain {
             return Ok(None);
         }
         let read = match args {
@@ -114,6 +119,93 @@ impl<'a> Lowerer<'a> {
             [v, ..] => self.stream_find(&steps, root, item, name, &v.value, ty, line)?,
         };
         Ok(Some(read))
+    }
+
+    /// Whether `==` on two items of type `t` is one compare, which also
+    /// finds what the list's `contains` finds: a `NaN` equals nothing.
+    pub(crate) fn compares_plainly(&self, t: Type) -> bool {
+        t.is_int()
+            || t.is_float()
+            || matches!(t, Type::Bool | Type::Char)
+            || self.shapes.shape(t) == Some(&Shape::Str)
+    }
+
+    /// `min` or `max` of a stream's or a chain's numbers: the best so far
+    /// and whether there is one, each in a variable of its own.
+    pub(crate) fn stream_best(
+        &mut self,
+        steps: &Steps<'a>,
+        root: &'a ast::Expr,
+        item: Type,
+        name: &str,
+        ty: Type,
+        line: u32,
+    ) -> Lowered<ir::Expr> {
+        let var = self.new_local(item);
+        let (any, kept) = (self.new_local(Type::Bool), self.new_local(item));
+        let (x, best) = (self.local_expr(var, line), self.local_expr(kept, line));
+        let yes = self.at(K::Bool(true), Type::Bool, line);
+        let value = |e| Block {
+            stmts: Vec::new(),
+            value: Some(Box::new(e)),
+        };
+        let better = self.sorts_better(name, x.clone(), best.clone(), line);
+        let held = Box::new(self.local_expr(any, line));
+        let takes = K::If(held.clone(), value(better), value(yes.clone()));
+        let takes = self.at(takes, Type::Bool, line);
+        let mut take = self.assign(kept, x);
+        take.stmts.extend(self.assign(any, yes).stmts);
+        let round = K::If(Box::new(takes), take, Block::default());
+        let round = Block {
+            stmts: vec![Stmt::Expr(self.at(round, Type::Unit, line))],
+            value: None,
+        };
+        let zero = match item.is_float() {
+            true => K::Float(0.0),
+            false => K::Int(0),
+        };
+        let mut stmts = vec![
+            Stmt::Let(any, self.at(K::Bool(false), Type::Bool, line)),
+            Stmt::Let(kept, self.at(zero, item, line)),
+        ];
+        let failed = self.read_error(steps, root, None, line)?;
+        let into = failed.as_ref().map(|f| f.0);
+        stmts.extend(failed.as_ref().and_then(|f| f.1.clone()));
+        stmts.extend(self.stream_loop(steps, root, var, round, line, into)?);
+        self.reads_fail(&failed);
+        let some = self.at(K::Some(Box::new(best)), ty, line);
+        let none = self.at(K::None, ty, line);
+        let found = self.at(K::If(held, value(some), value(none)), ty, line);
+        let value = Some(Box::new(found));
+        Ok(self.at(K::Block(Block { stmts, value }), ty, line))
+    }
+
+    /// Whether `x` takes the place of `kept`, the best number so far, for
+    /// `min` or `max`. A tie keeps the first, and `NaN` sorts after every
+    /// number (spec 14.2).
+    pub(crate) fn sorts_better(
+        &self,
+        name: &str,
+        x: ir::Expr,
+        kept: ir::Expr,
+        line: u32,
+    ) -> ir::Expr {
+        let test = |op, a: &ir::Expr, b: &ir::Expr| {
+            let e = K::Binary(op, Box::new(a.clone()), Box::new(b.clone()));
+            self.at(e, Type::Bool, line)
+        };
+        let min = name == "min";
+        let past = test(if min { BinOp::Lt } else { BinOp::Gt }, &x, &kept);
+        if !x.ty.is_float() {
+            return past;
+        }
+        let (nan, number) = if min { (&kept, &x) } else { (&x, &kept) };
+        let by_nan = K::And(
+            Box::new(test(BinOp::Ne, nan, nan)),
+            Box::new(test(BinOp::Eq, number, number)),
+        );
+        let by_nan = self.at(by_nan, Type::Bool, line);
+        self.at(K::Or(Box::new(past), Box::new(by_nan)), Type::Bool, line)
     }
 
     /// `first()` or `is_empty()` of such a chain: a loop its first item

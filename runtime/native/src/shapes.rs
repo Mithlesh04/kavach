@@ -201,6 +201,15 @@ thread_local! {
     pub(crate) static WHOLE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
+/// Whether an object of type `ty` is a list whose slots are its items:
+/// neither packed, nor flat, nor of text.
+pub(crate) fn slots_are_items(ty: Type) -> bool {
+    matches!(shape(ty), Shape::List(_))
+        && !crate::flat::packed(ty)
+        && !crate::flat::is_text(ty)
+        && crate::flat::width(ty) == 0
+}
+
 pub fn items_of(p: i64) -> Items {
     #[cfg(test)]
     WHOLE_READS.with(|n| n.set(n.get() + 1));

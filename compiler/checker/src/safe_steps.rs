@@ -23,7 +23,7 @@ const TEXT_READS: [&str; 7] = [
 impl Checker<'_> {
     /// Whether `e` surely neither fails nor panics: it reads names, fields
     /// and literals, compares, picks with `if` and `??`, divides by a
-    /// constant, writes built-in values in text, and calls a few methods
+    /// constant, calculates with floats, makes one of a number, writes built-in values in text, and calls a few methods
     /// of text.
     pub(crate) fn safe(&self, e: &Expr) -> bool {
         let own_op = |a: &Expr, b: &Expr| self.user_ops.contains_key(&(a.span.start, b.span.end));
@@ -42,6 +42,7 @@ impl Checker<'_> {
             }),
             ExprKind::Field { base, .. } | ExprKind::TupleField { base, .. } => self.safe(base),
             ExprKind::Unary(UnaryOp::Not, x) => self.safe(x),
+            ExprKind::Unary(UnaryOp::Neg, x) => self.holds_float(x) && self.safe(x),
             ExprKind::Tuple(xs) | ExprKind::List(xs) => xs.iter().all(|x| self.safe(x)),
             ExprKind::Binary(op, a, b) => {
                 let compares = matches!(
@@ -60,7 +61,18 @@ impl Checker<'_> {
                 // written as one number) can't fail.
                 let by_constant = matches!(op, BinaryOp::Rem | BinaryOp::Div)
                     && matches!(b.kind, ExprKind::Int(n) if n != 0);
-                (compares || by_constant) && !own_op(a, b) && self.safe(a) && self.safe(b)
+                // Floats never overflow into a panic: `1.0 / 0.0` is `inf`.
+                let floats = matches!(
+                    op,
+                    BinaryOp::Add
+                        | BinaryOp::Sub
+                        | BinaryOp::Mul
+                        | BinaryOp::Div
+                        | BinaryOp::Rem
+                        | BinaryOp::Pow
+                ) && self.holds_float(a)
+                    && self.holds_float(b);
+                (compares || by_constant || floats) && !own_op(a, b) && self.safe(a) && self.safe(b)
             }
             ExprKind::Compare(first, links) => {
                 let mut left = &**first;
@@ -79,6 +91,14 @@ impl Checker<'_> {
             } => self.safe(cond) && self.safe_block(then) && self.safe(other),
             ExprKind::Block(b) => self.safe_block(b),
             ExprKind::Call { callee, args, .. } => {
+                // `Float(x)` of a number: the nearest one.
+                if let (ExprKind::Name(n), [x]) = (&callee.kind, &args[..])
+                    && matches!(n.name.as_str(), "Float" | "Float32")
+                {
+                    let number = (self.holds_float(&x.value))
+                        || matches!(self.noted_type(&x.value), Some(Ty::Prim(p)) if p.is_int());
+                    return number && self.safe(&x.value);
+                }
                 let ExprKind::Field {
                     base,
                     name,
@@ -101,6 +121,11 @@ impl Checker<'_> {
     /// Whether `b` is one safe expression.
     fn safe_block(&self, b: &Block) -> bool {
         matches!(&b.stmts[..], [s] if matches!(&s.kind, StmtKind::Expr(e) if self.safe(e)))
+    }
+
+    fn holds_float(&self, e: &Expr) -> bool {
+        let t = self.noted_type(e);
+        matches!(t, Some(Ty::Prim(Prim::Float | Prim::Float32)))
     }
 
     /// Whether `e` is a number, text, a `Bool` or a `Char`: writing one in

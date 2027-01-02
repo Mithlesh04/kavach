@@ -50,8 +50,9 @@ pub const READS: [&str; 9] = [
 ];
 
 /// The methods that read a chain whose steps are all quiet and safe as one
-/// loop too ([`quiet_chain`]): the first four one of whole numbers, the
-/// others, which stop at the first item, any.
+/// loop too ([`quiet_chain`]): the first two one of numbers, the next two
+/// one of items `==` compares at once, the others, which stop at the first
+/// item, any.
 pub const QUIET_READS: [&str; 6] = ["min", "max", "contains", "index_of", "first", "is_empty"];
 
 /// A chain's steps, the last written first: each its call, its name and
@@ -148,10 +149,10 @@ impl Checker<'_> {
         if args.iter().any(|a| a.name.is_some()) {
             return;
         }
-        let whole = || matches!(self.inf.resolve(item), Ty::Prim(p) if p.is_int());
+        let built_in = || matches!(self.inf.resolve(item), Ty::Prim(_));
         let f = match (name, args) {
             // Marked so that the chain before it is looked at.
-            ("min" | "max", []) | ("contains" | "index_of", [_]) if whole() => StepFn::Other,
+            ("min" | "max", []) | ("contains" | "index_of", [_]) if built_in() => StepFn::Other,
             ("first" | "is_empty", []) => StepFn::Other,
             ("enumerate", []) => StepFn::Nothing,
             ("fold", [_, a]) => self.step_fn(&a.value),

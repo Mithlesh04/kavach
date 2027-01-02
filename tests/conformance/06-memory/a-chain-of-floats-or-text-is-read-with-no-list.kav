@@ -1,0 +1,58 @@
+// Rule: `min` and `max` over floats, and `contains` and `index_of` over floats, `Bool`, `Char` and text, read a chain as one loop with no list, and give what they give on the list: `NaN` sorts after every number, a tie keeps the first, and `NaN` is never found.
+// Spec: 6.1
+// expect output: 20000.0
+// expect output: 1.5
+// expect output: NaN 1.0 NaN 1.0
+// expect output: NaN NaN
+// expect output: -0.0 0.0
+// expect output: -0.0 0.0
+// expect output: none
+// expect output: inf -inf
+// expect output: 2.5
+// expect output: true false
+// expect output: 1 none
+// expect output: none
+// expect output: true 2
+// expect output: true false 1
+// expect output: 1 none
+// expect output: true
+// expect output: true
+
+use std.math
+
+fn main() {
+    print((1..10_001).map(x => Float(x) * 2.0).max() ?? 0.0)
+    print([3.0, 1.0, 5.0].map(x => x + 0.5).min() ?? 0.0)
+    const ahead = [math.nan, 1.0]
+    const behind = [1.0, math.nan]
+    print(`{best(ahead)} {best(behind)}`)
+    print(best([math.nan, math.nan]))
+    print(`{[-0.0, 0.0].map(x => x * 1.0).max() ?? 9.0} {[0.0, -0.0].map(x => x * 1.0).min() ?? 9.0}`)
+    print(`{[-0.0, 0.0].max() ?? 9.0} {[0.0, -0.0].min() ?? 9.0}`)
+    const empty: [Float] = []
+    print(empty.map(x => x * 2.0).max())
+    print(best([1.0, math.inf, -math.inf]))
+    const small: [Float32] = [1.5, 2.5, 0.5]
+    print(small.map(x => x * 1.0).max() ?? 0.0)
+    print(`{ahead.map(x => x * 2.0).contains(2.0)} {ahead.map(x => x * 2.0).contains(math.nan)}`)
+    print(`{said(ahead.map(x => x * 2.0).index_of(2.0))} {said(ahead.map(x => x * 2.0).index_of(3.0))}`)
+    print(ahead.map(x => x * 1.0).index_of(math.nan))
+    const names = ["anna", "liam", "maria"]
+    print(`{names.map(n => `{n}!`).contains("liam!")} {said(names.map(n => `{n}!`).index_of("maria!"))}`)
+    print(`{names.map(n => n.len() > 4).contains(true)} {names.map(n => n.len() > 9).contains(true)} {said("abc".chars().map(c => c).index_of('b'))}`)
+    print(`{said(names.filter(n => n != "anna").index_of("maria"))} {said(names.filter(n => n != "anna").index_of("anna"))}`)
+    // Each would need more than 1 GB for its list, which is a panic.
+    print((0..3_000_000_000).map(x => `n{x}`).contains("n5"))
+    print((0..3_000_000_000).map(x => Float(x)).contains(7.0))
+}
+
+fn best(xs: [Float]) -> String {
+    `{xs.map(x => x * 1.0).max() ?? 0.0} {xs.map(x => x * 1.0).min() ?? 0.0}`
+}
+
+fn said(at: Int?) -> String {
+    match at {
+        none => "none"
+        i => `{i}`
+    }
+}

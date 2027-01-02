@@ -15,6 +15,7 @@ use kavach_kir::{RtOp, Shape, Type};
 use std::cmp::Ordering;
 
 /// The order of two slots of type `ty`: numbers, text, characters.
+#[inline]
 pub fn order(a: i64, b: i64, ty: Type) -> Ordering {
     match ty {
         // `NaN` sorts after every number, so a list holding one still sorts
@@ -34,6 +35,23 @@ pub fn order(a: i64, b: i64, ty: Type) -> Ordering {
         t if t.is_signed() => a.cmp(&b),
         _ => (a as u64).cmp(&(b as u64)),
     }
+}
+
+/// The first of the smallest (`min`) or largest of `slots`.
+#[inline(always)]
+fn best(slots: &[u64], item: Type, min: bool) -> Option<u64> {
+    let way = if min {
+        Ordering::Less
+    } else {
+        Ordering::Greater
+    };
+    (slots.iter().copied()).reduce(|best, s| {
+        if order(s as i64, best as i64, item) == way {
+            s
+        } else {
+            best
+        }
+    })
 }
 
 pub(crate) fn item_type(list: i64) -> Type {
@@ -239,7 +257,14 @@ pub fn list_op(op: RtOp, a: i64, b: i64, code: i64) -> i64 {
         release(a);
         return crate::heap::alloc(type_of(code), crate::heap::Data::Str(joined));
     }
-    let slots = items_of(a);
+    // A list whose slots are its items is read where it is.
+    let held;
+    let slots: &[u64] = if crate::shapes::slots_are_items(obj(a).ty()) {
+        crate::heap::slots(a)
+    } else {
+        held = items_of(a);
+        &held
+    };
     let result = match op {
         RtOp::ListJoin => {
             let sep = str_of(b);
@@ -299,16 +324,15 @@ pub fn list_op(op: RtOp, a: i64, b: i64, code: i64) -> i64 {
             optional(at.map(|i| i as i64), code)
         }
         _ => {
-            // ListMin and ListMax: the first of the smallest or largest.
-            let pick = slots.iter().copied().reduce(|best, s| {
-                let o = order(s as i64, best as i64, item);
-                let better = if op == RtOp::ListMin {
-                    o.is_lt()
-                } else {
-                    o.is_gt()
-                };
-                if better { s } else { best }
-            });
+            // ListMin and ListMax. A number's type is settled before the
+            // loop, so each round is one compare.
+            let min = op == RtOp::ListMin;
+            let pick = match item {
+                Type::F64 => best(slots, Type::F64, min),
+                Type::F32 => best(slots, Type::F32, min),
+                Type::I64 => best(slots, Type::I64, min),
+                _ => best(slots, item, min),
+            };
             let pick = pick.map(|s| {
                 if item.is_ref() {
                     retain(s as i64);

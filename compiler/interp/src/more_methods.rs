@@ -12,6 +12,7 @@ use kavach_ast::Span;
 use kavach_checker::Prim;
 use kavach_kir::RtOp;
 use kavach_runtime_core::regex::Pattern;
+use std::cmp::Ordering;
 use std::rc::Rc;
 
 fn int<'v>(n: usize) -> Value<'v> {
@@ -146,16 +147,18 @@ impl<'a> Interp<'a> {
                 let best = self.best_position(&xs, name == "max", span)?;
                 best.map_or(Value::None, |i| xs[i].clone())
             }
-            "min" => items
-                .iter()
-                .min_by(|a, b| order(a, b))
-                .cloned()
-                .unwrap_or(Value::None),
-            "max" => items
-                .iter()
-                .max_by(|a, b| order(a, b))
-                .cloned()
-                .unwrap_or(Value::None),
+            // A tie keeps the first, such as `-0.0` before `0.0`.
+            "min" | "max" => {
+                let way = match name {
+                    "min" => Ordering::Less,
+                    _ => Ordering::Greater,
+                };
+                items
+                    .iter()
+                    .reduce(|best, x| if order(x, best) == way { x } else { best })
+                    .cloned()
+                    .unwrap_or(Value::None)
+            }
             _ => return Ok(None),
         }))
     }

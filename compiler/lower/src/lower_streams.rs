@@ -92,7 +92,7 @@ impl<'a> Lowerer<'a> {
     /// method reads the stream: into the call's error (`pending_error`),
     /// kept in `error` or a new local, with the statement that starts it.
     /// `None` when none of them can fail.
-    fn read_error(
+    pub(crate) fn read_error(
         &mut self,
         steps: &Steps<'a>,
         root: &'a ast::Expr,
@@ -118,7 +118,7 @@ impl<'a> Lowerer<'a> {
 
     /// The error a reading method's call fails with, when its stream's
     /// opening can fail: `outcome` takes it (`pending_error`).
-    fn reads_fail(&mut self, failed: &Option<(Failed<'a>, Option<Stmt>)>) {
+    pub(crate) fn reads_fail(&mut self, failed: &Option<(Failed<'a>, Option<Stmt>)>) {
         if let Some((Failed::Into(e), _)) = failed {
             self.pending_error = Some(*e);
         }
@@ -254,30 +254,16 @@ impl<'a> Lowerer<'a> {
             let list = self.list_type(item);
             let acc = self.new_local(list);
             (acc, K::List(Vec::new()), self.push_to(acc, x))
+        } else if item.is_int() || item.is_float() {
+            return self.stream_best(steps, root, item, name, ty, line);
         } else {
             let acc = self.new_local(ty);
             let best = self.local_expr(acc, line);
             let kept = self.at(K::Unwrap(Box::new(best.clone())), item, line);
-            let picked = if item.is_int() {
-                let op = if name == "min" { BinOp::Lt } else { BinOp::Gt };
-                let better = K::Binary(op, Box::new(x.clone()), Box::new(kept));
-                let better = self.at(better, Type::Bool, line);
-                let value = |e| Block {
-                    stmts: Vec::new(),
-                    value: Some(Box::new(e)),
-                };
-                let new = self.at(K::Some(Box::new(x.clone())), ty, line);
-                let pick = K::If(Box::new(better), value(new), value(best.clone()));
-                Ok(self.at(pick, ty, line))
-            } else {
-                let list = self.list_type(item);
-                let two = self.at(K::List(vec![kept, x.clone()]), list, line);
-                match self.more_method(name, vec![two], ty, line) {
-                    Some(picked) => picked,
-                    None => {
-                        return Err(self.unsupported(format!("`{name}` on this stream"), root.span));
-                    }
-                }
+            let list = self.list_type(item);
+            let two = self.at(K::List(vec![kept, x.clone()]), list, line);
+            let Some(picked) = self.more_method(name, vec![two], ty, line) else {
+                return Err(self.unsupported(format!("`{name}` on this stream"), root.span));
             };
             let first = Block {
                 stmts: Vec::new(),
@@ -406,7 +392,7 @@ impl<'a> Lowerer<'a> {
             _ => (K::None, K::Some(Box::new(self.local_expr(count, line)))),
         };
         let (x, wanted) = (self.local_expr(var, line), self.local_expr(w, line));
-        let equal = if item.is_int() {
+        let equal = if self.compares_plainly(item) {
             K::Binary(BinOp::Eq, Box::new(x), Box::new(wanted))
         } else {
             // Equal as the list's own method finds it.

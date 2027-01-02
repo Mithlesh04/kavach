@@ -4,7 +4,7 @@
 
 //! Chains whose steps are all quiet and can't fail or panic (spec 6.1),
 //! read item by item as a stream is: by a `for`, a slice, or `min`,
-//! `max`, `contains` and `index_of` over whole numbers, or `first` and
+//! `max`, `contains` and `index_of`, or `first` and
 //! `is_empty`. Nothing can tell
 //! in which order such steps run, so no list is built.
 
