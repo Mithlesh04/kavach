@@ -191,7 +191,8 @@ export const shortDoc: LessonDoc = {
       <H2>Short forms</H2>
       <P>
         <C>kv x</C>, <C>t</C>, <C>c</C> and <C>v</C> are <C>run</C>, <C>test</C>, <C>check</C> and <C>eval</C>{" "}
-        with <C>--short</C>, and <C>kv p</C> is <C>output</C>. <C>kv</C> is a short name for <C>kavach</C>.
+        with <C>--short</C>, and <C>kv p</C> is <C>output</C>. <C>kv</C> is a short name for <C>kavach</C>: every short form is in{" "}
+        <Link href="/docs/tools/tools-for-ai/#short-forms">this table</Link>.
       </P>
       <SrcRef file={SHORT} line={1} label="spec 13.14 · run a part and read what it gives" />
     </>

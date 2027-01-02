@@ -1,0 +1,6 @@
+f ^total
+u orders.total_paid
+r total_paid/body
+n src --kinds
+x
+p --find paid
