@@ -197,10 +197,22 @@ fn main() ! Error {
 ```
 kavach run file.kav            # run (add --native for machine code)
 kavach test file.kav           # examples and tests
-kavach check --format json file.kav
-kavach outline file.kav        # declarations without bodies
-kavach query callers|uses|fails|type|find NAME file.kav
+kavach check --short file.kav
+kavach eval "orders.total([])"  # one value, in a project
+kavach test orders.total       # one function's tests
+# run, test, check, eval --short: a short answer; kavach output 40-80 reads the rest
+kavach outline file.kav        # declarations without bodies; --short: one line each
+kavach find NAME; kavach callers NAME       # where it is; every use
+kavach find "^total$|^Order"                 # a pattern: fewer lines
+kavach query uses|fails|type NAME file.kav
+kavach read orders.total_paid cart:3-9      # the code of a name or lines
 kavach context NAME file.kav --budget 2000
+kavach edit replace|before|after|delete orders.total < new.kav   # lines need the mark `read` gives: cart:3-9#a3f1 (or one of them: cart:3-9#a3f1/5)
+kavach edit add-param orders.total "rate: Int" 5   # every call gets rate: 5; kavach delete orders.total.rate takes it out
+kavach do "u orders.total | r"; kavach do "e - && c && t orders" < new.txt   # several at once
+kavach rename orders.total sum; kavach move shop.cart store.basket; kavach delete src/old.kav   # every use follows
+# short forms: o outline, f find, u callers, r read, n count, q query, e edit, mv, rm, p output;
+# x run, t test, c check, v eval, these four with --short
 ```
 
 ## About Kavach and these docs
@@ -219,8 +231,9 @@ function says what it may touch (files, network, AI, payments), and the
 compiler checks it, so AI agents written in it stay within their limits.
 Open source under the MIT and Apache 2.0 licenses.
 
-The newest version is 1.2.0. Every release:
+The newest version is 1.3.0. Every release:
 
+- Kavach 1.3.0 (2027-01-02): Commands that read, change, move and delete code by its place, short answers with --short and kavach output, several commands in one call with kavach do, and one MCP tool. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.3.0
 - Kavach 1.2.0 (2027-01-01): More mistakes caught before a program runs, clear answers to other languages' words, the pipe |>, and tools that fix, rename and check code. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.2.0
 - Kavach 1.1.0 (2026-12-30): Controls for running agents, debugging in VS Code, inout self methods, tasks that outlive a function, tags, and a much faster kavach run. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.1.0
 - Kavach 1.0.4 (2026-12-22): Faster builds and Shared values on many cores, and a drop runs when the spec says. Notes: https://github.com/Mithlesh04/kavach/releases/tag/v1.0.4
@@ -254,7 +267,7 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [What You Can Build](https://kavachlang.com/docs/start/what-you-can-build/): Project ideas from your first afternoon to expert work, each with the pages that teach what it needs.
 - [What a Program Is](https://kavachlang.com/docs/start/what-a-program-is/): A program is a list of steps for the computer, written in a language both you and the computer can read.
 - [The Terminal](https://kavachlang.com/docs/start/the-terminal/): The terminal is a window where you type commands. You need four of them to run Kavach programs.
-- [Install](https://kavachlang.com/docs/start/install/): Kavach 1.2.0 is the newest version, for Windows and Linux. Download it ready-made, or build it from source in a few minutes.
+- [Install](https://kavachlang.com/docs/start/install/): Kavach 1.3.0 is the newest version, for Windows and Linux. Download it ready-made, or build it from source in a few minutes.
 - [Your First Program](https://kavachlang.com/docs/start/your-first-program/): Write a file, run it, and turn it into a program anyone can start.
 - [Reading Errors](https://kavachlang.com/docs/start/reading-errors/): Error messages are help: each one says what is wrong, where, and usually what to write instead.
 
@@ -714,6 +727,10 @@ version's git tag; benchmarks carry one command to reproduce them.
 - [Tools for AI: outline](https://kavachlang.com/docs/tools/tools-for-ai/outline/): kavach outline shows a file's declarations, contracts and doc comments, with every body left out.
 - [Tools for AI: query](https://kavachlang.com/docs/tools/tools-for-ai/query/): kavach query answers one question exactly: who calls a function, what a type holds, which names match.
 - [Tools for AI: context](https://kavachlang.com/docs/tools/tools-for-ai/context/): kavach context gives a function, then what it uses, within a budget of tokens.
+- [Tools for AI: Places](https://kavachlang.com/docs/tools/tools-for-ai/places/): A place names one part of a program, such as a function, its body, its require clauses or lines 40 to 80, the same way in every command. kavach read prints places and kavach count measures them.
+- [Tools for AI: Change by place](https://kavachlang.com/docs/tools/tools-for-ai/change-by-place/): kavach edit replaces, adds or deletes code at a place; kavach move moves a file, a folder or a declaration; kavach delete removes one. Each keeps the program working or changes nothing.
+- [Tools for AI: Short answers](https://kavachlang.com/docs/tools/tools-for-ai/short-answers/): kavach eval works out one expression in a project, kavach test runs one part's tests, and --short gives a short answer while kavach output keeps the whole one.
+- [Tools for AI: Several commands](https://kavachlang.com/docs/tools/tools-for-ai/several-commands/): kavach do runs several commands in one call: | passes what one found to the next, && goes on only when the last worked, ; always goes on.
 - [Tools for AI: mcp](https://kavachlang.com/docs/tools/tools-for-ai/mcp/): kavach mcp serves these tools to AI assistants such as Claude Code or Cursor, over the Model Context Protocol.
 - [How Well AI Writes Kavach](https://kavachlang.com/docs/tools/how-well-ai-writes-kavach/): How often Claude models write Kavach that runs right: alone, with the guide for AI tools, with the compiler's errors sent back, and with Kavach's own tools, beside the same tasks in Python. Measured, failures included.
 
